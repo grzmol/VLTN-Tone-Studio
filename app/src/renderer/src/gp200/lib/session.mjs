@@ -193,21 +193,30 @@ export class Gp200Session extends EventTarget {
     for (const r of m.records) this.dispatchEvent(Object.assign(new Event("message"), { message: { ...r, header: m.header } }));
   }
 
-  #waitFor(match, timeoutMs, what) {
+  /** Wait for a message matching `match`; the timeout runs from now, or from arm() when `armed` is false. */
+  #waitFor(match, timeoutMs, what, { armed = true } = {}) {
     let w;
+    let timer;
+    let done = false;
+    let arm;
     const promise = new Promise((resolve, reject) => {
-      const timer = setTimeout(() => {
-        this.#waiters.delete(w);
-        reject(new Gp200Error("timeout", `${what}: no reply within ${timeoutMs} ms`));
-      }, timeoutMs);
+      arm = () => {
+        if (done) return;
+        timer ??= setTimeout(() => {
+          this.#waiters.delete(w);
+          reject(new Gp200Error("timeout", `${what}: no reply within ${timeoutMs} ms`));
+        }, timeoutMs);
+      };
       w = {
         match,
         resolve: (m) => {
+          done = true;
           clearTimeout(timer);
           this.#waiters.delete(w);
           resolve(m);
         },
         cancel: () => {
+          done = true;
           clearTimeout(timer);
           this.#waiters.delete(w);
         },
@@ -215,7 +224,8 @@ export class Gp200Session extends EventTarget {
       this.#waiters.add(w);
     });
     promise.catch(() => {}); // awaited later; avoid an unhandled rejection while frames are still being sent
-    return { promise, cancel: () => w.cancel() };
+    if (armed) arm();
+    return { promise, cancel: () => w.cancel(), arm };
   }
 
   // ------------------------------------------------------------------------------------------- send
@@ -269,9 +279,12 @@ export class Gp200Session extends EventTarget {
   async #query(msg, match, what, { timeoutMs = this.#timing.replyTimeoutMs, resends = this.#timing.resends } = {}) {
     const send = typeof msg === "function" ? msg : () => this.#sendMessage(msg);
     for (let attempt = 0; ; attempt++) {
-      const reply = this.#waitFor(match, timeoutMs, what);
+      // Listen before sending (a reply can be immediate), but time out from the end of the send: the send may first
+      // wait out the pause after a multi-chunk message, which is as long as the reply timeout.
+      const reply = this.#waitFor(match, timeoutMs, what, { armed: false });
       try {
         await send();
+        reply.arm();
         return await reply.promise;
       } catch (e) {
         reply.cancel();

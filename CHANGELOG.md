@@ -6,6 +6,7 @@ All notable changes to VLTN Tone Studio. Versions match `app/package.json` and t
 
 ### Fixed
 - **GP-150 preset numbers after overwriting presets** (#140). The Library and the preset bar showed the right names under the wrong slot numbers, so the arrows in the Rig jumped to other presets. Slots now follow the order of the pedal's list.
+- **GP-200 read-backs after a preset write are no longer sent twice.** The wait for the pedal's reply started before the one-second pause that follows a write, so it ran out just as the read-back went out. Each write then asked again, and the session log showed "No reply to read slot … (try 2)" every time, even when the pedal was fine.
 
 ## [1.0.0] - 2026-11-20
 
