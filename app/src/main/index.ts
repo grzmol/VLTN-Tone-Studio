@@ -20,6 +20,7 @@ import { registerLogIpc } from "./ipc/log";
 import { registerClickSamplesIpc } from "./ipc/click-samples";
 import type { AppEvent } from "@shared/ipc";
 import { registerBluetoothSetupIpc } from "./bluetooth-setup";
+import { registerAlsaSeqIpc } from "./ipc/alsa-seq";
 import { installBluetoothChooser } from "./bluetooth";
 import { isAudienceContents, registerDisplayIpc } from "./ipc/display";
 import { registerBandSyncIpc } from "./ipc/band-sync";
@@ -306,6 +307,8 @@ app.whenReady().then(async () => {
   });
 
   const bluetoothSetup = registerBluetoothSetupIpc(getWindow);
+  // Linux only: the preload exposes it there, and its handler refuses other systems.
+  const alsaSeq = process.platform === "linux" ? registerAlsaSeqIpc(getWindow) : null;
   registerLogIpc(getWindow);
   registerClickSamplesIpc();
   registerAppIpc(getWindow);
@@ -322,6 +325,7 @@ app.whenReady().then(async () => {
   bandSyncIpc = registerBandSyncIpc(getWindow, RENDERER_DIR);
   app.once("will-quit", () => {
     bluetoothSetup.dispose();
+    alsaSeq?.dispose();
     displayIpc?.dispose();
     bandSyncIpc?.dispose();
   });

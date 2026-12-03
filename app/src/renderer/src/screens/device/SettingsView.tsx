@@ -115,6 +115,20 @@ export function SettingsView() {
               aria-label="Experimental pedal commands"
             />
           </Row>
+          {/* The desktop app on Linux only: the host has no sequencer output anywhere else. */}
+          {host.alsaSeq && (
+            <Row
+              label="GP-200: send each message in one piece"
+              description="Experimental, for presets that don't save on Linux (they end with “not verified”). Tone Studio hands each message for the GP-200, GP-200LT or GP-200JR to Linux's MIDI service in one piece instead of letting the built-in browser engine cut it up, so it reaches the pedal whole. Replies still come the usual way. Takes effect when you next connect. Back up your pedal first."
+            >
+              <Switch
+                checked={settings.gp200AlsaSeq}
+                disabled={!loaded}
+                onCheckedChange={(v) => save({ gp200AlsaSeq: v })}
+                aria-label="GP-200: send each message in one piece"
+              />
+            </Row>
+          )}
         </Section>
 
         <OldLibraryCopy />

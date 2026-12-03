@@ -11,6 +11,7 @@ import { connectWebMidi } from "@/gp5/lib/transport-webmidi.mjs";
 import { profileFor, type DeviceKey } from "@shared/devices";
 import type { BackupEntry, ConnectionError, DeviceFeature, GlobalEq, GlobalName, Globals, SlotName } from "../device-types";
 import { GP200_EQ_DEFAULTS, clampGp200Eq, clampGp200Global, gp200GlobalRecords, gp200GlobalSpec, type Gp200GlobalName, type Gp200Globals } from "./gp200-globals";
+import { withAlsaSeqOutput } from "./alsa-seq-output";
 import type { DeviceDriver, DriverEvent, DriverOptions, GlobalsSnapshot, ProgressOptions, SyncSnapshot } from "./types";
 
 /** GP-5 family SnapTone upload file (Suite's cut-down clone): too short for the GP-200, which keeps 1024 IR taps. */
@@ -123,9 +124,15 @@ export class Gp200Driver implements DeviceDriver {
     });
   }
 
-  /** Open the pedal's MIDI ports matching `port` (`access`: an already granted MIDIAccess). */
+  /**
+   * Open the pedal's MIDI ports matching `port` (`access`: an already granted MIDIAccess). With `opts.alsaSeq` the
+   * SysEx frames go to the pedal through the ALSA sequencer instead (Linux, experimental), or stay on Web MIDI when that
+   * output can't be opened.
+   */
   static async open(access: MIDIAccess, port: string | RegExp, opts: DriverOptions & { timing?: Partial<Gp200Timing> }): Promise<Gp200Driver> {
-    const transport = await connectWebMidi({ access, port, onDisconnect: opts.onDisconnect });
+    const webMidi = await connectWebMidi({ access, port, onDisconnect: opts.onDisconnect });
+    const note = (text: string) => opts.log("warn", new Uint8Array(), { kind: "transport", text });
+    const transport = opts.alsaSeq ? await withAlsaSeqOutput(webMidi, opts.alsaSeq, note) : webMidi;
     return new Gp200Driver(transport, transport.name, opts);
   }
 

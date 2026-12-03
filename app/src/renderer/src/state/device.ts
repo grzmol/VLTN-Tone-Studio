@@ -13,7 +13,7 @@ import { DEFAULT_DEVICE, gateFeatures, isGp5Family, pedalName, pedalNameOrBoth, 
 import { cacheNames, loadCachedNames, loadDevice, loadLastConnected, saveDevice, saveLastConnected } from "./device-storage";
 import { openPort, simulate } from "./driver";
 import { clampGp200Eq } from "./driver/gp200-globals";
-import type { DeviceDriver, DriverEvent } from "./driver/types";
+import type { DeviceDriver, DriverEvent, DriverOptions } from "./driver/types";
 import { clampParamValue, editPrst, orderError, syncParams, toPresetState } from "./preset-codec";
 import { SendQueue } from "./send-queue";
 import { diffPresets } from "./unsaved-diff";
@@ -492,10 +492,12 @@ export const useDevice = create<DeviceState>((set, get) => {
       set({ mode, status: "connecting", error: null, portName: null });
       // OS-side checks (USB, driver, Suite) run alongside; they sharpen errors and feed the Diagnostics card.
       const hostCheck = mode === "webmidi" ? get().checkHost() : Promise.resolve(null);
-      const driverOpts = { log: onLog, onDisconnect: onPortLost };
+      const driverOpts: DriverOptions = { log: onLog, onDisconnect: onPortLost };
       try {
         const settings = await host.app.getSettings().catch(() => null);
         if (settings) set({ gp50Extras: settings.gp50Extras });
+        // Linux desktop only (the host has no alsaSeq elsewhere); the GP-200 driver uses it, the others ignore it.
+        if (settings?.gp200AlsaSeq && host.alsaSeq) driverOpts.alsaSeq = host.alsaSeq;
         let d: DeviceDriver;
         if (mode === "mock") {
           if (opts?.mockDevice) mockDevice = opts.mockDevice;
