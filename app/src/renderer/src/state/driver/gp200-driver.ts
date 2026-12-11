@@ -11,6 +11,7 @@ import { connectWebMidi } from "@/gp5/lib/transport-webmidi.mjs";
 import { profileFor, type DeviceKey } from "@shared/devices";
 import type { BackupEntry, ConnectionError, DeviceFeature, GlobalEq, GlobalName, Globals, SlotName } from "../device-types";
 import { GP200_EQ_DEFAULTS, clampGp200Eq, clampGp200Global, gp200GlobalRecords, gp200GlobalSpec, type Gp200GlobalName, type Gp200Globals } from "./gp200-globals";
+import { withAlsaSeqOutput } from "./alsa-seq-output";
 import type { DeviceDriver, DriverEvent, DriverOptions, GlobalsSnapshot, ProgressOptions, SyncSnapshot } from "./types";
 
 /** GP-5 family SnapTone upload file (Suite's cut-down clone): too short for the GP-200, which keeps 1024 IR taps. */
@@ -25,7 +26,7 @@ const ECHO_WINDOW_MS = 1000;
  * checks), so a 256-slot sync takes well under a second and the reads that verify a write don't land in a deaf window.
  */
 export const FAST_SIMULATOR = {
-  timing: { frameGapMs: 1, multiChunkPauseMs: 20, identityGapMs: 5, selectSettleMs: 2, replyTimeoutMs: 300, globalsPushMs: 300, uploadTimeoutMs: 2000, saveTimeoutMs: 500 },
+  timing: { frameGapMs: 1, slowPedalGapMs: 1, multiChunkPauseMs: 20, identityGapMs: 5, selectSettleMs: 2, replyTimeoutMs: 300, globalsPushMs: 300, uploadTimeoutMs: 2000, saveTimeoutMs: 500 },
   mock: { latencyMs: 0, minGapMs: 0, deafMs: 0 },
 } as const satisfies { timing: Partial<Gp200Timing>; mock: Omit<MockGp200Options, "type"> };
 
@@ -43,8 +44,8 @@ export class Gp200UpdaterError extends Error implements ConnectionError {
   }
 }
 
-function toGlobals(values: Gp200Globals, firmware: string | null): Gp200GlobalsSnapshot {
-  return { values: { ...values }, records: gp200GlobalRecords(values), ...(firmware ? { firmware } : {}) };
+function toGlobals(values: Gp200Globals): Gp200GlobalsSnapshot {
+  return { values: { ...values }, records: gp200GlobalRecords(values) };
 }
 
 /** A name the pedal gives a SnapTone or User IR slot it holds nothing in ("", "User IR", "User IR 3", "SnapTone 3", "Empty"). */
@@ -123,9 +124,15 @@ export class Gp200Driver implements DeviceDriver {
     });
   }
 
-  /** Open the pedal's MIDI ports matching `port` (`access`: an already granted MIDIAccess). */
+  /**
+   * Open the pedal's MIDI ports matching `port` (`access`: an already granted MIDIAccess). With `opts.alsaSeq` the
+   * SysEx frames go to the pedal through the ALSA sequencer instead (Linux, experimental), or stay on Web MIDI when that
+   * output can't be opened.
+   */
   static async open(access: MIDIAccess, port: string | RegExp, opts: DriverOptions & { timing?: Partial<Gp200Timing> }): Promise<Gp200Driver> {
-    const transport = await connectWebMidi({ access, port, onDisconnect: opts.onDisconnect });
+    const webMidi = await connectWebMidi({ access, port, onDisconnect: opts.onDisconnect });
+    const note = (text: string) => opts.log("warn", new Uint8Array(), { kind: "transport", text });
+    const transport = opts.alsaSeq ? await withAlsaSeqOutput(webMidi, opts.alsaSeq, note) : webMidi;
     return new Gp200Driver(transport, transport.name, opts);
   }
 
@@ -249,7 +256,7 @@ export class Gp200Driver implements DeviceDriver {
       names: snap.presets.map((p) => ({ slot: p.slot, name: p.name })),
       slot: snap.editBuffer.slot,
       prst: buildPrst(image),
-      globals: snap.globals ? { ...toGlobals(snap.globals, snap.firmware), eq: this.#eq } : null,
+      globals: snap.globals ? { ...toGlobals(snap.globals), eq: this.#eq } : null,
       modified: this.#session.dirty || (stored ? !imagesMatch(image, stored) : null),
     };
   }
@@ -358,7 +365,7 @@ export class Gp200Driver implements DeviceDriver {
   /** 0x1006 state dump. Values are keyed by the GP-200 setting names (gp200-globals.ts GP200_GLOBAL_SPECS). */
   async readGlobals(): Promise<Gp200GlobalsSnapshot> {
     const g = await this.#session.readGlobals();
-    return { ...toGlobals(g.values, g.firmware), eq: this.#eq };
+    return { ...toGlobals(g.values), eq: this.#eq };
   }
 
   /** Settings of the connected model only; anything else (a GP-5 setting, a destructive id) is a RangeError. */

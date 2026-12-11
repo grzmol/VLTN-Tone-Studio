@@ -1,6 +1,7 @@
 // What the device store needs from a pedal, whatever its protocol family. One driver per connection; the store
 // (state/device.ts) talks only to this interface. Gp5Driver adapts Gp5Session; the GP-200 family gets its own driver.
 import { DEVICE_KEYS, profileFor, type DeviceFamily, type DeviceKey } from "@shared/devices";
+import type { AlsaSeqHostApi } from "@shared/host/alsa-seq";
 import type { BackupEntry, DeviceFeature, ExpEdit, ExpSettings, GlobalEq, GlobalName, GlobalRecord, Globals, SlotName } from "../device-types";
 
 export type { DeviceFeature };
@@ -147,4 +148,6 @@ export interface DriverOptions {
   log: (dir: string, bytes: Uint8Array, decoded?: unknown) => void;
   /** The port went away (unplugged, switched off) */
   onDisconnect: () => void;
+  /** GP-200 family on Linux (experimental setting): send SysEx through this sequencer output; other drivers ignore it */
+  alsaSeq?: AlsaSeqHostApi | null;
 }
