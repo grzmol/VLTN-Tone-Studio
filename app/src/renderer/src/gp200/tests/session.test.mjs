@@ -279,6 +279,23 @@ test("writePreset: full write, double read-back verify; the 0x9F glitch is ignor
   await s.close();
 });
 
+test("writePreset: the read-back's reply timeout starts after the post-write pause, not before it", async () => {
+  // Default timing has the 1 s multi-chunk pause equal to the 1 s reply timeout: a timer started before the paced send
+  // expired as the read went out, so every first read-back was sent twice ("No reply to read slot ... (try 2)").
+  const dev = new MockGp200({ deafMs: 20 });
+  const warnings = [];
+  const s = new Gp200Session(dev.transport(), {
+    timing: { ...fast, multiChunkPauseMs: 300, replyTimeoutMs: 200 },
+    log: (dir, _bytes, d) => dir === "warn" && warnings.push(d),
+  });
+  await s.connect();
+  const image = applyPatchEdits(dev.slots[3], { name: "Paced" });
+  assert.deepEqual(await s.writePreset(43, image, { confirm: true }), { frames: 7, attempts: 1, verified: true });
+  assert.deepEqual(warnings, []);
+  assert.equal(dev.log.filter((m) => m.header?.a === 1 && m.header.b === 43 && m.cmd === CMD.QUERY).length, 2, "two read-backs, none resent");
+  await s.close();
+});
+
 test("writePreset retries a lost write and gives up with 'verify'", async () => {
   const { dev, s } = await setup({ loseWrites: 1 });
   await s.connect();

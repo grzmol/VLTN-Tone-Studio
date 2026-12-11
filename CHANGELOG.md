@@ -4,11 +4,15 @@ All notable changes to VLTN Tone Studio. Versions match `app/package.json` and t
 
 ## [Unreleased]
 
+### Added
+- **GP-200 preset writes that work on Linux** (experimental, off by default). On Linux 6.12 and newer the desktop app's built-in browser engine can send a long message in pieces that reach the pedal in several USB packets, and the GP-200 ignores such a message, so preset writes end with "not verified". *Settings › GP-200: send each message in one piece* hands each message to Linux's MIDI service whole instead, as Firefox does; replies still come the usual way. Desktop app on Linux only ([GP-200 presets that don't save on Linux](docs/DEVICES.md#gp-200-presets-that-dont-save-on-linux)).
+
 ### Fixed
 - **GP-200JR: SnapTone uploads time out** (#136, reported by [@ilygomzzz](https://github.com/ilygomzzz)). The JR drops frames sent 10 ms apart, so a SnapTone upload got no reply. The app now waits 50 ms between the frames of a multi-frame message on a JR and an LT; single-frame reads and the GP-200 keep 10 ms or less. The JR owner confirmed 50 ms by replaying the same frames. On Linux, Chromium also cuts every SysEx above 256 bytes into two writes, and a pedal can lose a message it gets in two pieces (seen on a GP-5 with a split read request), so a SnapTone or User IR upload to a JR or LT now sends 254-byte frames (120 data bytes) instead of 380-byte ones. The editor's frame size is the other choice and the JR with the smaller frames is not checked on a real pedal yet.
 - **No made-up firmware version on the GP-200 family** (#136). The first bytes of the settings record, shown as "firmware 1.6.0", are the same on a GP-200 and a JR on 1.8.0, so they are not a version. The app no longer shows one.
 - **The session log shows every frame of a multi-frame reply** (#136), as "Pedal: frame 1 of 5", not only the last one.
 - **GP-150 preset numbers after overwriting presets** (#140). The Library and the preset bar showed the right names under the wrong slot numbers, so the arrows in the Rig jumped to other presets. Slots now follow the order of the pedal's list.
+- **GP-200 read-backs after a preset write are no longer sent twice.** The wait for the pedal's reply started before the one-second pause that follows a write, so it ran out just as the read-back went out. Each write then asked again, and the session log showed "No reply to read slot … (try 2)" every time, even when the pedal was fine.
 
 ## [1.0.0] - 2026-11-20
 

@@ -28,7 +28,7 @@ flowchart LR
 
 ## The host API
 
-Everything that needs the operating system (files, the song library, backups, TONE3000, updates, Bluetooth, the audience window, band sync) is one interface per domain in `shared/host/`, composed into `HostApi`. A domain has three parts: `main/ipc/<domain>.ts` and `preload/<domain>.ts` for Electron, and `host/web/<domain>.ts` for the browser. Errors use `HostError` codes. Secrets such as tokens stay in main (`safeStorage`) and never reach the renderer.
+Everything that needs the operating system (files, the song library, backups, TONE3000, updates, Bluetooth, the audience window, band sync) is one interface per domain in `shared/host/`, composed into `HostApi`. A domain has three parts: `main/ipc/<domain>.ts` and `preload/<domain>.ts` for Electron, and `host/web/<domain>.ts` for the browser. A domain only one system has is optional in `HostApi` and has no browser part: `bluetoothMidi` (macOS) and `alsaSeq`, the GP-200's output through the ALSA sequencer on Linux (`shared/host/alsa-seq.ts`). Errors use `HostError` codes. Secrets such as tokens stay in main (`safeStorage`) and never reach the renderer.
 
 ## Devices
 

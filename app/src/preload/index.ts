@@ -14,6 +14,7 @@ import { audienceApi } from "./audience";
 import { bandSyncApi } from "./band-sync";
 import { invoke } from "./invoke";
 import { clickSamplesApi } from "./click-samples";
+import { alsaSeqApi } from "./alsa-seq";
 
 const host: HostApi = {
   kind: "electron",
@@ -39,6 +40,7 @@ const host: HostApi = {
         },
       }
     : {}),
+  ...(process.platform === "linux" ? { alsaSeq: alsaSeqApi } : {}),
 };
 
 contextBridge.exposeInMainWorld("gp5host", host);
