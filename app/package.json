@@ -93,7 +93,11 @@
     "neural-amp-modeler-wasm": {
       "react": "$react",
       "react-dom": "$react-dom"
-    }
+    },
+    "app-builder-lib": {
+      "minimatch": "11.0.12"
+    },
+    "tar": "$tar"
   },
   "allowScripts": {
     "electron@43.7.9": true,

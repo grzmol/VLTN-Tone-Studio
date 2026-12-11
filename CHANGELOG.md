@@ -19,6 +19,7 @@ All notable changes to VLTN Tone Studio. Versions match `app/package.json` and t
 ### Security
 - **Library backup restore uses node-tar 8.1.7.** Every published node-tar advisory up to 8.0.1 is fixed, among them the decompression limits and the unbounded memory use on a crafted archive. Restoring and inspecting a backup read the archive entry by entry and still check each file against the manifest before it is written.
 - **cross-spawn 7.1.2** replaces 7.0.6 in the build toolchain (a critical advisory in 7.0.0 to 7.1.0). It is not part of the app that ships.
+- **The build toolchain uses node-tar 8.1.7 and minimatch 11.0.12** (npm overrides). The older node-tar that electron-builder and node-gyp pulled in had the same advisories. Packaging was checked with a Linux build. Not part of the app that ships.
 
 ## [1.0.0] - 2026-11-20
 
