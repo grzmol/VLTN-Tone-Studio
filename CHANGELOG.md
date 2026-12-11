@@ -4,8 +4,14 @@ All notable changes to VLTN Tone Studio. Versions match `app/package.json` and t
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-11
+
 ### Fixed
 - **GP-150 preset numbers after overwriting presets** (#140). The Library and the preset bar showed the right names under the wrong slot numbers, so the arrows in the Rig jumped to other presets. Slots now follow the order of the pedal's list.
+
+### Security
+- **Library backup restore uses node-tar 8.1.7.** Every published node-tar advisory up to 8.0.1 is fixed, among them the decompression limits and the unbounded memory use on a crafted archive. Restoring and inspecting a backup read the archive entry by entry and still check each file against the manifest before it is written.
+- **cross-spawn 7.1.2** replaces 7.0.6 in the build toolchain (a critical advisory in 7.0.0 to 7.1.0). It is not part of the app that ships.
 
 ## [1.0.0] - 2026-11-20
 
@@ -331,6 +337,7 @@ All notable changes to VLTN Tone Studio. Versions match `app/package.json` and t
 - TONE3000 sign-in, tone lists and downloads.
 - Release builds for macOS (`.dmg`), Windows (NSIS) and Linux (AppImage, `.deb`).
 
+[1.1.0]: https://github.com/grzmol/VLTN-Tone-Studio/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/grzmol/VLTN-Tone-Studio/compare/v0.9.0...v1.0.0
 [0.9.0]: https://github.com/grzmol/VLTN-Tone-Studio/compare/v0.8.1...v0.9.0
 [0.8.1]: https://github.com/grzmol/VLTN-Tone-Studio/compare/v0.8.0...v0.8.1

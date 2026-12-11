@@ -2,8 +2,8 @@ import { createReadStream, createWriteStream } from "node:fs";
 import { lstat, mkdir, readFile, realpath, rename, rm, writeFile } from "node:fs/promises";
 import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { createHash, randomUUID } from "node:crypto";
-import { Transform } from "node:stream";
-import { c as createTar, Parser, type ReadEntry } from "tar";
+import { pipeline } from "node:stream/promises";
+import { create as createTar, entries, type ReadEntry } from "tar";
 import {
   LIBRARY_VERSION,
   TRACK_NAMES,
@@ -26,6 +26,8 @@ const MANIFEST = "backup-manifest.json",
 const MAX_METADATA = 8 * 1024 * 1024,
   MAX_FILES = 50000,
   MAX_BYTES = 512 * 1024 ** 3;
+/** A restore reads untrusted bytes: metadata entries are capped and a compression bomb stops the read at this ratio. */
+const TAR_READ_OPTIONS = { strict: true, maxMetaEntrySize: MAX_METADATA, maxDecompressionRatio: 2048 } as const;
 interface BackupFile {
   path: string;
   bytes: number;
@@ -155,6 +157,59 @@ export async function exportBackup(root: string, index: DiskIndex, target: strin
     await rm(join(root, MANIFEST), { force: true }).catch(() => {});
   }
 }
+/** Reads the manifest, the declared list of files every other entry is checked against. */
+function parseManifest(bytes: Uint8Array): Manifest {
+  const manifest = JSON.parse(Buffer.from(bytes).toString("utf8")) as Manifest;
+  if (
+    !manifest ||
+    manifest.format !== "vltn-song-library" ||
+    ![1, 2, 3, 4].includes(manifest.version) ||
+    !Array.isArray(manifest.files) ||
+    !manifest.files.length ||
+    manifest.files.length > MAX_FILES
+  )
+    throw invalid();
+  const paths = new Set<string>();
+  let bytesDeclared = 0;
+  for (const f of manifest.files) {
+    if (!f || typeof f.path !== "string" || !safePath(f.path) || paths.has(f.path) || !Number.isSafeInteger(f.bytes) || f.bytes < 1 || !/^[a-f0-9]{64}$/.test(f.sha256))
+      throw invalid();
+    paths.add(f.path);
+    bytesDeclared += f.bytes;
+  }
+  if (!paths.has(INDEX) || bytesDeclared > MAX_BYTES) throw invalid();
+  return manifest;
+}
+/** Reads the library index and checks it against its manifest entry and against the audio files the manifest promises. */
+function parseIndex(bytes: Uint8Array, expected: BackupFile, manifest: Manifest): DiskIndex {
+  const buffer = Buffer.from(bytes);
+  if (createHash("sha256").update(buffer).digest("hex") !== expected.sha256) throw invalid();
+  const index = validateDiskIndex(JSON.parse(buffer.toString("utf8")));
+  const required = audioFiles(index);
+  if (required.size + 1 !== manifest.files.length) throw invalid();
+  const hashes = audioHashes(index);
+  for (const f of manifest.files)
+    if (f.path !== INDEX && (required.get(f.path) !== f.bytes || (hashes.has(f.path) && hashes.get(f.path) !== f.sha256))) throw invalid();
+  return index;
+}
+/** Writes one entry's body to a new file and refuses it when its size or digest differs from the manifest. */
+async function writeCheckedFile(entry: ReadEntry, destination: string, expected: BackupFile): Promise<void> {
+  await mkdir(dirname(destination), { recursive: true });
+  const hash = createHash("sha256");
+  let count = 0;
+  await pipeline(
+    async function* () {
+      for await (const chunk of entry.body) {
+        count += chunk.length;
+        if (count > expected.bytes) throw invalid();
+        hash.update(chunk);
+        yield chunk;
+      }
+    },
+    createWriteStream(destination, { flags: "wx" }),
+  );
+  if (count !== expected.bytes || hash.digest("hex") !== expected.sha256) throw invalid();
+}
 /** Read only regular, declared files. No archive path is passed to an extraction API. */
 export async function readBackup(file: string, stage: string, progress: Progress = () => {}): Promise<DiskIndex> {
   await mkdir(stage, { recursive: true });
@@ -163,145 +218,37 @@ export async function readBackup(file: string, stage: string, progress: Progress
     totalBytes = 0,
     completed = 0;
   const seen = new Set<string>(),
-    declared = new Map<string, BackupFile>(),
-    pending: Promise<void>[] = [];
-  const controller = new AbortController();
-  let failed = false;
+    declared = new Map<string, BackupFile>();
   const input = createReadStream(file);
-  const parser = new Parser({ strict: true, maxMetaEntrySize: MAX_METADATA, maxDecompressionRatio: 2048 });
-  let rejectArchive: (error: Error) => void = () => {};
-  const fail = (error: unknown) => {
-    if (failed) return;
-    failed = true;
-    const e = error instanceof Error ? error : invalid();
-    controller.abort();
-    input.destroy();
-    parser.abort(e);
-    rejectArchive(e);
-  };
-  const complete = new Promise<void>((resolve, reject) => {
-    rejectArchive = reject;
-    parser.on("error", fail);
-    input.on("error", fail);
-    parser.on("end", resolve);
-    parser.on("entry", (entry: ReadEntry) => {
-      try {
-        entry.on("error", fail);
-        const path = entry.path;
-        if (entry.type !== "File" || seen.has(path) || seen.size >= MAX_FILES + 1 || !Number.isSafeInteger(entry.size) || entry.size < 0) throw invalid();
-        seen.add(path);
-        totalBytes += entry.size;
-        if (totalBytes > MAX_BYTES + MAX_METADATA) throw invalid();
-        if (path === MANIFEST) {
-          if (seen.size !== 1 || entry.size > MAX_METADATA) throw invalid();
-          const chunks: Buffer[] = [];
-          entry.on("data", (chunk) => chunks.push(Buffer.from(chunk)));
-          entry.on("end", () => {
-            try {
-              manifest = JSON.parse(Buffer.concat(chunks).toString("utf8")) as Manifest;
-              if (
-                !manifest ||
-                manifest.format !== "vltn-song-library" ||
-                ![1, 2, 3, 4].includes(manifest.version) ||
-                !Array.isArray(manifest.files) ||
-                !manifest.files.length ||
-                manifest.files.length > MAX_FILES
-              )
-                throw invalid();
-              const paths = new Set<string>();
-              let bytes = 0;
-              for (const f of manifest.files) {
-                if (
-                  !f ||
-                  typeof f.path !== "string" ||
-                  !safePath(f.path) ||
-                  paths.has(f.path) ||
-                  !Number.isSafeInteger(f.bytes) ||
-                  f.bytes < 1 ||
-                  !/^[a-f0-9]{64}$/.test(f.sha256)
-                )
-                  throw invalid();
-                paths.add(f.path);
-                declared.set(f.path, f);
-                bytes += f.bytes;
-              }
-              if (!paths.has(INDEX) || bytes > MAX_BYTES) throw invalid();
-            } catch (e) {
-              fail(e);
-            }
-          });
-          entry.resume();
-          return;
-        }
-        const expected = declared.get(path);
-        if (!expected || !safePath(path) || expected.bytes !== entry.size) throw invalid();
-        if (path === INDEX) {
-          if (seen.size !== 2 || entry.size > MAX_METADATA) throw invalid();
-          const chunks: Buffer[] = [];
-          entry.on("data", (chunk) => chunks.push(Buffer.from(chunk)));
-          entry.on("end", () => {
-            try {
-              const bytes = Buffer.concat(chunks);
-              if (createHash("sha256").update(bytes).digest("hex") !== expected.sha256) throw invalid();
-              index = validateDiskIndex(JSON.parse(bytes.toString("utf8")));
-              const required = audioFiles(index);
-              if (required.size + 1 !== manifest!.files.length) throw invalid();
-              const hashes = audioHashes(index);
-              for (const f of manifest!.files)
-                if (
-                  f.path !== INDEX &&
-                  (required.get(f.path) !== f.bytes || (hashes.has(f.path) && hashes.get(f.path) !== f.sha256))
-                )
-                  throw invalid();
-            } catch (e) {
-              fail(e);
-            }
-          });
-          entry.resume();
-          return;
-        }
-        if (!index) throw invalid();
-        const hash = createHash("sha256");
-        let count = 0;
-        // Parent paths come only from the UUID/track allowlist above.
-        const destination = join(stage, path);
-        const task = (async () => {
-          await mkdir(dirname(destination), { recursive: true });
-          await new Promise<void>((resolve, reject) => {
-            const output = createWriteStream(destination, { flags: "wx", signal: controller.signal });
-            const checked = new Transform({
-              transform(chunk, _encoding, callback) {
-                count += chunk.length;
-                hash.update(chunk);
-                callback(null, chunk);
-              },
-            });
-            output.on("error", reject);
-            entry.on("error", reject);
-            checked.on("error", reject);
-            output.on("close", () => (count === expected.bytes && hash.digest("hex") === expected.sha256 ? resolve() : reject(invalid())));
-            entry.pipe(checked).pipe(output);
-          });
-          progress({ phase: "Restoring checked audio", completed: ++completed, total: manifest!.files.length - 1 });
-        })();
-        pending.push(task);
-        void task.catch(fail);
-      } catch (e) {
-        fail(e);
-      }
-    });
-    input.pipe(parser);
-  });
   try {
-    await complete;
-    await Promise.all(pending);
+    for await (const entry of entries(input, TAR_READ_OPTIONS)) {
+      const path = entry.path;
+      if (entry.type !== "File" || seen.has(path) || seen.size >= MAX_FILES + 1 || !Number.isSafeInteger(entry.size) || entry.size < 0) throw invalid();
+      seen.add(path);
+      totalBytes += entry.size;
+      if (totalBytes > MAX_BYTES + MAX_METADATA) throw invalid();
+      if (path === MANIFEST) {
+        if (seen.size !== 1 || entry.size > MAX_METADATA) throw invalid();
+        manifest = parseManifest(await entry.bytes());
+        for (const f of manifest.files) declared.set(f.path, f);
+        continue;
+      }
+      const expected = declared.get(path);
+      if (!manifest || !expected || !safePath(path) || expected.bytes !== entry.size) throw invalid();
+      if (path === INDEX) {
+        if (seen.size !== 2 || entry.size > MAX_METADATA) throw invalid();
+        index = parseIndex(await entry.bytes(), expected, manifest);
+        continue;
+      }
+      if (!index) throw invalid();
+      // The destination's parent comes only from the UUID/track allowlist above.
+      await writeCheckedFile(entry, join(stage, path), expected);
+      progress({ phase: "Restoring checked audio", completed: ++completed, total: manifest.files.length - 1 });
+    }
     if (!manifest || !index || seen.size !== manifest.files.length + 1 || manifest.files.some((f) => !seen.has(f.path))) throw invalid();
     return index;
-  } catch (e) {
-    controller.abort();
+  } finally {
     input.destroy();
-    await Promise.allSettled(pending);
-    throw e;
   }
 }
 /**
@@ -309,37 +256,15 @@ export async function readBackup(file: string, stage: string, progress: Progress
  * The full checks still run in `readBackup` when the restore itself starts.
  */
 export async function readBackupIndex(file: string): Promise<DiskIndex> {
-  const input = createReadStream(file),
-    parser = new Parser({ strict: true, maxMetaEntrySize: MAX_METADATA, maxDecompressionRatio: 2048 });
-  return new Promise<DiskIndex>((resolve, reject) => {
-    let settled = false;
-    const finish = (error?: Error, index?: DiskIndex) => {
-      if (settled) return;
-      settled = true;
-      input.destroy();
-      parser.abort(error ?? invalid());
-      if (index) resolve(index);
-      else reject(error ?? invalid());
-    };
-    parser.on("error", (e) => finish(e instanceof Error ? e : invalid()));
-    input.on("error", (e) => finish(e));
-    parser.on("end", () => finish());
-    parser.on("entry", (entry: ReadEntry) => {
-      if (entry.path !== INDEX) {
-        entry.resume();
-        return;
-      }
-      if (entry.type !== "File" || entry.size > MAX_METADATA) return finish();
-      const chunks: Buffer[] = [];
-      entry.on("data", (chunk) => chunks.push(Buffer.from(chunk)));
-      entry.on("end", () => {
-        try {
-          finish(undefined, validateDiskIndex(JSON.parse(Buffer.concat(chunks).toString("utf8"))));
-        } catch (e) {
-          finish(e instanceof Error ? e : invalid());
-        }
-      });
-    });
-    input.pipe(parser);
-  });
+  const input = createReadStream(file);
+  try {
+    for await (const entry of entries(input, TAR_READ_OPTIONS)) {
+      if (entry.path !== INDEX) continue;
+      if (entry.type !== "File" || entry.size > MAX_METADATA) throw invalid();
+      return validateDiskIndex(JSON.parse(Buffer.from(await entry.bytes()).toString("utf8")));
+    }
+    throw invalid();
+  } finally {
+    input.destroy();
+  }
 }
