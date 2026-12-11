@@ -18,6 +18,8 @@ function audioAt(index: number): PcmAudio {
   return audio;
 }
 self.onmessage = (event: MessageEvent<HarmonyRequest>) => {
+  // Only the page that created this worker can post to it, and its messages carry an empty origin.
+  if (event.origin !== "") return;
   const request = event.data;
   if (request.kind === "audio") {
     if (Number.isInteger(request.index) && request.index >= 0) audios.set(request.index, request.audio);
