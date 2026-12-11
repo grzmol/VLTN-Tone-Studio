@@ -10,6 +10,8 @@ export type HarmonyReply = { id: number; result: KeyReading | Chord[] } | { id: 
 
 let harmony: PcmAudio | null = null;
 self.onmessage = (event: MessageEvent<HarmonyRequest>) => {
+  // Only the page that created this worker can post to it, and its messages carry an empty origin.
+  if (event.origin !== "") return;
   const request = event.data;
   if (request.kind === "audio") {
     harmony = request.audio;
