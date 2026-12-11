@@ -32,3 +32,5 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
+          # A release PR into main: skip the commits develop already has, they were checked in their own PRs.
+          EXCLUDE: ${{ github.event.pull_request.base.ref == 'main' && 'origin/develop' || '' }}

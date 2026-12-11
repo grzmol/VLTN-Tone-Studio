@@ -16,6 +16,7 @@ import type { SessionLogApi } from "./host/log";
 import type { AudienceHostApi } from "./host/audience";
 import type { BandSyncHostApi } from "./host/band-sync";
 import type { ClickSamplesApi } from "./host/click-samples";
+import type { AlsaSeqHostApi } from "./host/alsa-seq";
 
 export interface HostApi {
   kind: "electron" | "web";
@@ -37,4 +38,6 @@ export interface HostApi {
   bandSync?: BandSyncHostApi;
   /** Native macOS pairing uses CoreMIDI ports and keeps discovery outside the app process. */
   bluetoothMidi?: { openSetup(): Promise<void>; cancelSetup(): Promise<void> };
+  /** Desktop app on Linux only: the GP-200's output through the ALSA sequencer (experimental; see host/alsa-seq.ts). */
+  alsaSeq?: AlsaSeqHostApi;
 }

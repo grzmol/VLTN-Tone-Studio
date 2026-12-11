@@ -1,4 +1,8 @@
-// WebMIDI transport for the Valeton GP-5 / GP-50 (Chrome/Edge/Opera/Electron; Firefox + Safari lack SysEx WebMIDI).
+// WebMIDI transport for the Valeton GP-5 / GP-50 (Chrome/Edge/Opera/Electron and Firefox).
+// Note: Desktop Firefox > 108 has WebMIDI that on Linux is better than Chromium based browsers.
+// Chromium's Linux MIDI implementation frequently hits buffer drops, truncated SysEx packets, 
+// or deadlocks when transmitting multi-packet firmware or preset dumps. 
+// Firefox's midir backend talks cleanly to ALSA (snd-seq), making rapid preset writes and SysEx handshakes far more reliable.
 // Requirements: secure context (https or http://localhost), call from a user gesture the first time
 // (permission prompt "control and reprogram MIDI devices"), Valeton Suite closed (Windows ports are exclusive).
 

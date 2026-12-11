@@ -21,6 +21,12 @@ export interface AppSettings {
    * move, export read): off = the app uses full preset writes or hides the feature on a real GP-50. The simulator always has them.
    */
   gp50Extras: boolean;
+  /**
+   * Linux desktop app, GP-200 family: send each SysEx frame to the pedal as one ALSA sequencer event instead of through
+   * Web MIDI (experimental, see host/alsa-seq.ts). Replies still come through Web MIDI. Off = Web MIDI both ways, as on
+   * every other system.
+   */
+  gp200AlsaSeq: boolean;
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -32,6 +38,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   backupRetention: "all",
   checkForUpdates: true,
   gp50Extras: false,
+  gp200AlsaSeq: false,
 };
 
 const KNOWN_KEYS: ReadonlySet<string> = new Set(Object.keys(DEFAULT_SETTINGS));

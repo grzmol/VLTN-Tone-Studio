@@ -29,6 +29,7 @@ import {
   sanitizeName,
   slotLabel,
   BLOCK,
+  CHUNK,
 } from "./protocol.mjs";
 import { applyPatchEdits, buildPrst, firstDifference, imageOf, parsePatch, withEightCtrl } from "./prst.mjs";
 import { SNAPTONE, isSnapToneSlot, toGp200SnapTone } from "./snaptone.mjs";
@@ -38,6 +39,8 @@ export const SLOT_NAME_MAX = 15;
 
 export const DEFAULT_TIMING = Object.freeze({
   frameGapMs: 10, // the editor pumps its TX queue with a 10 ms timer, one frame per tick
+  slowPedalGapMs: 50, // GP-200JR and LT: between the frames of a multi-frame message (JR drops frames at 10 ms, works at 50, #136; smaller untested)
+  slowPedalUploadChunk: 120, // GP-200JR and LT SnapTone / User IR uploads: data bytes per frame; 120 -> 254 B frames, which Chromium on Linux does not split (it cuts above 256 B and a pedal can lose a split SysEx, #136). The editor sends 183; a value >= 183 does the same. Not checked on a JR yet
   multiChunkPauseMs: 1000, // the editor sleeps 1 s after any multi-chunk message
   identityGapMs: 100, // 0x2001 query -> SOFTWARE_STATE
   replyTimeoutMs: 1000, // per query (sync step)
@@ -109,10 +112,6 @@ export class Gp200Session extends EventTarget {
   get isUpdater() {
     return this.#updater;
   }
-  /** "major.minor.patch" from the last 0x1007, or null. */
-  get firmware() {
-    return this.#globals?.firmware ?? null;
-  }
   /** Last known globals { [name]: value } (0x1007 + echoes), or null before connect. */
   get globals() {
     return this.#globals ? { ...this.#globals.values } : null;
@@ -161,7 +160,7 @@ export class Gp200Session extends EventTarget {
       return;
     }
     const msg = this.#reasm.push(frame);
-    if (!msg) return;
+    if (!msg) return this.#log?.("rx", bytes); // a middle chunk of a multi-frame reply: still log it
     const decoded = decodeMessage(msg);
     this.#log?.("rx", bytes, decoded);
     this.#observe(decoded);
@@ -172,7 +171,7 @@ export class Gp200Session extends EventTarget {
   #observe(m) {
     for (const r of m.records) {
       if (r.kind === "globals") {
-        this.#globals = { firmware: r.firmware, values: { ...r.values } };
+        this.#globals = { values: { ...r.values } };
         if (r.currentSlot !== null && r.currentSlot < this.slotCount) this.#current = r.currentSlot;
       } else if (r.kind === "patchChanged") {
         this.#current = r.slot;
@@ -193,21 +192,30 @@ export class Gp200Session extends EventTarget {
     for (const r of m.records) this.dispatchEvent(Object.assign(new Event("message"), { message: { ...r, header: m.header } }));
   }
 
-  #waitFor(match, timeoutMs, what) {
+  /** Wait for a message matching `match`; the timeout runs from now, or from arm() when `armed` is false. */
+  #waitFor(match, timeoutMs, what, { armed = true } = {}) {
     let w;
+    let timer;
+    let done = false;
+    let arm;
     const promise = new Promise((resolve, reject) => {
-      const timer = setTimeout(() => {
-        this.#waiters.delete(w);
-        reject(new Gp200Error("timeout", `${what}: no reply within ${timeoutMs} ms`));
-      }, timeoutMs);
+      arm = () => {
+        if (done) return;
+        timer ??= setTimeout(() => {
+          this.#waiters.delete(w);
+          reject(new Gp200Error("timeout", `${what}: no reply within ${timeoutMs} ms`));
+        }, timeoutMs);
+      };
       w = {
         match,
         resolve: (m) => {
+          done = true;
           clearTimeout(timer);
           this.#waiters.delete(w);
           resolve(m);
         },
         cancel: () => {
+          done = true;
           clearTimeout(timer);
           this.#waiters.delete(w);
         },
@@ -215,7 +223,8 @@ export class Gp200Session extends EventTarget {
       this.#waiters.add(w);
     });
     promise.catch(() => {}); // awaited later; avoid an unhandled rejection while frames are still being sent
-    return { promise, cancel: () => w.cancel() };
+    if (armed) arm();
+    return { promise, cancel: () => w.cancel(), arm };
   }
 
   // ------------------------------------------------------------------------------------------- send
@@ -224,7 +233,7 @@ export class Gp200Session extends EventTarget {
     for (let now = Date.now(); now < t; now = Date.now()) await sleep(t - now);
   }
 
-  async #sendFrame(bytes) {
+  async #sendFrame(bytes, gapMs = this.#timing.frameGapMs) {
     if (this.#closed) throw new Gp200Error("closed", "session closed");
     if (this.#updater) throw new Gp200Error("updater", "the pedal is in firmware-update mode; nothing is sent");
     const why = dangerOf(bytes);
@@ -232,19 +241,21 @@ export class Gp200Session extends EventTarget {
     await this.#waitUntil(this.#nextSendAt);
     this.#log?.("tx", bytes);
     this.#t.send(bytes);
-    this.#nextSendAt = Date.now() + this.#timing.frameGapMs;
+    this.#nextSendAt = Date.now() + gapMs;
   }
 
   /** Frame and send one message; returns the number of frames sent (fewer when the pedal asked for a flush). */
-  async #sendMessage(msg, onFrame) {
+  async #sendMessage(msg, onFrame, chunk = CHUNK.HOST) {
     const why = dangerOfMessage(msg);
     if (why) throw new Gp200Error("unsafe", `refusing to send ${why}`);
-    const frames = encodeFrames(msg);
+    const frames = encodeFrames(msg, chunk);
     const flushes = this.#flushes;
+    const slow = frames.length > 1 && (this.#deviceType === 3 || this.#deviceType === 4);
+    const gap = slow ? Math.max(this.#timing.frameGapMs, this.#timing.slowPedalGapMs) : this.#timing.frameGapMs;
     let sent = 0;
     for (const f of frames) {
       if (this.#flushes !== flushes) break;
-      await this.#sendFrame(f);
+      await this.#sendFrame(f, gap);
       sent++;
       onFrame?.(sent, frames.length);
     }
@@ -269,9 +280,12 @@ export class Gp200Session extends EventTarget {
   async #query(msg, match, what, { timeoutMs = this.#timing.replyTimeoutMs, resends = this.#timing.resends } = {}) {
     const send = typeof msg === "function" ? msg : () => this.#sendMessage(msg);
     for (let attempt = 0; ; attempt++) {
-      const reply = this.#waitFor(match, timeoutMs, what);
+      // Listen before sending (a reply can be immediate), but time out from the end of the send: the send may first
+      // wait out the pause after a multi-chunk message, which is as long as the reply timeout.
+      const reply = this.#waitFor(match, timeoutMs, what, { armed: false });
       try {
         await send();
+        reply.arm();
         return await reply.promise;
       } catch (e) {
         reply.cancel();
@@ -329,7 +343,7 @@ export class Gp200Session extends EventTarget {
         const push = this.#waitFor(kindIs("globals"), this.#timing.globalsPushMs, "0x1007 push");
         await push.promise.catch(() => this.#query(encode.stateDump(), kindIs("globals"), "0x1006 state dump"));
       }
-      return { device: this.device, deviceType: type, name: this.deviceName, firmware: this.firmware, currentSlot: this.#current, globals: this.globals };
+      return { device: this.device, deviceType: type, name: this.deviceName, currentSlot: this.#current, globals: this.globals };
     });
   }
 
@@ -440,11 +454,11 @@ export class Gp200Session extends EventTarget {
       return { playing, flag, exp1AB };
     });
   }
-  /** 0x1006 state dump -> { firmware, currentSlot, values }. */
+  /** 0x1006 state dump -> { currentSlot, values }. */
   readGlobals() {
     return this.exclusive(async () => {
       const g = recordOf(await this.#query(encode.stateDump(), kindIs("globals"), "0x1006 state dump"), "globals");
-      return { firmware: g.firmware, currentSlot: g.currentSlot, values: g.values };
+      return { currentSlot: g.currentSlot, values: g.values };
     });
   }
   /**
@@ -482,7 +496,7 @@ export class Gp200Session extends EventTarget {
     step("editBuffer");
     const snapToneNames = await this.#optional(() => this.readSnapToneNames(), "SnapTone names");
     step("snapToneNames", SNAPTONE.SLOTS);
-    return { device: this.device, firmware: this.firmware, currentSlot: this.#current, globals: this.globals, drum, irNames, presets, styles, editBuffer, snapToneNames };
+    return { device: this.device, currentSlot: this.#current, globals: this.globals, drum, irNames, presets, styles, editBuffer, snapToneNames };
   }
 
   // ------------------------------------------------------------------------------------------- select + live edits
@@ -720,7 +734,7 @@ export class Gp200Session extends EventTarget {
       const result = this.#waitFor(kindIs(resultKind, (r) => r.slot === slot), this.#timing.uploadTimeoutMs, `${what} upload result`);
       let frames;
       try {
-        frames = await this.#sendMessage(msg, onProgress);
+        frames = await this.#sendMessage(msg, onProgress, this.#deviceType === 3 || this.#deviceType === 4 ? Math.max(1, Math.min(CHUNK.HOST, this.#timing.slowPedalUploadChunk)) : CHUNK.HOST);
         const r = recordOf(await result.promise, resultKind);
         if (!r.ok) throw new Gp200Error("verify", `${what} upload to slot ${slot + 1} failed (status ${r.status})`);
       } catch (e) {
