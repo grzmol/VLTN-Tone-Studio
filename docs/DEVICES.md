@@ -38,7 +38,8 @@ A pedal lists the names of its User IR and SnapTone slots but can't send their c
 - Only writes from this version on are kept. Tone Studio can't copy what is already on the pedal, or what you write with Valeton's software.
 - Keep your original WAV and NAM files. The copy is already converted for one pedal model.
 - If a copy can't be saved, the write to the pedal still counts and Tone Studio tells you.
-- Copies are never deleted automatically. Backup and restore don't use them yet, and there is no screen for them yet.
+- Copies are never deleted automatically. Backup and restore don't use them yet.
+- The slot lists in *Tones* mark every slot that has a copy. Tone Studio goes by the slot, the name and the pedal model, because the pedal can't send the contents back to check. If you change a slot in Valeton's software and keep the name, the mark is wrong. Two pedals of the same model aren't told apart either.
 - Writes to the simulated pedal are not kept.
 
 ## GP-200 presets that don't save on Linux

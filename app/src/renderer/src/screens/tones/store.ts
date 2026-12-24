@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import type { AccountState, FlowRequest, NamCheck, SendStep, T3kGear, T3kTone, T3kArchitecture, ToneListKind, ToneRecord, ToneSort } from "@shared/host/tones";
 import { HostError } from "@shared/ipc";
-import type { ArchiveSource } from "@shared/host/archive";
+import type { ArchiveEntry, ArchiveSource } from "@shared/host/archive";
 import { firstEmptySlot, linkedSlotOn } from "@shared/tone3000";
 import { host } from "@/host";
 import { useDevice } from "@/state/device";
@@ -101,6 +101,7 @@ interface TonesState {
   slotsReadAt: number | null;
   slotsError: string | null;
   usage: UsageInfo | null;
+  copies: ArchiveEntry[] | null;
   send: Record<number, SendState>;
   linkChoice: LinkChoice | null;
   /** Slot context menu: the SnapTone / User IR being renamed */
@@ -127,6 +128,7 @@ export const useTones = create<TonesState>(() => ({
   slotsReadAt: null,
   slotsError: null,
   usage: null,
+  copies: null,
   send: {},
   linkChoice: null,
   renameChoice: null,
@@ -313,6 +315,11 @@ export function closeSheet(): void {
 }
 
 // ---------------------------------------------------------------------------------- pedal slots
+
+export async function loadCopies(): Promise<void> {
+  const copies = await host.archive.listUploads().catch(() => null);
+  set({ copies });
+}
 
 export async function readSlots(): Promise<void> {
   const d = useDevice.getState();

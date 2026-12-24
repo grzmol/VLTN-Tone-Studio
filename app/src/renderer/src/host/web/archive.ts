@@ -17,12 +17,12 @@ function open(): Promise<IDBDatabase> {
   });
 }
 
-async function write(job: (tx: IDBTransaction) => void): Promise<void> {
+async function run(mode: IDBTransactionMode, job: (tx: IDBTransaction) => void): Promise<void> {
   const db = await open();
   try {
     await new Promise<void>((resolve, reject) => {
-      const tx = db.transaction([FILES, UPLOADS], "readwrite");
-      const fail = () => reject(tx.error ?? new Error("The pedal archive could not be saved."));
+      const tx = db.transaction([FILES, UPLOADS], mode);
+      const fail = () => reject(tx.error ?? new Error("The pedal archive failed."));
       tx.oncomplete = () => resolve();
       tx.onerror = fail;
       tx.onabort = fail;
@@ -33,24 +33,36 @@ async function write(job: (tx: IDBTransaction) => void): Promise<void> {
   }
 }
 
+const parsed = (values: unknown[]) => values.map(parseArchiveEntry).filter((e): e is ArchiveEntry => e !== null);
+
 export const webArchive: ArchiveApi = {
   async recordUpload(upload) {
     const sha256 = await sha256Hex(upload.bytes);
     const entry = archiveEntry(upload, sha256, new Date(), crypto.randomUUID().slice(0, 8));
-    await write((tx) => {
+    await run("readwrite", (tx) => {
       tx.objectStore(FILES).put(upload.bytes.slice(), sha256);
       tx.objectStore(UPLOADS).put(entry);
     });
     return entry;
   },
   renameSlot: (rename) =>
-    write((tx) => {
+    run("readwrite", (tx) => {
       const uploads = tx.objectStore(UPLOADS);
       const all = uploads.getAll();
       all.onsuccess = () => {
-        const entries = (all.result as unknown[]).map(parseArchiveEntry).filter((e): e is ArchiveEntry => e !== null);
-        const entry = renamedEntry(entries, rename);
+        const entry = renamedEntry(parsed(all.result), rename);
         if (entry) uploads.put(entry);
       };
     }),
+  async listUploads() {
+    let entries: ArchiveEntry[] = [];
+    let files = new Set<unknown>();
+    await run("readonly", (tx) => {
+      const all = tx.objectStore(UPLOADS).getAll();
+      all.onsuccess = () => (entries = parsed(all.result));
+      const keys = tx.objectStore(FILES).getAllKeys();
+      keys.onsuccess = () => (files = new Set<unknown>(keys.result));
+    });
+    return entries.filter((e) => files.has(e.sha256));
+  },
 };

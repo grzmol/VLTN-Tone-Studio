@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
-import { mkdir, open, readFile, readdir } from "node:fs/promises";
+import { mkdir, open, readFile, readdir, stat } from "node:fs/promises";
 import { join } from "node:path";
 import {
   archiveEntry,
@@ -49,6 +49,12 @@ export class ArchiveStore implements ArchiveApi {
       }),
     );
     return entries.filter((e) => e !== null).sort((a, b) => Date.parse(b.uploadedAt) - Date.parse(a.uploadedAt));
+  }
+
+  async listUploads(): Promise<ArchiveEntry[]> {
+    const entries = await this.list();
+    const kept = await Promise.all(entries.map((e) => stat(join(this.#files, `${e.sha256}.bin`)).then((s) => s.isFile() && s.size === e.size, () => false)));
+    return entries.filter((_, i) => kept[i]);
   }
 
   async read(sha256: string): Promise<Uint8Array | null> {
