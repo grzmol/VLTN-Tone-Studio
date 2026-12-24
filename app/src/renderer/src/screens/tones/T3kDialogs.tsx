@@ -349,7 +349,7 @@ export function LocalIrDialog({ file, onClose }: { file: OpenFile | null; onClos
     setError(null);
     setProgress(0);
     try {
-      const stored = await useDevice.getState().uploadUserIr(slot, name, ir.data, { onProgress: setProgress });
+      const stored = await useDevice.getState().uploadUserIr(slot, name, ir.data, { onProgress: setProgress, source: { kind: "file", label: file.name } });
       notifySuccess(`Wrote ${irSlotLabel(slot)} on your ${pedalName(useDevice.getState().device)}`, `${file.name} is in the slot as ${stored}.`);
       onClose();
     } catch (e) {

@@ -142,7 +142,7 @@ export function LocalNamDialog({ file, onClose }: { file: OpenFile | null; onClo
       const snapTone = await convertToSnapTone(nam.json, setProgress, signal, wav);
       setPhase("writing");
       setProgress(0);
-      const stored = await useDevice.getState().uploadSnapTone(slot, name, snapTone, { onProgress: setProgress });
+      const stored = await useDevice.getState().uploadSnapTone(slot, name, snapTone, { onProgress: setProgress, source: { kind: "file", label: file.name } });
       notifySuccess(`Wrote ${snapToneLabel(useDevice.getState().device ?? DEFAULT_DEVICE, slot)} on your ${pedalName(useDevice.getState().device)}`, `${file.name} is in the slot as ${stored}.`);
       onClose();
     } catch (e) {

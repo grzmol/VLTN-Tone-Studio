@@ -262,7 +262,7 @@ function LocalSend({
       const file = await convertToSnapTone(prepareNam(exportFile()).json, setProgress, abort.current.signal, wav ?? undefined);
       setPhase("writing");
       setProgress(0);
-      const stored = await useDevice.getState().uploadSnapTone(slot, name, file, { onProgress: setProgress });
+      const stored = await useDevice.getState().uploadSnapTone(slot, name, file, { onProgress: setProgress, source: { kind: "capture", label: title } });
       setWritten({ slot, name: stored });
       notifySuccess(`Wrote ${slotText} on your ${pedalName(useDevice.getState().device)}`, `The pedal calls it ${stored}.`);
     } catch (e) {

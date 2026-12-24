@@ -352,6 +352,15 @@ export const useDevice = create<DeviceState>((set, get) => {
     }
   };
 
+  const updateArchive = async (d: DeviceDriver, name: string, job: (device: DeviceKey) => Promise<unknown>) => {
+    if (!d.device || get().mode !== "webmidi") return;
+    try {
+      await job(d.device);
+    } catch (e) {
+      set({ archiveFailure: { name, message: (e as Error)?.message ?? String(e) } });
+    }
+  };
+
   /**
    * A preset-management command inside the pedal (delete / copy / move) touching `affected` slots: refuses to change
    * the active slot while it has unsaved edits, then re-reads the names and, when it was affected, the active preset.
@@ -421,6 +430,7 @@ export const useDevice = create<DeviceState>((set, get) => {
     firmware: null,
     features: [],
     lockedFeatures: [],
+    archiveFailure: null,
     gp50Extras: false,
     snapTones: null,
     userIRs: null,
@@ -791,7 +801,10 @@ export const useDevice = create<DeviceState>((set, get) => {
 
     async uploadSnapTone(slot, name, file, opts) {
       const d = requireDriver();
-      const send = (onProgress: (done: number, total: number) => void) => d.uploadSnapTone(slot, name, file, { onProgress });
+      const send = (onProgress: (done: number, total: number) => void) => d.uploadSnapTone(slot, name, file, { onProgress }).then(async (stored) => {
+          await updateArchive(d, stored, (device) => host.archive.recordUpload({ device, kind: "snaptone", slot, name: stored, source: opts?.source ?? null, bytes: file.slice() }));
+          return stored;
+        });
       return upload("snaptone", `Writing SnapTone slot ${slot}`, send, () => get().readSnapTones(), opts?.onProgress);
     },
 
@@ -804,7 +817,10 @@ export const useDevice = create<DeviceState>((set, get) => {
     async uploadUserIr(slot, name, data, opts) {
       const d = requireDriver();
       // The pedal, Suite and the UI number User IRs from 1 ("User IR 1" = slot 0).
-      const send = (onProgress: (done: number, total: number) => void) => d.uploadUserIr(slot, name, data, { onProgress });
+      const send = (onProgress: (done: number, total: number) => void) => d.uploadUserIr(slot, name, data, { onProgress }).then(async (stored) => {
+          await updateArchive(d, stored, (device) => host.archive.recordUpload({ device, kind: "ir", slot, name: stored, source: opts?.source ?? null, bytes: data.slice() }));
+          return stored;
+        });
       return upload("userir", `Writing User IR ${slot + 1}`, send, () => get().readUserIRs(), opts?.onProgress);
     },
 
@@ -812,7 +828,13 @@ export const useDevice = create<DeviceState>((set, get) => {
       const d = requireDriver();
       if (!get().features.includes("renameToneSlots") || !d.renameToneSlot) throw new Error("This pedal can't rename SnapTones or User IRs from Tone Studio.");
       const label = kind === "snaptone" ? `Renaming SnapTone ${slot}` : `Renaming User IR ${slot + 1}`;
-      return upload(kind === "snaptone" ? "snaptone" : "userir", label, () => d.renameToneSlot!(kind, slot, name), () => (kind === "snaptone" ? get().readSnapTones() : get().readUserIRs()));
+      const from = (kind === "snaptone" ? get().snapTones : get().userIRs)?.find((s) => s.slot === slot)?.name;
+      const send = async () => {
+        const stored = await d.renameToneSlot!(kind, slot, name);
+        if (from !== undefined) await updateArchive(d, stored, (device) => host.archive.renameSlot({ device, kind, slot, from, to: stored }));
+        return stored;
+      };
+      return upload(kind === "snaptone" ? "snaptone" : "userir", label, send, () => (kind === "snaptone" ? get().readSnapTones() : get().readUserIRs()));
     },
 
     async restoreAll(entries, opts) {
