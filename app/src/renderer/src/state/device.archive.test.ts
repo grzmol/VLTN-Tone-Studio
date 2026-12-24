@@ -22,7 +22,7 @@ async function connect(key: (typeof SUPPORTED_DEVICE_KEYS)[number]) {
 beforeEach(() => {
   record.mockReset().mockResolvedValue({} as never);
   rename.mockReset().mockResolvedValue();
-  useDevice.setState({ archiveFailure: null });
+  useDevice.setState({ archiveFailure: null, archiveVersion: 0 });
 });
 afterEach(async () => {
   useDevice.setState({ mode: "mock" });
@@ -35,6 +35,7 @@ describe("copies of uploads", () => {
     const name = await store().uploadUserIr(2, "Cab", data, { source });
     expect(record).toHaveBeenCalledExactlyOnceWith({ device: key, kind: "ir", slot: 2, name, source, bytes: data });
     expect(store().archiveFailure).toBeNull();
+    expect(store().archiveVersion).toBe(1);
   }, 30_000);
 
   it("keeps a SnapTone under the name the pedal gave it", async () => {

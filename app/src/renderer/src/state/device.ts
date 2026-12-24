@@ -356,6 +356,7 @@ export const useDevice = create<DeviceState>((set, get) => {
     if (!d.device || get().mode !== "webmidi") return;
     try {
       await job(d.device);
+      set({ archiveVersion: get().archiveVersion + 1 });
     } catch (e) {
       set({ archiveFailure: { name, message: (e as Error)?.message ?? String(e) } });
     }
@@ -431,6 +432,7 @@ export const useDevice = create<DeviceState>((set, get) => {
     features: [],
     lockedFeatures: [],
     archiveFailure: null,
+    archiveVersion: 0,
     gp50Extras: false,
     snapTones: null,
     userIRs: null,

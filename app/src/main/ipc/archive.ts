@@ -19,4 +19,6 @@ export function registerArchiveIpc(): void {
     if (!rename) throw new HostError("invalid", "This slot name can't be kept: its details are not valid.");
     return store.renameSlot(rename);
   });
+
+  handle("archive:list", () => store.listUploads());
 }

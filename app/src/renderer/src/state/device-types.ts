@@ -321,6 +321,7 @@ export interface DeviceState {
   /** User IR slot names (1-based display), when read */
   userIRs: SlotName[] | null;
   archiveFailure: { name: string; message: string } | null;
+  archiveVersion: number;
   /** A long job (backup/write) is running; screens disable conflicting actions */
   busy: null | { kind: "backup" | "write" | "restore" | "sync" | "snaptone" | "userir" | "manage"; progress: number; label: string };
 

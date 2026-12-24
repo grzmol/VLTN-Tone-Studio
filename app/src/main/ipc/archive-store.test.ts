@@ -76,6 +76,15 @@ describe("ArchiveStore", () => {
     expect(await readdir(join(dir, "files"))).toEqual([`${saved.sha256}.bin`]);
   });
 
+  it("lists only uploads whose file is still there and whole", async () => {
+    const whole = await store.recordUpload(upload({ slot: 1, bytes: new Uint8Array([1]) }), at(0));
+    const gone = await store.recordUpload(upload({ slot: 2, bytes: new Uint8Array([2]) }), at(1));
+    const cut = await store.recordUpload(upload({ slot: 3, bytes: new Uint8Array([3, 3]) }), at(2));
+    await rm(join(dir, "files", `${gone.sha256}.bin`));
+    await writeFile(join(dir, "files", `${cut.sha256}.bin`), new Uint8Array([3]));
+    expect(await store.listUploads()).toEqual([whole]);
+  });
+
   it("reads nothing outside its folder", async () => {
     expect(await store.read("../../etc/passwd")).toBeNull();
   });

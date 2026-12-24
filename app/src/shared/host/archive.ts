@@ -35,6 +35,7 @@ export interface ArchiveRename {
 export interface ArchiveApi {
   recordUpload(upload: ArchiveUpload): Promise<ArchiveEntry>;
   renameSlot(rename: ArchiveRename): Promise<void>;
+  listUploads(): Promise<ArchiveEntry[]>;
 }
 
 export const ARCHIVE_MAX_BYTES = 1024 * 1024;
@@ -90,9 +91,13 @@ export function archiveEntry(upload: ArchiveUpload, sha256: string, now: Date, n
   return { ...rest, id, sha256, size: bytes.byteLength, uploadedAt };
 }
 
-export function renamedEntry(entries: readonly ArchiveEntry[], rename: ArchiveRename): ArchiveEntry | null {
-  const latest = entries
-    .filter((e) => e.device === rename.device && e.kind === rename.kind && e.slot === rename.slot)
+export function latestInSlot(entries: readonly ArchiveEntry[], device: DeviceKey | null, kind: ArchiveKind, slot: number): ArchiveEntry | null {
+  return entries
+    .filter((e) => e.device === device && e.kind === kind && e.slot === slot)
     .reduce<ArchiveEntry | null>((a, b) => (a && Date.parse(a.uploadedAt) > Date.parse(b.uploadedAt) ? a : b), null);
+}
+
+export function renamedEntry(entries: readonly ArchiveEntry[], rename: ArchiveRename): ArchiveEntry | null {
+  const latest = latestInSlot(entries, rename.device, rename.kind, rename.slot);
   return latest && latest.name === rename.from ? { ...latest, name: rename.to } : null;
 }
