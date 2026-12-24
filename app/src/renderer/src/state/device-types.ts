@@ -2,6 +2,7 @@
 // Screens read state with `useDevice(selector)` and call actions on `useDevice.getState()`.
 // Pedal models come from the registry (@shared/devices). Presets of every family share the model below: block indices
 // follow the model's storage order, profileFor(device).blocks; state/preset-codec.ts reads and edits each family's bytes.
+import type { ArchiveSource } from "@shared/host/archive";
 import type { DeviceHostStatus } from "@shared/host/device";
 import type { DeviceFamily, DeviceKey } from "@shared/devices";
 import type { ExpEdit, ExpSettings, GlobalName as Gp5GlobalName, GlobalSpec, Gp5FamilyKey } from "@/gp5/lib/session.mjs";
@@ -242,6 +243,10 @@ export interface WriteOptions {
   onProgress?: (fraction: number) => void;
 }
 
+export interface UploadOptions extends WriteOptions {
+  source?: ArchiveSource;
+}
+
 /** A full write to a slot; `discardUnsaved` lets it replace a different slot's edits (the edits go with the write) */
 export interface WritePresetOptions extends WriteOptions {
   discardUnsaved?: boolean;
@@ -315,6 +320,7 @@ export interface DeviceState {
   snapTones: SlotName[] | null;
   /** User IR slot names (1-based display), when read */
   userIRs: SlotName[] | null;
+  archiveFailure: { name: string; message: string } | null;
   /** A long job (backup/write) is running; screens disable conflicting actions */
   busy: null | { kind: "backup" | "write" | "restore" | "sync" | "snaptone" | "userir" | "manage"; progress: number; label: string };
 
@@ -398,13 +404,13 @@ export interface DeviceState {
    * Replaces whatever the slot holds (SnapTones can't be read back): callers MUST confirm with the user first.
    * Resolves with the name as stored on the pedal.
    */
-  uploadSnapTone(slot: number, name: string, file: Uint8Array, opts?: WriteOptions): Promise<string>;
+  uploadSnapTone(slot: number, name: string, file: Uint8Array, opts?: UploadOptions): Promise<string>;
   /**
    * Upload a 2048-byte User IR data block (userir/convert.ts) into a User IR slot (0-based table index),
    * then re-read the User IR list. Replaces whatever the slot holds (IRs can't be read back): callers MUST confirm
    * with the user first. Resolves with the name as stored on the pedal.
    */
-  uploadUserIr(slot: number, name: string, data: Uint8Array, opts?: WriteOptions): Promise<string>;
+  uploadUserIr(slot: number, name: string, data: Uint8Array, opts?: UploadOptions): Promise<string>;
   /**
    * Feature "renameToneSlots": rename a stored SnapTone or User IR (0-based table index), then re-read that list.
    * Only the name changes. Resolves with the name as stored on the pedal.

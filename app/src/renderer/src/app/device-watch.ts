@@ -29,6 +29,13 @@ export function useDeviceWatch(): void {
         lostAt = null;
         notifySuccess(`The ${pedalName(s.device)} is back`, "Reconnected over USB.", { label: "Open Rig", run: () => useNav.getState().go("rig") });
       }
+      if (s.archiveFailure && s.archiveFailure !== prev.archiveFailure) {
+        showToast({
+          tone: "fault",
+          title: `${s.archiveFailure.name} is on the pedal, but Tone Studio couldn't update its copy`,
+          body: `Keep the original file. The pedal can't send it back. ${s.archiveFailure.message}`,
+        });
+      }
       const progress = s.busy && s.busy.kind !== "sync" ? s.busy.progress : null;
       if (progress !== lastProgress && (progress === null || lastProgress === null || Math.abs(progress - lastProgress) >= 0.01)) {
         lastProgress = progress;

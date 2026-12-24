@@ -5,6 +5,7 @@ All notable changes to VLTN Tone Studio. Versions match `app/package.json` and t
 ## [Unreleased]
 
 ### Added
+- **Tone Studio keeps a copy of every User IR and SnapTone it writes** (idea by [@donpark2000](https://github.com/donpark2000)). A pedal can't send these back, so until now a factory reset lost them unless you still had the files. Each copy is saved with its slot, name, pedal model and source. This covers tones from TONE3000, your own WAV and NAM files and the capture editor. Backups don't include the copies yet. See [Devices](docs/DEVICES.md#copies-of-user-irs-and-snaptones).
 - **GP-200 preset writes that work on Linux** (experimental, off by default). On Linux 6.12 and newer the desktop app's built-in browser engine can send a long message in pieces that reach the pedal in several USB packets, and the GP-200 ignores such a message, so preset writes end with "not verified". *Settings › GP-200: send each message in one piece* hands each message to Linux's MIDI service whole instead, as Firefox does; replies still come the usual way. Desktop app on Linux only ([GP-200 presets that don't save on Linux](docs/DEVICES.md#gp-200-presets-that-dont-save-on-linux)).
 
 ### Fixed
