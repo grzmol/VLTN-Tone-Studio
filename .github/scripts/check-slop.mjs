@@ -98,7 +98,10 @@ function main() {
     const pr = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, "utf8")).pull_request;
     if (pr) problems.push(...checkPr({ title: pr.title, body: pr.body, bot: pr.user?.type === "Bot" }));
   }
-  const log = git("log", "--no-merges", "--format=%H%x00%an <%ae>%x00%cn <%ce>%x00%B%x01", `${base}..${head}`);
+  // A release PR into main carries every commit develop already got through its own PRs, some from before a rule existed.
+  // EXCLUDE (a ref, set by the workflow for PRs into main) leaves out the commits that ref already has.
+  const exclude = process.env.EXCLUDE ? [`^${process.env.EXCLUDE}`] : [];
+  const log = git("log", "--no-merges", "--format=%H%x00%an <%ae>%x00%cn <%ce>%x00%B%x01", `${base}..${head}`, ...exclude);
   for (const entry of log.split("\x01").map((e) => e.trim()).filter(Boolean)) {
     const [sha, author, committer, message] = entry.split("\0");
     problems.push(...checkCommit({ sha, author, committer, message: message.trim() }));
