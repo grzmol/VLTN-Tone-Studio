@@ -8,8 +8,8 @@ import { DEFAULT_DEVICE, pedalName, profileOrDefault } from "@/state/device-mode
 import { drift, indexOfSlot, stepIndex } from "./setlist";
 import { useSetlists } from "./store";
 
-const SWITCH_COOLDOWN_MS = 80;
-const MANUAL_LOCK_MS = 450;
+const SWITCH_COOLDOWN_MS = 0;
+const MANUAL_LOCK_MS = 120;
 
 function bankLetter(index: number): string {
   if (index < 0) return "-";
@@ -67,33 +67,61 @@ export function StageMode() {
   const lastSwitchAtRef = useRef(0);
   const manualLockUntilRef = useRef(0);
   const switchingRef = useRef(false);
+  const entrySyncedRef = useRef(false);
 
   // Leave stage mode if the active setlist disappears.
   useEffect(() => {
     if (stage && !list) useSetlists.getState().setStage(false);
   }, [stage, list]);
 
-  // Reset bank cursor when entering stage mode or switching setlists.
+  // Reset bank cursor and jump to the first preset of the setlist on entry.
   useEffect(() => {
     if (!stage || !list) {
       activeListIdRef.current = null;
+      entrySyncedRef.current = false;
       return;
     }
-    if (activeListIdRef.current !== list.id) {
+
+    const listChanged = activeListIdRef.current !== list.id;
+    if (listChanged) {
       activeListIdRef.current = list.id;
-      manualLockUntilRef.current = 0;
-      prevSlotRef.current = slot;
-      const matched = connected && slot !== null ? indexOfSlot(items, slot) : -1;
-      setCursor(matched >= 0 ? matched : 0);
+      entrySyncedRef.current = false;
+      setCursor(0);
     }
-  }, [stage, list, connected, slot, items]);
+
+    if (!entrySyncedRef.current && connected && items.length > 0) {
+      entrySyncedRef.current = true;
+      const first = items[0];
+      const now = performance.now();
+      lastSwitchAtRef.current = now;
+      manualLockUntilRef.current = now + MANUAL_LOCK_MS;
+      switchingRef.current = true;
+      prevSlotRef.current = first.slot;
+      setCursor(0);
+
+      void (async () => {
+        try {
+          if (useDevice.getState().slot !== first.slot) {
+            await requestPresetSwitch(first.slot);
+          }
+          const actualSlot = useDevice.getState().slot;
+          prevSlotRef.current = actualSlot;
+          const matched = actualSlot !== null ? indexOfSlot(itemsRef.current, actualSlot) : -1;
+          if (matched >= 0) setCursor(matched);
+        } finally {
+          switchingRef.current = false;
+          manualLockUntilRef.current = performance.now() + MANUAL_LOCK_MS;
+        }
+      })();
+    }
+  }, [stage, list, connected, items]);
 
   const goToIndex = async (targetIndex: number) => {
     const currentItems = itemsRef.current;
     if (!connectedRef.current || busyRef.current || switchingRef.current || currentItems.length === 0) return;
 
     const now = performance.now();
-    if (now - lastSwitchAtRef.current < SWITCH_COOLDOWN_MS) return;
+    if (SWITCH_COOLDOWN_MS > 0 && now - lastSwitchAtRef.current < SWITCH_COOLDOWN_MS) return;
 
     const normalized = ((targetIndex % currentItems.length) + currentItems.length) % currentItems.length;
     const target = currentItems[normalized];
@@ -108,6 +136,7 @@ export function StageMode() {
     manualLockUntilRef.current = now + MANUAL_LOCK_MS;
     switchingRef.current = true;
     prevSlotRef.current = target.slot;
+    setCursor(normalized);
 
     try {
       await requestPresetSwitch(target.slot);
@@ -117,6 +146,7 @@ export function StageMode() {
       setCursor(matched >= 0 ? matched : normalized);
     } finally {
       switchingRef.current = false;
+      manualLockUntilRef.current = performance.now() + MANUAL_LOCK_MS;
     }
   };
 
@@ -138,7 +168,9 @@ export function StageMode() {
     prevSlotRef.current = slot;
 
     if (prev === null || prev === slot) return;
-    if (busy || switchingRef.current || performance.now() < manualLockUntilRef.current) return;
+    if (busy || switchingRef.current || !entrySyncedRef.current || performance.now() < manualLockUntilRef.current) {
+      return;
+    }
     if (items.length === 0) return;
 
     // Detect forward (+1) vs backward (-1), including wrap-around (e.g. 99 -> 0 or 0 -> 99)
@@ -146,7 +178,6 @@ export function StageMode() {
     if (prev >= 90 && slot <= 9) dir = 1;
     else if (prev <= 9 && slot >= 90) dir = -1;
 
-    console.log("[StageMode GP-5]", { prev, slot, dir });
     void go(dir);
   }, [stage, connected, busy, slot, items.length]);
 
