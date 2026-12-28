@@ -125,3 +125,14 @@ export function noSingingMessage(diagnostic: LyricsDiagnostic): string {
     `Import or type lyrics, or retry transcription.${dropped}`
   );
 }
+
+/** Gives each file's download line once per whole percent, and null in between: a model arrives in tens of thousands of chunks. */
+export function downloadReporter(): (file: string, percent: number) => string | null {
+  const reported = new Map<string, number>();
+  return (file, percent) => {
+    const whole = Math.round(percent);
+    if (reported.get(file) === whole) return null;
+    reported.set(file, whole);
+    return `Downloading lyrics model: ${whole}% (${file})`;
+  };
+}

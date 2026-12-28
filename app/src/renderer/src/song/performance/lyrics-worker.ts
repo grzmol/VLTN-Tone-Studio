@@ -1,7 +1,9 @@
 import { findLyricsQuality, hasWebGpuAdapter, wasmThreads, type LyricsOptions, type LyricsRuntime } from "./lyrics-options";
 import { findLyricsModel } from "./lyrics-models";
-import { diagnosticOf, preferredRuntime, SKIP_GRAPHICS_STATUS, transcribeAll, type LoadRecogniser } from "./lyrics-passes";
+import { downloadReporter, diagnosticOf, preferredRuntime, SKIP_GRAPHICS_STATUS, transcribeAll, type LoadRecogniser } from "./lyrics-passes";
 import type { Region } from "./vocal-activity";
+
+const downloadStatus = downloadReporter();
 
 // `pieces` are the singing windows (16 kHz mono), `starts` their song times in seconds, and `spans` the song time each window
 // is responsible for (windows overlap, so each word is kept by one of them). The passes and their retry rules are in
@@ -31,7 +33,8 @@ self.onmessage = async (
         device: runtime.device,
         dtype: runtime.dtype,
         progress_callback: (p) => {
-          if (p.status === "progress") self.postMessage({ status: `Downloading lyrics model: ${Math.round(p.progress)}% (${p.file})` });
+          const status = p.status === "progress" && downloadStatus(p.file, p.progress);
+          if (status) self.postMessage({ status });
         },
       });
       return {

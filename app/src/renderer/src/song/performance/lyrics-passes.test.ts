@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { WASM_RUNTIME, WEBGPU_RUNTIME } from "./lyrics-options";
-import { diagnosticOf, heardEnough, noSingingMessage, preferredRuntime, runPass, transcribeAll, type LoadRecogniser, type WindowInput } from "./lyrics-passes";
+import { downloadReporter, diagnosticOf, heardEnough, noSingingMessage, preferredRuntime, runPass, transcribeAll, type LoadRecogniser, type WindowInput } from "./lyrics-passes";
 
 const RATE = 16000;
 type Chunk = { text: string; timestamp: [number | null, number | null] };
@@ -174,5 +174,13 @@ describe("cpuRetry in the diagnostic", () => {
     expect(diagnosticOf(direct, 2).cpuRetry).toBe(false);
     const heard = await transcribeAll(fakeLoad({ webgpu: () => sung(4) }).load, input, WEBGPU_RUNTIME, hooks().hooks);
     expect(diagnosticOf(heard, 2).cpuRetry).toBe(false);
+  });
+});
+
+describe("downloadReporter", () => {
+  it("reports each file once per whole percent while two files arrive together", () => {
+    const report = downloadReporter();
+    const lines = [0.1, 0.2, 0.9, 1.1].flatMap((percent) => [report("encoder", percent), report("decoder", percent)]).filter(Boolean);
+    expect(lines).toEqual(["encoder", "decoder"].map((f) => `Downloading lyrics model: 0% (${f})`).concat(["encoder", "decoder"].map((f) => `Downloading lyrics model: 1% (${f})`)));
   });
 });
