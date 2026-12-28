@@ -6,7 +6,7 @@ import { connectWebMidi } from "@/gp5/lib/transport-webmidi.mjs";
 import { rebuildPrst } from "@/gp5/lib/prst.mjs";
 import { PATCH_SETTINGS, globalsFor, patchSettingByRecord } from "@/gp5/lib/protocol.mjs";
 import { profileFor, type DeviceKey } from "@shared/devices";
-import type { BackupEntry, DeviceFeature, GlobalName, GlobalSpec, Gp5GlobalName, SlotName } from "../device-types";
+import type { BackupEntry, DeviceFeature, GlobalName, GlobalSpec, Gp5GlobalName, PresetWritten, SlotName } from "../device-types";
 import type { DeviceDriver, DriverEvent, DriverOptions, GlobalsSnapshot, ProgressOptions, SyncSnapshot } from "./types";
 
 type PatchSettingField = Extract<DriverEvent, { type: "patchSetting" }>["field"];
@@ -173,8 +173,9 @@ export class Gp5Driver implements DeviceDriver {
     return this.#session.readPreset(slot, { names: [...names] });
   }
 
-  async writePreset(slot: number, prst: Uint8Array, opts: ProgressOptions & { attempts?: number } = {}): Promise<void> {
-    await this.#session.writePreset(slot, prst, { confirm: true, verify: true, attempts: opts.attempts, onProgress: opts.onProgress });
+  async writePreset(slot: number, prst: Uint8Array, opts: ProgressOptions & { attempts?: number } = {}): Promise<PresetWritten> {
+    const { snapToneDropped, stored } = await this.#session.writePreset(slot, prst, { confirm: true, verify: true, attempts: opts.attempts, onProgress: opts.onProgress });
+    return { snapToneDropped, stored };
   }
 
   async rename(slot: number, name: string): Promise<void> {

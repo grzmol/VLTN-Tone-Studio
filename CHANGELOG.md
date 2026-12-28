@@ -12,6 +12,9 @@ All notable changes to VLTN Tone Studio. Versions match `app/package.json` and t
 - **No made-up firmware version on the GP-200 family** (#136). The first bytes of the settings record, shown as "firmware 1.6.0", are the same on a GP-200 and a JR on 1.8.0, so they are not a version. The app no longer shows one.
 - **The session log shows every frame of a multi-frame reply** (#136), as "Pedal: frame 1 of 5", not only the last one.
 - **GP-150 preset numbers after overwriting presets** (#140). The Library and the preset bar showed the right names under the wrong slot numbers, so the arrows in the Rig jumped to other presets. Slots now follow the order of the pedal's list.
+- **GP-5 presets that use an empty user SnapTone can be saved.** The GP-5 stores such a preset with the first SnapTone and the NS block off, so every write ended with "The read-back differs from what was sent". Tone Studio now saves the preset as the pedal stored it and says which SnapTone had no capture ([GP-5 SnapTone numbers and empty slots](docs/DEVICES.md#gp-5-snaptone-numbers-and-empty-slots)).
+- **GP-5 and GP-50 SnapTones are numbered from 1**, as in Valeton Suite: factory captures 1–50, your own 51–80.
+- **A failed preset write goes into the session log.** Before, only the write dialog showed it. On a GP-5 or GP-50, a write that reads back different now names the `.prst` offsets that differ, with the byte sent and the byte read back.
 - **GP-200 read-backs after a preset write are no longer sent twice.** The wait for the pedal's reply started before the one-second pause that follows a write, so it ran out just as the read-back went out. Each write then asked again, and the session log showed "No reply to read slot … (try 2)" every time, even when the pedal was fine.
 
 ## [1.0.0] - 2026-11-20

@@ -11,6 +11,7 @@
 
 import { modelByFxid, SYNC_ON_DIVISION } from "./catalog.mjs";
 import {
+  BLOCK,
   BLOCKS,
   CC,
   CC_GP50,
@@ -33,7 +34,7 @@ import {
   u32le,
 } from "./protocol.mjs";
 import { DEVICES, SETTING_SIZES, applyEdits, blankGp50Prst, bodyOf, detectDevice, parsePrst, readName, rebuildPrst, validateFootswitches, validateOrder } from "./prst.mjs";
-import { checkSnapToneFile, decodeImportSnapTone, isUserSnapToneSlot } from "./snaptone.mjs";
+import { SNAPTONE, checkSnapToneFile, decodeImportSnapTone, isUserSnapToneSlot } from "./snaptone.mjs";
 import { decodeImportUserIr } from "./userir.mjs";
 
 const ACK = [KIND.ACK, 0x08, 0x00]; // device ACK frame BUF b2 01 00 03 14 08 00
@@ -322,7 +323,8 @@ export class MockGp5 {
     [CMD.WRITE_PRESET]: (p) => {
       const slot = p[2];
       const rest = p.subarray(6); // name(16) + body
-      this.slots[slot] = { name: nameOf(rest.subarray(0, 16)), body: rest.slice(16) };
+      const name = nameOf(rest.subarray(0, 16));
+      this.slots[slot] = { name, body: this.#withoutMissingSnapTone(name, rest.slice(16)) };
       if (slot === this.current) this.buffer = this.slots[slot].body.slice();
       this.#notifyList(2);
     },
@@ -449,6 +451,16 @@ export class MockGp5 {
         return;
       }
     }
+  }
+
+  // GP-5 hardware (2026-12-19): a stored preset whose NS block names an empty user SnapTone comes back with SnapTone 0,
+  // NS off. Not observed on a GP-50.
+  #withoutMissingSnapTone(name, body) {
+    if (this.gp50) return body;
+    const prst = rebuildPrst(name, body, this.device);
+    const slot = parsePrst(prst).blocks[BLOCK.NS].fxid - SNAPTONE.FXID_BASE;
+    if (!isUserSnapToneSlot(slot) || this.snapTones[slot].flag === 0) return body;
+    return bodyOf(applyEdits(prst, { blocks: { NS: { fxid: SNAPTONE.FXID_BASE, enabled: false } } }));
   }
 
   /** The 0x41 body; on a GP-50 a read within selectRaceMs of a select returns old/new halves merged (hardware). */

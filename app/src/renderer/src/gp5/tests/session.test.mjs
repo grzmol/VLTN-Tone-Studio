@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { MockGp5 } from "../lib/mock-device.mjs";
-import { applyEdits, convertPrst, parsePrst } from "../lib/prst.mjs";
+import { applyEdits, bodyOf, convertPrst, parsePrst } from "../lib/prst.mjs";
 import { Gp5Session } from "../lib/session.mjs";
 
 const load = (n) => new Uint8Array(readFileSync(new URL(`../fixtures/${n}`, import.meta.url)));
@@ -58,7 +58,7 @@ test("live edits change the active buffer; savePreset needs confirm", async () =
 });
 
 test("writePreset streams 26 ACKed frames and verifies by read-back", async () => {
-  const { dev, s } = setup();
+  const { dev, s } = setup({ snapTones: Object.assign(Array(80).fill(""), { 52: "FF CC" }) });
   const edited = applyEdits(presets[2], { name: "Written", blocks: { RVB: { params: { 0: 12 } } } });
   const r = await s.writePreset(42, edited, { confirm: true });
   assert.deepEqual(r, { frames: 26, acked: 26, attempts: 1, verified: true });
@@ -73,6 +73,55 @@ test("writePreset restarts the stream when a frame is not acknowledged", async (
   assert.equal(r.attempts, 2);
   assert.ok(r.verified);
   assert.equal(dev.slots[7].name, "Retry");
+  await s.close();
+});
+
+test("writePreset names the .prst offsets that read back different", async () => {
+  const { s } = setup();
+  const edited = applyEdits(presets[2], { name: "Differs" });
+  const stored = bodyOf(edited);
+  stored[0x10] ^= 0xff;
+  stored[0x40] ^= 0x01;
+  await s.identify();
+  s.readCurrentBody = async () => stored;
+  await assert.rejects(s.writePreset(42, edited, { confirm: true, attempts: 1 }), (e) => {
+    assert.equal(e.code, "verify");
+    const hex = (v) => v.toString(16).padStart(2, "0");
+    assert.match(e.message, /read-back of slot 42 differs from the written preset: 2 bytes/);
+    assert.ok(e.message.includes(`0x${(0x29 + 0x10).toString(16)} sent ${hex(bodyOf(edited)[0x10])} got ${hex(stored[0x10])}`), e.message);
+    assert.ok(e.message.includes(`0x${(0x29 + 0x40).toString(16)}`), e.message);
+    return true;
+  });
+  await s.close();
+});
+
+test("writePreset accepts a GP-5 that stores SnapTone 0 for an empty user SnapTone, and says so", async () => {
+  const { dev, s } = setup();
+  const edited = applyEdits(presets[2], { name: "Capture", blocks: { NS: { fxid: 0x0f000000 + 60, enabled: true } } });
+  const r = await s.writePreset(42, edited, { confirm: true });
+  assert.equal(r.verified, true);
+  assert.equal(r.snapToneDropped, 60);
+  const ns = parsePrst(r.stored).blocks[9];
+  assert.deepEqual([ns.fxid, ns.enabled], [0x0f000000, false]);
+  assert.deepEqual(bodyOf(r.stored), dev.slots[42].body);
+  await s.close();
+});
+
+test("writePreset keeps a user SnapTone that holds a capture", async () => {
+  const { s } = setup({ snapTones: Object.assign(Array(80).fill(""), { 60: "Mine" }) });
+  const edited = applyEdits(presets[2], { name: "Capture", blocks: { NS: { fxid: 0x0f000000 + 60, enabled: true } } });
+  const r = await s.writePreset(42, edited, { confirm: true });
+  assert.equal(r.snapToneDropped, undefined);
+  assert.equal(r.verified, true);
+  await s.close();
+});
+
+test("writePreset reports a read-back of the wrong length", async () => {
+  const { s } = setup();
+  const edited = applyEdits(presets[2], { name: "Short" });
+  await s.identify();
+  s.readCurrentBody = async () => bodyOf(edited).slice(0, 100);
+  await assert.rejects(s.writePreset(42, edited, { confirm: true, attempts: 1 }), /read back 100 bytes, sent 466/);
   await s.close();
 });
 

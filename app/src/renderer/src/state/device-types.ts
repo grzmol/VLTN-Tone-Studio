@@ -247,6 +247,11 @@ export interface WritePresetOptions extends WriteOptions {
   discardUnsaved?: boolean;
 }
 
+export interface PresetWritten {
+  snapToneDropped?: number;
+  stored?: Uint8Array;
+}
+
 export interface BackupEntry {
   slot: number;
   name: string;
@@ -377,9 +382,9 @@ export interface DeviceState {
   discard(): Promise<void>;
 
   // memory writes (callers MUST confirm with the user first)
-  saveToSlot(slot: number, name?: string): Promise<void>;
+  saveToSlot(slot: number, name?: string): Promise<PresetWritten>;
   rename(slot: number, name: string): Promise<void>;
-  writePreset(slot: number, prst: Uint8Array, opts?: WritePresetOptions): Promise<void>;
+  writePreset(slot: number, prst: Uint8Array, opts?: WritePresetOptions): Promise<PresetWritten>;
   readPreset(slot: number): Promise<Uint8Array>;
   backupAll(opts?: WriteOptions): Promise<BackupEntry[]>;
   /** Reset `slots` to the empty preset (deletePreset feature), then re-read the names */

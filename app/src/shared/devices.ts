@@ -241,12 +241,12 @@ export function isDeviceKey(v: unknown): v is DeviceKey {
   return typeof v === "string" && (DEVICE_KEYS as readonly string[]).includes(v);
 }
 
-/**
- * How the app shows a SnapTone slot: the 0-based slot number the pedal protocol uses ("SnapTone 52").
- * The pedal's own on-screen numbering is not confirmed, so this matches the Tones screen.
- */
-export function snapToneLabel(_device: DeviceKey, slot: number): string {
-  return `SnapTone ${slot}`;
+export function snapToneNumber(device: DeviceKey | null, slot: number): number {
+  return device && PROFILES[device].family === "gp5" ? slot + 1 : slot;
+}
+
+export function snapToneLabel(device: DeviceKey | null, slot: number): string {
+  return `SnapTone ${snapToneNumber(device, slot)}`;
 }
 
 export function profileFor(key: DeviceKey): DeviceProfile {

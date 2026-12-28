@@ -458,9 +458,9 @@ function FileWriteDialog({ write, onClose }: { write: FileWrite; onClose(): void
       onConfirm={async ({ backupFirst }) => {
         const d = useDevice.getState();
         if (d.unsavedChanges > 0 && d.slot !== slot) throw Object.assign(new Error("unsaved"), { code: "unsaved" });
-        await d.writePreset(slot, prepared.prst);
-        useLibrary.getState().setBody(slot, prepared.prst, "pedal");
-        notifyWriteDone({ name: preset.name, slot, backedUp: backupFirst });
+        const { snapToneDropped, stored } = await d.writePreset(slot, prepared.prst);
+        useLibrary.getState().setBody(slot, stored ?? prepared.prst, "pedal");
+        notifyWriteDone({ name: preset.name, slot, backedUp: backupFirst, snapToneDropped });
       }}
     />
   );

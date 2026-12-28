@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronRight, FilePlus, RefreshCw } from "lucide-react";
-import { snapToneLabel } from "@shared/devices";
+import { snapToneLabel, snapToneNumber } from "@shared/devices";
 import type { ToneRecord } from "@shared/host/tones";
 import { isEmptySlot, slotLinkOn } from "@shared/tone3000";
 import { Button } from "@/components/ui/button";
@@ -179,7 +179,7 @@ export function SlotPanel({ onAddNam }: { onAddNam: (file: OpenFile) => void }) 
             <Collapsible>
               <CollapsibleTrigger className="group flex h-8 w-full items-center gap-1.5 rounded-sm px-2 text-[12px] font-[550] text-silkscreen-2 shadow-[inset_0_0_0_1px_var(--seam)] hover:bg-accent">
                 <ChevronRight className="size-3.5 transition-transform group-data-[state=open]:rotate-90 motion-reduce:transition-none" aria-hidden />
-                <span>{`Factory captures 0–${userFirst - 1}`}</span>
+                <span>{`Factory captures ${snapToneNumber(profile.key, 0)}–${snapToneNumber(profile.key, userFirst - 1)}`}</span>
                 <span className="grow" />
                 <span className="text-[11px] font-normal text-silkscreen-3">{snapFactory.length}, read-only</span>
               </CollapsibleTrigger>

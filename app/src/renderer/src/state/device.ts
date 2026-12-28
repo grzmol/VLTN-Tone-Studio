@@ -3,7 +3,7 @@
 import { create } from "zustand";
 import { useGp200Catalog } from "@/gp200/app/catalog-store";
 import { host } from "@/host";
-import { deviceForPortName, profileFor, type DeviceProfile } from "@shared/devices";
+import { deviceForPortName, profileFor, snapToneLabel, type DeviceProfile } from "@shared/devices";
 import { pedalOnUsb } from "@shared/host/device";
 import { sha256Hex } from "@shared/host/song";
 import { refineConnectionError, toConnectionError } from "./connection-error";
@@ -652,7 +652,7 @@ export const useDevice = create<DeviceState>((set, get) => {
       const prst = name !== undefined && name !== p.name ? editPrst(p.prst, { name }) : p.prst;
       // A full write keeps everything (order, footswitches, tempo and EXP may have been edited without a live command).
       // Saving to another slot carries the unsaved edits along, so the store's guard is told to let it through.
-      await get().writePreset(slot, prst, { discardUnsaved: slot !== p.slot });
+      return get().writePreset(slot, prst, { discardUnsaved: slot !== p.slot });
     },
 
     async rename(slot, name) {
@@ -680,19 +680,25 @@ export const useDevice = create<DeviceState>((set, get) => {
       const label = `Writing slot ${slotLabel(get().device, slot)}`;
       set({ busy: { kind: "write", progress: 0, label } });
       try {
-        await d.writePreset(slot, prst, {
+        const result = await d.writePreset(slot, prst, {
           onProgress: (done, total) => {
             const f = done / total;
             set({ busy: { kind: "write", progress: f, label } });
             opts?.onProgress?.(f);
           },
         });
-        const written = stateOf(slot, prst);
-        await rememberSlots([{ slot, prst }]);
+        const stored = result?.stored ?? prst;
+        const written = stateOf(slot, stored);
+        await rememberSlots([{ slot, prst: stored }]);
         setNames(get().names.map((n) => (n.slot === slot ? { ...n, name: written.name } : n)));
         // writePreset verifies by selecting `slot`, so it is now the active preset.
         set({ slot });
         setPreset(written, written);
+        if (result?.snapToneDropped !== undefined) sessionLog("Warning", `Slot ${slotLabel(get().device, slot)}: the ${pedalName(get().device)} has no capture in ${snapToneLabel(get().device, result.snapToneDropped)} and stored ${snapToneLabel(get().device, 0)}`);
+        return { snapToneDropped: result?.snapToneDropped, stored };
+      } catch (e) {
+        noteError(e);
+        throw e;
       } finally {
         set({ busy: null });
       }
@@ -811,7 +817,7 @@ export const useDevice = create<DeviceState>((set, get) => {
     async renameToneSlot(kind, slot, name) {
       const d = requireDriver();
       if (!get().features.includes("renameToneSlots") || !d.renameToneSlot) throw new Error("This pedal can't rename SnapTones or User IRs from Tone Studio.");
-      const label = kind === "snaptone" ? `Renaming SnapTone ${slot}` : `Renaming User IR ${slot + 1}`;
+      const label = kind === "snaptone" ? `Renaming ${snapToneLabel(get().device, slot)}` : `Renaming User IR ${slot + 1}`;
       return upload(kind === "snaptone" ? "snaptone" : "userir", label, () => d.renameToneSlot!(kind, slot, name), () => (kind === "snaptone" ? get().readSnapTones() : get().readUserIRs()));
     },
 

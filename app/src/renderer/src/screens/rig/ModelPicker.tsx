@@ -1,6 +1,6 @@
 import { memo, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { CheckIcon, ExternalLinkIcon, SearchIcon, StarIcon, XIcon } from "lucide-react";
-import { profileFor, snapToneLabel, type SlotTables } from "@shared/devices";
+import { profileFor, snapToneLabel, snapToneNumber, type SlotTables } from "@shared/devices";
 import { notifyError } from "@/app/notify";
 import { Capture, GearFor, artFor, isCaptureFxid, isUserIrFxid, type GearArt } from "@/components/gear";
 import { Button } from "@/components/ui/button";
@@ -86,7 +86,7 @@ export function tilesFor(block: number, device: DeviceKey, snapTones: SlotName[]
       const empty = user && (isGp5Family(device) ? slot?.name === "Empty" : slot?.kind === "empty");
       const sub = user ? (empty ? "Empty user slot" : "User slot") : "Factory slot";
       const name = slotToneName(n, snapTones, device);
-      return { model: m, title: name ? `${n} ${name}` : snapToneLabel(device, n), sub, empty, capture: true };
+      return { model: m, title: name ? `${snapToneNumber(device, n)} ${name}` : snapToneLabel(device, n), sub, empty, capture: true };
     }
     if (isUserIrFxid(m.fxid)) {
       const n = m.fxid - userIr.fxidBase;
@@ -98,12 +98,13 @@ export function tilesFor(block: number, device: DeviceKey, snapTones: SlotName[]
   });
 }
 
-function tabsFor(code: BlockCode, tiles: Tile[], snapTone: SlotTables): { value: string; label: string }[] {
+function tabsFor(code: BlockCode, tiles: Tile[], snapTone: SlotTables, device: DeviceKey): { value: string; label: string }[] {
   const [first, last] = snapTone.userRange;
+  const nr = (slot: number) => snapToneNumber(device, slot);
   if (code === "NS")
     return [
-      { value: "user", label: `User ${first}–${last}` },
-      { value: "factory", label: `Factory 0–${first - 1}` },
+      { value: "user", label: `User ${nr(first)}–${nr(last)}` },
+      { value: "factory", label: `Factory ${nr(0)}–${nr(first - 1)}` },
       { value: "fav", label: "Favorites" },
     ];
   if (code === "CAB") return [{ value: "all", label: "All" }, { value: "factory", label: "Factory cabs" }, { value: "User IR", label: "User IRs" }, { value: "fav", label: "Favorites" }];
@@ -173,7 +174,7 @@ function PickerPanel({ blockIndex, highlight, initialTab }: { blockIndex: number
   const original = useRef<BlockSnapshot>(snapshot(block)).current;
   const originalTitle = useRef(block.model?.title ?? "the original model").current;
   const tiles = useMemo(() => tilesFor(blockIndex, preset.device, snapTones, userIRs), [blockIndex, preset.device, snapTones, userIRs]);
-  const tabs = useMemo(() => tabsFor(code, tiles, snapTone), [code, tiles, snapTone]);
+  const tabs = useMemo(() => tabsFor(code, tiles, snapTone, preset.device), [code, tiles, snapTone, preset.device]);
   const holdsCaptures = tiles.some((t) => t.capture);
   const gp5 = isGp5Family(preset.device);
   const [tab, setTab] = useState(() => initialTab ?? (code === "NS" ? (isUserSnapTone(snapToneIndex(block.fxid), snapTone) ? "user" : "factory") : "all"));

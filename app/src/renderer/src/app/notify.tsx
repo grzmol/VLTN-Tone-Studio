@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { host } from "@/host";
 import { cn } from "@/lib/utils";
 import { useDevice } from "@/state/device";
+import { snapToneLabel } from "@shared/devices";
 import { pedalName, profileOrDefault, slotLabel } from "@/state/device-model";
 
 /** "GP-5" / "GP-50" for the connected (or last connected) pedal, "pedal" before the first connection. */
@@ -111,8 +112,19 @@ export function notifySuccess(title: string, body?: string, action?: ToastAction
 }
 
 /** A3: a verified write. `go` selects the written slot (omit when it is already active). */
-export function notifyWriteDone({ name, slot, backedUp, go }: { name: string; slot: number; backedUp: boolean; go?: () => void | Promise<void> }): void {
+export function notifyWriteDone({ name, slot, backedUp, go, snapToneDropped }: { name: string; slot: number; backedUp: boolean; go?: () => void | Promise<void>; snapToneDropped?: number }): void {
   const nn = slotLabel(useDevice.getState().device, slot);
+  if (snapToneDropped !== undefined) {
+    const snapTone = snapToneLabel(useDevice.getState().device, snapToneDropped);
+    showToast({
+      tone: "info",
+      sticky: true,
+      title: `${name} is in slot ${nn}, without ${snapTone}`,
+      body: `The ${currentPedal()} has no capture in ${snapTone}, so it stored ${snapToneLabel(useDevice.getState().device, 0)} with the NS block off. Send a capture to that slot in Tones, then pick it again.`,
+      action: go ? { label: `Go to slot ${nn}`, run: go } : undefined,
+    });
+    return;
+  }
   showToast({
     tone: "ok",
     title: `${name} is now in slot ${nn}`,

@@ -34,7 +34,7 @@ export function modelByFxid(fxid, device) {
   if (c.byFxid.has(id)) return c.byFxid.get(id);
   if (id >>> 24 === 0x0f && (id & 0xffffff) < SNAPTONE_SLOTS) {
     const n = id & 0xff;
-    return { fxid: id, block: "NS", name: `SnapTone ${n}`, title: `Tone Catch ${n + 1}`, type: "SnapTone", params: SNAPTONE_PARAMS };
+    return { fxid: id, block: "NS", name: `SnapTone ${n + 1}`, title: `Tone Catch ${n + 1}`, type: "SnapTone", params: SNAPTONE_PARAMS };
   }
   return undefined;
 }
