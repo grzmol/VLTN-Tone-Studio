@@ -127,8 +127,9 @@ export function PerformanceReader({
   const duration = librarySong?.duration ?? 0;
   const autoscrollMode = useAutoscroll((s) => s.mode),
     linesPerMinute = useAutoscroll((s) => s.linesPerMinute);
-  const viewport = useRef<HTMLDivElement>(null),
-    lyricsBody = useRef<HTMLDivElement>(null),
+  // State, not a ref: stage mode's portal mounts the scroll box after this component's effects ran, so they must run again for it.
+  const [viewport, setViewport] = useState<HTMLDivElement | null>(null);
+  const lyricsBody = useRef<HTMLDivElement>(null),
     rowRefs = useRef<(HTMLDivElement | null)[]>([]),
     expandButton = useRef<HTMLButtonElement>(null);
   const chordButton = useRef<HTMLButtonElement | null>(null);
@@ -154,21 +155,20 @@ export function PerformanceReader({
     measure();
     if (typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(measure);
-    for (const element of [viewport.current, lyricsBody.current]) if (element) observer.observe(element);
+    for (const element of [viewport, lyricsBody.current]) if (element) observer.observe(element);
     return () => observer.disconnect();
-  }, [lines, size, expanded, stage, editing, pdfShown, autoscrollMode, linesPerMinute]);
+  }, [viewport, lines, size, expanded, stage, editing, pdfShown, autoscrollMode, linesPerMinute]);
   // Autoscroll follows the song position from the playback clock. The clock's listener moves the scroll box directly, so a frame of
   // playback does not re-render the reader. A manual or remote scroll holds it off for a while, and it then returns to the position.
   useEffect(() => {
     const apply = (position: number) => {
-      const panel = viewport.current,
-        model = scrollModel.current;
-      if (!follow || !panel || isAutoscrollHeld()) return;
+      const model = scrollModel.current;
+      if (!follow || !viewport || isAutoscrollHeld()) return;
       const target = autoscrollTarget(model.mode, position, model.rows, model.linesPerMinute);
       if (target === null) return;
-      const top = scrollTopFor(target, panel.clientHeight);
-      if (Math.abs(panel.scrollTop - top) < 0.5) return;
-      panel.scrollTo({ top, behavior: "instant" });
+      const top = scrollTopFor(target, viewport.clientHeight);
+      if (Math.abs(viewport.scrollTop - top) < 0.5) return;
+      viewport.scrollTo({ top, behavior: "instant" });
     };
     apply(usePlaybackClock.getState().position);
     const unsubscribe = usePlaybackClock.subscribe((state) => apply(state.position));
@@ -177,7 +177,7 @@ export function PerformanceReader({
       unsubscribe();
       stopListening();
     };
-  }, [follow, editing, expanded, stage, size, lines, autoscrollMode, linesPerMinute, pdfShown]);
+  }, [viewport, follow, editing, expanded, stage, size, lines, autoscrollMode, linesPerMinute, pdfShown]);
   useEffect(() => {
     if (stage || !expanded || selectedChord) return;
     const close = (event: KeyboardEvent) => {
@@ -318,7 +318,7 @@ export function PerformanceReader({
         />
       ) : (
         <div
-          ref={viewport}
+          ref={setViewport}
           data-reader-scroll
           tabIndex={0}
           aria-label="Combined lyrics and chords"
