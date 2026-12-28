@@ -31,7 +31,7 @@ export function SongLibraryPanel({ onPick }: { onPick(): void }) {
   if (!host.song.library) return <p>Use the desktop app to save songs and audio for offline performances.</p>;
   return (
     <section aria-label="Saved songs and playlists" className="flex min-h-0 flex-1 flex-col gap-4 overflow-auto p-2">
-      <div className="rounded border border-seam p-4">
+      <div className="glass rounded-xl p-4">
         <h2 className="font-semibold">Save the current song</h2>
         <p className="text-sm text-silkscreen-3">
           Stores a local copy of the audio and stems, lyrics, chord chart, MIDI cues and performance settings. Save again after making changes. Load song starts
@@ -51,33 +51,6 @@ export function SongLibraryPanel({ onPick }: { onPick(): void }) {
           </Button>
         </div>
       </div>
-      <section aria-label="Portable library backup" className="space-y-3 rounded border border-seam p-4">
-        <h2 className="font-semibold">Portable library backup</h2>
-        <p className="text-sm text-silkscreen-3">
-          Export all saved songs, source audio, stems, charts, lyrics, key/mix settings and playlists into one compressed archive. Save the current song first
-          to include new audio or stems. Current edits to an already-saved song are included automatically.
-        </p>
-        <div className="flex flex-wrap gap-3">
-          <Button
-            variant="outline"
-            disabled={library.busy || !library.index.songs.length || ["splitting", "model", "decoding"].includes(status.kind)}
-            onClick={() => void library.exportBackup()}
-          >
-            Export library backup…
-          </Button>
-          <Button
-            variant="outline"
-            disabled={library.busy || ["splitting", "model", "decoding"].includes(status.kind)}
-            onClick={() => void library.restoreBackup()}
-          >
-            Restore backup…
-          </Button>
-        </div>
-        <p className="text-xs text-silkscreen-3">
-          Restore adds songs and playlists and keeps your existing library. If some songs are already saved, you can skip them or import copies. MIDI ports, cue
-          arming and account settings are not included.
-        </p>
-      </section>
       <Dialog open={!!library.backupPreview} onOpenChange={(open) => !open && void library.finishRestore(null)}>
         <DialogContent>
           <DialogHeader>
@@ -123,6 +96,33 @@ export function SongLibraryPanel({ onPick }: { onPick(): void }) {
           <PlayHistory />
         </div>
       </div>
+      <section aria-label="Portable library backup" className="space-y-3 glass rounded-xl p-4">
+        <h2 className="font-semibold">Portable library backup</h2>
+        <p className="text-sm text-silkscreen-3">
+          Export all saved songs, source audio, stems, charts, lyrics, key/mix settings and playlists into one compressed archive. Save the current song first
+          to include new audio or stems. Current edits to an already-saved song are included automatically.
+        </p>
+        <div className="flex flex-wrap gap-3">
+          <Button
+            variant="outline"
+            disabled={library.busy || !library.index.songs.length || ["splitting", "model", "decoding"].includes(status.kind)}
+            onClick={() => void library.exportBackup()}
+          >
+            Export library backup…
+          </Button>
+          <Button
+            variant="outline"
+            disabled={library.busy || ["splitting", "model", "decoding"].includes(status.kind)}
+            onClick={() => void library.restoreBackup()}
+          >
+            Restore backup…
+          </Button>
+        </div>
+        <p className="text-xs text-silkscreen-3">
+          Restore adds songs and playlists and keeps your existing library. If some songs are already saved, you can skip them or import copies. MIDI ports, cue
+          arming and account settings are not included.
+        </p>
+      </section>
     </section>
   );
 }

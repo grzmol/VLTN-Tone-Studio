@@ -1,12 +1,15 @@
+import { useMemo } from "react";
 import { ArrowRight, Play, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+import { PresetCover } from "@/components/write/PresetCover";
 import { cn } from "@/lib/utils";
 import type { Proposal, ProposedBlock } from "@/song/tonematch/proposal";
 import { isSessionLive, useIrMatch } from "@/song/tonematch/ir-store";
 import { useToneMatch } from "@/song/tonematch/store";
 import { useDevice, usePedalName } from "@/state/device";
 import { pedalName } from "@/state/device-model";
+import { modelFor } from "@/state/preset-codec";
 import { useNav } from "@/state/nav";
 import { Confidence, Section } from "./parts";
 
@@ -81,9 +84,18 @@ function AuditionControls() {
   );
 }
 
+function proposedRig({ device, blocks }: Proposal) {
+  return {
+    device,
+    blocks: blocks.flatMap(({ index, code, enabled, fxid, params }) => (fxid === null ? [] : [{ index, code, enabled, fxid, params: params ?? [], model: modelFor(device, index, fxid, params ?? undefined) }])),
+  };
+}
+
 export function ProposalCard({ proposal }: { proposal: Proposal }) {
+  const rig = useMemo(() => proposedRig(proposal), [proposal]);
   return (
     <Section title={`Proposed ${pedalName(proposal.device)} preset`} aside={<Confidence value={proposal.confidence} />}>
+      <PresetCover summary={rig} className="h-[300px] rounded-xl" />
       <p className="text-[13px] text-silkscreen-2">{proposal.summary}</p>
       <ul className="flex flex-col">
         {proposal.blocks.map((b) => (

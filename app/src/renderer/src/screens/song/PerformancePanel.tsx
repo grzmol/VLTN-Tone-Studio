@@ -55,6 +55,8 @@ import { PerformanceAnalysis, useChordAnalysis } from "./PerformanceAnalysis";
 import { preparationSettings, usePreparationDefaults } from "@/song/performance/start-preparation";
 import { effectiveMute, noTrackNote, practiceSet, readCountsAs, usePracticeMute, type CountsAs, type PracticeTracks } from "@/song/performance/practice-mute";
 import { PracticeMuteBanner, PracticeMuteMenu } from "./PracticeMute";
+import { useDevice } from "@/state/device";
+import { PedalScene } from "./PedalScene";
 import { StageView } from "./StageView";
 import { SectionStrip } from "./SectionStrip";
 import { SectionEditor } from "./SectionEditor";
@@ -629,6 +631,7 @@ function PerformanceView({ stage, setStage, shown }: { stage: boolean; setStage:
   }, [session, metronome]);
 
   const [view, setView] = useState<ViewName>(readPerformanceView);
+  const hasPreset = useDevice((s) => s.preset !== null);
   const chooseView = (next: ViewName) => {
     setView(next);
     savePerformanceView(next);
@@ -717,6 +720,30 @@ function PerformanceView({ stage, setStage, shown }: { stage: boolean; setStage:
         <div className="flex justify-end">
           <PracticeMuteMenu />
         </div>
+      </div>
+      <div
+        className={!stage && hasPreset ? "grid-cols-1 gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]" : undefined}
+        style={{ display: stage ? "contents" : view !== "play" ? "none" : hasPreset ? "grid" : "contents" }}
+      >
+        {!stage && hasPreset && view === "play" && <PedalScene />}
+        <StageView
+          session={session}
+          stage={stage}
+          onExitStage={() => setStage(false)}
+          chart={chart}
+          lyrics={lyrics}
+          chords={chords}
+          shift={shapeShift}
+          songKey={spellingKey}
+          onSaveChart={saveChart}
+          onImportMetadata={applyImportedMetadata}
+          beat={{ bpm: effectiveBpm(bpm, speed.rate), beats, firstBeat }}
+          speedNote={speedNote(speed)}
+          pdf={pdfState}
+          soloScale={{ storageKey: key, capo, onChange: () => setSoloVersion((v) => v + 1) }}
+        />
+      </div>
+      <div style={{ display: shownView("play") }}>
         <PerformanceMix
           session={session}
           stems={stems}
@@ -798,24 +825,6 @@ function PerformanceView({ stage, setStage, shown }: { stage: boolean; setStage:
           channels={source?.audio.channels ?? null}
         />
         <SongTriggerField songId={source?.libraryId} songs={library.index.songs} inputReady={inputReady} />
-      </div>
-      <div style={{ display: stage || view === "play" ? "contents" : "none" }}>
-        <StageView
-          session={session}
-          stage={stage}
-          onExitStage={() => setStage(false)}
-          chart={chart}
-          lyrics={lyrics}
-          chords={chords}
-          shift={shapeShift}
-          songKey={spellingKey}
-          onSaveChart={saveChart}
-          onImportMetadata={applyImportedMetadata}
-          beat={{ bpm: effectiveBpm(bpm, speed.rate), beats, firstBeat }}
-          speedNote={speedNote(speed)}
-          pdf={pdfState}
-          soloScale={{ storageKey: key, capo, onChange: () => setSoloVersion((v) => v + 1) }}
-        />
       </div>
       <div style={{ display: shownView("midi") }}>
         <SessionMidiHealth session={session} firstBeat={firstBeat} />

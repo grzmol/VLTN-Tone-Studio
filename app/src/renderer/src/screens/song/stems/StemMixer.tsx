@@ -208,16 +208,22 @@ export function StemMixer({ stems, songName }: { stems: Stems; songName: string 
       </div>
       <div role="list" aria-label="Stems" className="flex min-h-0 flex-col gap-1.5 overflow-y-auto">
         {names.map((name) => (
-          <StemRow
-            key={name}
-            name={name}
-            mix={mix[name]}
-            wave={waves[name]!}
-            progress={progress}
-            level={levels?.[name] ?? 0}
-            onChange={(patch) => update(name, patch)}
-            onSeek={(fraction) => seek(fraction * duration)}
-          />
+          <div key={name} role="listitem" aria-label={STEM_LABEL[name]} className="grid grid-cols-[86px_minmax(0,1fr)] items-center gap-3">
+            <span className="text-[13px] font-semibold">{STEM_LABEL[name]}</span>
+            <Waveform
+              wave={waves[name]!}
+              progress={progress}
+              color={STEM_COLOR[name]}
+              dim={mix[name].mute}
+              onSeek={(fraction) => seek(fraction * duration)}
+              label={STEM_LABEL[name]}
+            />
+          </div>
+        ))}
+      </div>
+      <div role="group" aria-label="Mixer" className="grid flex-none auto-cols-fr grid-flow-col gap-2">
+        {names.map((name) => (
+          <StemStrip key={name} name={name} mix={mix[name]} level={levels?.[name] ?? 0} onChange={(patch) => update(name, patch)} />
         ))}
       </div>
       <div className="flex min-w-0 items-center gap-3">
@@ -254,26 +260,31 @@ export function StemMixer({ stems, songName }: { stems: Stems; songName: string 
   );
 }
 
-interface StemRowProps {
-  name: StemName;
-  mix: StemMix;
-  wave: Float32Array;
-  progress: number;
-  level: number;
-  onChange(patch: Partial<StemMix>): void;
-  onSeek(fraction: number): void;
-}
+const FADER =
+  "data-[orientation=vertical]:h-[132px] [@media(max-height:820px)]:data-[orientation=vertical]:h-[76px] data-[orientation=vertical]:min-h-0 [&_[data-slot=slider-thumb]]:h-8 [&_[data-slot=slider-thumb]]:w-5 [&_[data-slot=slider-thumb]]:rounded-[4px] [&_[data-slot=slider-thumb]]:border-0 [&_[data-slot=slider-thumb]]:bg-[linear-gradient(180deg,#f4f4f6,#a9abb1_46%,#2a2b2f_47%,#2a2b2f_53%,#8d9097_54%,#d3d5da)] [&_[data-slot=slider-thumb]]:shadow-[0_5px_8px_rgb(0_0_0/0.6)]";
 
-function StemRow({ name, mix, wave, progress, level, onChange, onSeek }: StemRowProps) {
+function StemStrip({ name, mix, level, onChange }: { name: StemName; mix: StemMix; level: number; onChange(patch: Partial<StemMix>): void }) {
   const label = STEM_LABEL[name];
   // RMS to a 0..1 meter over -60..0 dBFS.
   const meter = level > 0 ? Math.max(0, Math.min(1, 1 + (20 * Math.log10(level)) / 60)) : 0;
   return (
-    <div role="listitem" aria-label={label} className="grid grid-cols-[96px_auto_120px_minmax(0,1fr)] items-center gap-3 rounded-lg bg-white/4 px-3 py-2">
-      <span className="flex items-center gap-2 text-[13px] font-semibold">
-        <span className="size-2 rounded-full" style={{ background: STEM_COLOR[name] }} aria-hidden />
-        {label}
-      </span>
+    <div className="flex flex-col items-center gap-2.5 rounded-xl border-t-[3px] bg-[linear-gradient(180deg,#303136,#1b1c1f)] px-2 pt-2.5 pb-3 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.06),0_8px_16px_rgb(0_0_0/0.35)]" style={{ borderTopColor: STEM_COLOR[name] }}>
+      <span className="text-[13px] font-semibold">{label}</span>
+      <div className="flex items-stretch gap-4">
+        <Slider
+          orientation="vertical"
+          className={FADER}
+          aria-label={`${label} volume`}
+          min={0}
+          max={1}
+          step={0.01}
+          value={[mix.volume]}
+          onValueChange={([volume]) => onChange({ volume })}
+        />
+        <span className="flex w-2 flex-col justify-end overflow-hidden rounded-full bg-well" aria-hidden>
+          <span className="block w-full rounded-full" style={{ height: `${meter * 100}%`, background: STEM_COLOR[name] }} />
+        </span>
+      </div>
       <span className="flex gap-1">
         <Toggle size="sm" pressed={mix.mute} onPressedChange={(mute) => onChange({ mute })} aria-label={`Mute ${label}`}>
           M
@@ -282,13 +293,6 @@ function StemRow({ name, mix, wave, progress, level, onChange, onSeek }: StemRow
           S
         </Toggle>
       </span>
-      <Slider aria-label={`${label} volume`} min={0} max={1} step={0.01} value={[mix.volume]} onValueChange={([volume]) => onChange({ volume })} />
-      <div className="flex min-w-0 items-center gap-2">
-        <Waveform wave={wave} progress={progress} color={STEM_COLOR[name]} dim={mix.mute} onSeek={onSeek} label={label} />
-        <span className="h-9 w-1.5 shrink-0 overflow-hidden rounded-full bg-well" aria-hidden>
-          <span className="block w-full rounded-full bg-silkscreen-2" style={{ height: `${meter * 100}%`, marginTop: `${(1 - meter) * 100}%` }} />
-        </span>
-      </div>
     </div>
   );
 }
@@ -337,7 +341,7 @@ function Waveform({ wave, progress, color, dim, onSeek, label }: { wave: Float32
       aria-valuemax={100}
       aria-valuenow={Math.round(progress * 100)}
       tabIndex={-1}
-      className="h-9 min-w-0 flex-1 cursor-pointer"
+      className="h-[42px] [@media(max-height:820px)]:h-7 w-full min-w-0 cursor-pointer rounded-lg bg-well"
       style={{ "--wave": color } as React.CSSProperties}
       onPointerDown={(e) => {
         const r = e.currentTarget.getBoundingClientRect();

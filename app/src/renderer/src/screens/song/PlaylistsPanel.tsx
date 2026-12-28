@@ -100,7 +100,7 @@ export function PlaylistsPanel() {
   return (
     <section
       aria-label="Playlists"
-      className="space-y-3 rounded border border-seam p-4"
+      className="space-y-3 glass rounded-xl p-4"
       onKeyDown={(e) => {
         if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s" && dirty) {
           e.preventDefault();

@@ -62,7 +62,8 @@ export function SectionStrip({ session, onSaveDefaults }: { session: Performance
               variant={i === current ? "default" : "outline"}
               aria-pressed={i === current}
               aria-label={`${section.name}, ${formatTime(section.start)} to ${formatTime(section.end)}${armed ? ", jump armed" : ""}`}
-              style={section.color ? { borderColor: section.color } : undefined}
+              className="min-w-24 border-b-4"
+              style={{ borderBottomColor: section.color ?? "var(--seam-strong)" }}
               onClick={() => session.tapSection(section.id)}
               onDoubleClick={() => session.jumpSectionNow(section.id)}
             >

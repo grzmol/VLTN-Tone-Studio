@@ -334,6 +334,22 @@ function batchSongs(list: readonly LibrarySong[]): BatchSong[] {
   return list.map((song) => ({ id: song.id, title: song.title, settings: song.settings }));
 }
 
+const TILE_BARS = [30, 55, 80, 45, 95, 65, 100, 50, 75, 35, 60, 25];
+
+function SongTile({ song }: { song: LibrarySong }) {
+  return (
+    <span
+      aria-hidden
+      className="relative flex h-24 w-[132px] flex-none items-center justify-center gap-[3px] overflow-hidden rounded-lg shadow-[inset_0_1px_0_rgb(255_255_255/0.25),0_6px_14px_rgb(0_0_0/0.4)]"
+      style={{ background: `linear-gradient(160deg, color-mix(in oklab, ${song.color ?? "#5b6472"} 85%, white), color-mix(in oklab, ${song.color ?? "#5b6472"} 45%, black))` }}
+    >
+      {TILE_BARS.map((height, i) => (
+        <span key={i} className="w-1 rounded-full bg-white/75" style={{ height: `${height * 0.6}%` }} />
+      ))}
+    </span>
+  );
+}
+
 function SongRow(props: {
   song: LibrarySong;
   index: number;
@@ -349,42 +365,44 @@ function SongRow(props: {
 }) {
   const { song, index, checked, disabled, confirming } = props;
   return (
-    <li id={`library-row-${index}`} className="rounded border border-seam p-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <input type="checkbox" aria-label={`Select ${song.title}`} checked={checked} onChange={props.onToggle} />
-        {song.color && <span aria-hidden className="inline-block h-3 w-3 rounded-full" style={{ background: song.color }} />}
-        <strong className="flex-1">{song.title}</strong>
-        <span className="text-sm text-silkscreen-3">
-          {[song.artist, song.key, song.bpm ? `${Math.round(song.bpm)} BPM` : "", song.year ? String(song.year) : ""].filter(Boolean).join(" · ")}
-        </span>
-      </div>
-      <p className="text-sm">
-        {formatTime(song.duration)} · {song.playCount ?? 0} plays{song.keywords?.length ? ` · ${song.keywords.join(", ")}` : ""}
-      </p>
-      <div className="mt-2 flex flex-wrap gap-2">
-        <Button disabled={disabled} onClick={props.onLoad}>
-          Load song
-        </Button>
-        <Button variant="outline" disabled={disabled} onClick={props.onNext}>
-          Play next
-        </Button>
-        <Button variant="outline" disabled={disabled} onClick={props.onQueue}>
-          Add to queue
-        </Button>
-        <Button variant="outline" disabled={disabled} onClick={() => props.onConfirm(true)}>
-          Delete song…
-        </Button>
-        {confirming && (
-          <>
-            <span>Delete saved audio and remove from all playlists?</span>
-            <Button disabled={disabled} onClick={props.onDelete}>
-              Confirm delete
-            </Button>
-            <Button variant="outline" onClick={() => props.onConfirm(false)}>
-              Keep song
-            </Button>
-          </>
-        )}
+    <li id={`library-row-${index}`} className="glass flex gap-3.5 rounded-xl p-3">
+      <SongTile song={song} />
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <input type="checkbox" aria-label={`Select ${song.title}`} checked={checked} onChange={props.onToggle} />
+          <strong className="flex-1 text-[15px]">{song.title}</strong>
+          <span className="text-sm text-silkscreen-3">
+            {[song.artist, song.key, song.bpm ? `${Math.round(song.bpm)} BPM` : "", song.year ? String(song.year) : ""].filter(Boolean).join(" · ")}
+          </span>
+        </div>
+        <p className="text-sm">
+          {formatTime(song.duration)} · {song.playCount ?? 0} plays{song.keywords?.length ? ` · ${song.keywords.join(", ")}` : ""}
+        </p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          <Button disabled={disabled} onClick={props.onLoad}>
+            Load song
+          </Button>
+          <Button variant="outline" disabled={disabled} onClick={props.onNext}>
+            Play next
+          </Button>
+          <Button variant="outline" disabled={disabled} onClick={props.onQueue}>
+            Add to queue
+          </Button>
+          <Button variant="outline" disabled={disabled} onClick={() => props.onConfirm(true)}>
+            Delete song…
+          </Button>
+          {confirming && (
+            <>
+              <span>Delete saved audio and remove from all playlists?</span>
+              <Button disabled={disabled} onClick={props.onDelete}>
+                Confirm delete
+              </Button>
+              <Button variant="outline" onClick={() => props.onConfirm(false)}>
+                Keep song
+              </Button>
+            </>
+          )}
+        </div>
       </div>
     </li>
   );

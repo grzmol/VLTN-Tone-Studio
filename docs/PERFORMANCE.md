@@ -20,7 +20,7 @@ Play a song or a whole set from one screen: stems, a metronome, lyrics and chord
 
 ## Overview
 
-Open **Song → Performance**. It needs audio loaded in **Stems**; splitting into stems is optional. After a split, Performance plays the stems together with a mute switch and volume slider for each one.
+Open **Song → Performance**. It needs audio loaded in **Stems**; splitting into stems is optional. After a split, Performance plays the stems together with a mute switch and volume slider for each one. On the **Play** view, the picture beside the lyrics shows the gear of the preset the pedal plays now.
 
 The play controls, tempo and metronome stay at the top. Under them, choose a view:
 

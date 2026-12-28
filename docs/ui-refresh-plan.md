@@ -1,6 +1,6 @@
 # UI refresh plan
 
-Status: proposed. Goal: a more modern Tone Studio where the gear is the main thing on screen, and a renderer that
+Status: done. Goal: a more modern Tone Studio where the gear is the main thing on screen, and a renderer that
 starts faster. The left rail, the three Rig groups, the keyboard shortcuts and every existing function stay.
 
 ## Goals
@@ -65,6 +65,9 @@ Each stage is usable alone, passes all checks and gets its own pull request.
 - Stage 1 target: main script at least 40% smaller than 4,333 KB. If it is not reached, the result is reported as it is.
 - Stage 2, measured on an Apple Silicon Mac: 86-112 ms per pedal, 173 ms per cab and 269 ms per amp, in a worker. A saved picture
   takes 51-278 KB. The 400 saved pictures stay under about 110 MB.
+- Result (2026-12-29): the script read at launch is 2,349 KB (427 KB gzip), 53% smaller than the 5,009 KB measured the same way
+  before stage 1. `three` is not part of it. Tests: 4,469 Vitest passed, 7 skipped; 177 toolkit passed.
+- A saved song does not store a pedal preset, so its tile shows its colour and not gear.
 
 ## Risks
 
