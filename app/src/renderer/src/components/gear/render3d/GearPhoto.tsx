@@ -6,7 +6,7 @@ import { T } from "../parts";
 import type { GearPicture } from "./pictures";
 import { LED_SPOT, SCREEN_SPOT, type GearSpec, type Spot } from "./spec";
 
-const VIEW_WIDTH: Record<GearSpec["kind"], number> = { pedal: 100, capture: 100, amp: 320, cab: 240 };
+const VIEW_WIDTH: Record<GearSpec["kind"], number> = { pedal: 100, capture: 100, amp: 320, strip: 1200, cab: 240 };
 
 export function photoView(spec: GearSpec, picture: GearPicture): [number, number] {
   const w = "w" in spec ? spec.w : VIEW_WIDTH[spec.kind];
@@ -69,8 +69,8 @@ export function GearPhoto({ id, spec, picture, view, controls, isOn, isLarge, sh
   const place = (spotId: string) => (picture.spots[spotId] ? scaled(picture.spots[spotId], view) : null);
   const led = place(LED_SPOT);
   const screen = place(SCREEN_SPOT);
-  const labelInk = spec.kind === "pedal" ? spec.look.labelInk : "#fff";
-  const hasLightCap = spec.kind === "pedal" ? !spec.look.darkKnobs || (spec.look.cap ? lum(spec.look.cap) > 0.5 : false) : spec.kind === "amp" && (!spec.look.darkKnobs || (spec.look.knobInsert ? lum(spec.look.knobInsert) > 0.5 : false));
+  const labelInk = spec.kind === "pedal" ? spec.look.labelInk : spec.kind === "strip" ? spec.look.ink : "#fff";
+  const hasLightCap = spec.kind === "pedal" ? !spec.look.darkKnobs || (spec.look.cap ? lum(spec.look.cap) > 0.5 : false) : (spec.kind === "amp" || spec.kind === "strip") && (!spec.look.darkKnobs || (spec.look.knobInsert ? lum(spec.look.knobInsert) > 0.5 : false));
   return (
     <>
       <image href={isLarge ? picture.full : picture.thumb} width={view[0]} height={view[1]} preserveAspectRatio="none" />
@@ -86,7 +86,7 @@ export function GearPhoto({ id, spec, picture, view, controls, isOn, isLarge, sh
           <g key={c.id}>
             {c.fader ? <FaderCap at={p} value={c.value} color={(spec.kind === "pedal" && spec.look.cap) || "#e9ebee"} isActive={isActive} /> : <Pointer at={p} turn={clamp01(c.value, c.spec.min, c.spec.max)} color={hasLightCap ? "#101012" : "#fff"} isActive={isActive} />}
             {showValues && p.valueY !== undefined && (
-              <T x={p.x} y={p.valueY} fill={labelInk} size={5.4} weight={650}>
+              <T x={p.x} y={p.valueY} fill={labelInk} size={Math.max(5.4, p.rx * 0.56)} weight={650}>
                 {shown}
               </T>
             )}

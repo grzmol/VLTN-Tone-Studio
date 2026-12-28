@@ -15,6 +15,7 @@ import { DisconnectedBanner } from "./DisconnectedBanner";
 import { editEnabled, editOrder } from "./edits";
 import { useHistory } from "./history";
 import { ModelPicker } from "./ModelPicker";
+import { GearZoom } from "./GearZoom";
 import { GROUPS, groupOf, nudge } from "./order";
 import { Pedalboard } from "./Pedalboard";
 import { RigHeader } from "./RigHeader";
@@ -33,6 +34,7 @@ export function RigScreen() {
   const status = useDevice((s) => s.status);
   const pedal = usePedalName();
   const group = useRig((s) => s.group);
+  const isZoomed = useRig((s) => s.isZoomed && s.selected !== null);
   const showValues = useAppSettings((s) => s.settings.showValues);
   const settingsLoaded = useAppSettings((s) => s.loaded);
   const connected = status === "connected";
@@ -99,7 +101,10 @@ export function RigScreen() {
       <div inert={readOnly} className="flex min-h-0 flex-1 flex-col">
         <ChainOverview preset={preset} readOnly={readOnly} />
         <div className="relative flex min-h-0 flex-1 flex-col">
-          {group === "amp" ? <AmpCabView preset={preset} readOnly={readOnly} /> : <Pedalboard preset={preset} view={group} readOnly={readOnly} showValues={showValues} />}
+          <div inert={isZoomed} className="flex min-h-0 flex-1 flex-col">
+            {group === "amp" ? <AmpCabView preset={preset} readOnly={readOnly} /> : <Pedalboard preset={preset} view={group} readOnly={readOnly} showValues={showValues} />}
+          </div>
+          {isZoomed && <GearZoom preset={preset} readOnly={readOnly} />}
           <ModelPicker />
         </div>
         <AmpStrip preset={preset} readOnly={readOnly} />
@@ -108,11 +113,15 @@ export function RigScreen() {
   );
 }
 
-/** ←/→ select block (crossing groups), Space on/off, M model picker, Alt ←/→ move, Ctrl/Cmd 1/2/3 groups. */
+/** Escape leaves the enlarged view, ←/→ select block (crossing groups), Space on/off, M model picker, Alt ←/→ move, Ctrl/Cmd 1/2/3 groups. */
 function useRigKeys(readOnly: boolean) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented) return;
+      if (e.key === "Escape" && useRig.getState().isZoomed && !useRig.getState().picker) {
+        useRig.getState().setZoomed(false);
+        return;
+      }
       const t = e.target as HTMLElement;
       if (t.closest("input,textarea,select,[contenteditable=true],[role=dialog],[role=menu],[role=listbox],[role=slider]")) return;
       const p = useDevice.getState().preset;

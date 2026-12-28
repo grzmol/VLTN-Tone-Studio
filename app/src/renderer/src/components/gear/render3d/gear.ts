@@ -8,6 +8,7 @@ type Spec<K extends GearSpec["kind"]> = Extract<GearSpec, { kind: K }>;
 
 const PEDAL_DEPTH = 36;
 const KNOB_GROWTH = 1.16;
+const STRIP_KNOB = 0.88;
 
 function footAndLed(g: T.Group, foot: Placed, ledY: number) {
   put(g, footswitch(foot.r * 0.72), foot.x, foot.y);
@@ -57,7 +58,7 @@ function pedal({ name, w, h, look, knobs, toggles, faders, foot }: Spec<"pedal">
         c.fillRect(6, y > 100 ? y + h - 150 : y + 3, w - 12, bandH);
       }
       text(c, name, w / 2, nameY, 14, w - (look.treadle ? 40 : 22), { color: look.ink, font: look.font });
-      if (look.sub) text(c, look.sub, w / 2, subY, 4.4, w - 26, { color: look.ink, spacing: 0.6 });
+      if (look.sub && !(look.cover && toggles.length)) text(c, look.sub, w / 2, subY, 4.4, w - 26, { color: look.ink, spacing: 0.6 });
       if (!look.cover) contactShadow(c, foot.x, foot.y, foot.r * 0.9, 0.4);
     }),
     0,
@@ -256,6 +257,55 @@ function amp({ name, look, knobs }: Spec<"amp">): T.Group {
   return g;
 }
 
+function strip({ name, caption, w, h, look, knobs, toggles, foot }: Spec<"strip">): T.Group {
+  const g = new T.Group();
+  const X = (x: number) => x - w / 2;
+  const Y = (y: number) => h / 2 - y;
+  const face = 4;
+  const printZ = face + 0.3;
+  g.add(box(w, h, 24, 14, 5, covering(look)));
+  put(g, box(w - 18, h - 16, 5, 7, 1.8, brushedMetal(PLATE[look.plate])), 0, 0, face - 1.5);
+  const jackX = 62;
+  const nameX = w - 240;
+  const ledX = w - 122;
+  put(
+    g,
+    decal(w - 24, h - 22, 3, (c) => {
+      c.translate(-12, -11);
+      for (const k of knobs) {
+        const r = k.r * STRIP_KNOB;
+        contactShadow(c, k.x, k.y, r);
+        scale(c, k.x, k.y, r, look.ink, 1.8);
+        text(c, k.label.toUpperCase(), k.x, 101, 11.5, 100, { color: look.ink, spacing: 0.8 });
+      }
+      for (const t of toggles) text(c, t.label.toUpperCase(), t.x, 101, 11, 60, { color: look.ink, spacing: 0.6 });
+      text(c, "INPUT", jackX, 101, 10.5, 60, { color: look.ink, spacing: 0.8 });
+      text(c, "POWER", foot.x, 101, 10.5, 60, { color: look.ink, spacing: 0.8 });
+      text(c, caption, nameX, 92, 10, 200, { color: look.ink, spacing: 1.6 });
+      contactShadow(c, jackX, 58, 18);
+      c.globalAlpha = 0.3;
+      c.fillStyle = look.ink;
+      c.fillRect(w - 366, 30, 1, 64);
+    }),
+    0,
+    0,
+    printZ,
+  );
+  const kind: KnobKind = look.darkKnobs ? "black" : look.plate === "cream" ? "cream" : "chrome";
+  for (const k of knobs) placeKnob(g, k.id, X(k.x), Y(k.y), printZ, k.r * STRIP_KNOB, kind, look.darkKnobs ? look.knobInsert : null, -(k.r * STRIP_KNOB + 21));
+  for (const t of toggles) {
+    put(g, box(34, 17, 2, 8, 0.6, hole), X(t.x), Y(t.y), printZ + 1);
+    markSpot(g, t.id, X(t.x), Y(t.y), printZ + 1.4, 16, 7.6);
+  }
+  const isInkLight = lum(look.ink) > 0.5;
+  put(g, lettering(name, 34, 208, look.template === "classic" || look.template === "marshall" || look.template === "orange" ? SCRIPT : BLOCK, isInkLight ? { color: "#e4e7eb", metalness: 1, roughness: 0.2 } : { color: "#17171a", roughness: 0.4, clearcoat: 0.6 }, 2.6), X(nameX), Y(56), printZ);
+  put(g, jack(13), X(jackX), Y(58), printZ);
+  placeLed(g, LED_SPOT, X(ledX), Y(58), printZ, 6);
+  put(g, batSwitch(), X(foot.x), Y(58), printZ).scale.setScalar(2.4);
+  markSpot(g, foot.id, X(foot.x), Y(58), printZ, 26);
+  return g;
+}
+
 function speaker() {
   const s = new T.Group();
   s.add(turned([[43, 0], [43, 2.4], [39, 2.6], [38, 1.2]].reverse() as [number, number][], physical({ color: "#8d9198", metalness: 1, roughness: 0.35, side: T.DoubleSide })));
@@ -300,6 +350,8 @@ export function buildGear(spec: GearSpec): T.Group {
       return capture(spec);
     case "amp":
       return amp(spec);
+    case "strip":
+      return strip(spec);
     case "cab":
       return cab(spec);
   }

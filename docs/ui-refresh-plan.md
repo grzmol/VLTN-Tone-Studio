@@ -42,7 +42,7 @@ starts faster. The left rail, the three Rig groups, the keyboard shortcuts and e
 - **Controls.** Knob pointers, LEDs, faders and switches are drawn over the picture from live values. `GearFrame`, `KnobHit`
   and the accessible labels stay, so keyboard, wheel, drag and typed values keep working.
 - **Fallback.** The current SVG drawing shows until the picture is ready, and stays if WebGL is missing or the render fails.
-- **Zoom.** `rig-store` gets `zoomed: number | null`. The existing board zoom bar goes away; its stored value is ignored.
+- **Zoom.** `rig-store` gets `isZoomed`; the enlarged block is the selected one. The existing board zoom bar goes away; its stored value is ignored.
 - **Magnifier.** It hides over a knob, so a click on a knob never enlarges the pedal. `prefers-reduced-motion` skips the move.
 - **Background.** A new app setting `rigBackground` (`studio`, `room`, `stage`), validated like the other settings.
 - **Library covers.** A slot shows its gear only after it was read. Unread slots say "Not read yet"; covers never start a read.
@@ -63,7 +63,8 @@ Each stage is usable alone, passes all checks and gets its own pull request.
 - Every stage: `npm run typecheck`, `npm test`, `npm run test:toolkit`, `electron-vite build`, and the screens on
   `?mock=gp5`, `gp200` and `gp150` with an empty console.
 - Stage 1 target: main script at least 40% smaller than 4,333 KB. If it is not reached, the result is reported as it is.
-- Stage 2: time per picture and cache size are measured and written here before stage 3 starts.
+- Stage 2, measured on an Apple Silicon Mac: 86-112 ms per pedal, 173 ms per cab and 269 ms per amp, in a worker. A saved picture
+  takes 51-278 KB. The 400 saved pictures stay under about 110 MB.
 
 ## Risks
 

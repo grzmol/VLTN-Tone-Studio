@@ -1,13 +1,11 @@
 import { PatchCables } from "./PatchCables";
-import { ZoomBar } from "./ZoomBar";
-import { useBoardZoom, ZOOM_STEP } from "./zoom";
+import { ChangeButton, Enlargeable } from "./GearZoom";
+import { Scene, ScenePicker } from "./Scene";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type DragEvent, type PointerEvent, type RefObject } from "react";
 import { profileFor, snapToneLabel, type DeviceKey } from "@shared/devices";
 import { ChevronDownIcon, SlidersHorizontalIcon, XIcon } from "lucide-react";
-import pedalboardUrl from "@/assets/backdrops/pedalboard.webp";
 import { Capture, Dial, GearFor, artFor, knobsForBlock, modelTitle, moreControls, paramTitle } from "@/components/gear";
 import { Button } from "@/components/ui/button";
-import { Kbd } from "@/components/ui/kbd";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import { useDevice, usePedalName } from "@/state/device";
@@ -24,8 +22,8 @@ import { useMediaQuery } from "./use-media-query";
 export const DRAG_MIME = "application/x-gp5-block";
 
 /** Pedal art width: --fit (set by useBoardFit from what is measured: the free box of the board and the real proportions
- *  of every pedal in the open group, so all of them show at once when that is possible) times the user's zoom --z. */
-const GEAR_W = "[--gw:calc(var(--fit,132px)*var(--z,1))] w-(--gw)";
+ *  of every pedal in the open group, so all of them show at once when that is possible). */
+const GEAR_W = "[--gw:var(--fit,132px)] w-(--gw)";
 
 const GAP = 36; // between pedals, closer on a tight board (the cables still need ~20px)
 const GAP_TIGHT = 22;
@@ -124,16 +122,11 @@ export function Pedalboard({ preset, view, readOnly, showValues }: BoardProps) {
     ro.observe(row);
     return () => ro.disconnect();
   }, [blocks.length, view]);
-  const zoom = useBoardZoom((s) => s.zoom);
   useEffect(() => {
     const row = rowRef.current;
     if (!row) return;
     const onWheel = (e: globalThis.WheelEvent) => {
-      if (e.ctrlKey) {
-        e.preventDefault();
-        const { zoom: z, setZoom } = useBoardZoom.getState();
-        setZoom(z + (e.deltaY < 0 ? ZOOM_STEP : -ZOOM_STEP));
-      } else if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && row.scrollWidth > row.clientWidth && row.scrollHeight <= row.clientHeight) row.scrollLeft += e.deltaY;
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && row.scrollWidth > row.clientWidth && row.scrollHeight <= row.clientHeight) row.scrollLeft += e.deltaY;
     };
     row.addEventListener("wheel", onWheel, { passive: false });
     return () => row.removeEventListener("wheel", onWheel);
@@ -185,16 +178,11 @@ export function Pedalboard({ preset, view, readOnly, showValues }: BoardProps) {
   };
 
   return (
-    <section
-      aria-label={view === "before" ? "Before the amp" : "After the amp"}
-      className="relative mx-7 my-3.5 flex min-h-0 flex-1 flex-col gap-3.5 overflow-hidden rounded-xl bg-[#070708] bg-cover bg-center bg-no-repeat pr-14 pl-6 pt-[18px] pb-5 shadow-[inset_0_0_0_1px_var(--glass-edge),inset_0_1px_0_rgb(255_255_255/0.07)] [@media(max-height:820px)]:my-2.5 [@media(max-height:820px)]:gap-2.5 [@media(max-height:820px)]:py-3"
-      style={{ backgroundImage: `url(${pedalboardUrl})` }}
-    >
-      <BoardHead title={view === "before" ? "Before the amp" : "After the amp"} hint={hint} keys />
-      <ZoomBar className="absolute top-16 right-2 z-10" />
+    <Scene label={view === "before" ? "Before the amp" : "After the amp"}>
+      <BoardHead title={view === "before" ? "Before the amp" : "After the amp"} hint={hint} />
       <div
         ref={rowRef}
-        style={{ "--n": blocks.length, "--z": zoom } as CSSProperties}
+        style={{ "--n": blocks.length } as CSSProperties}
         role="list"
         aria-label="Pedals in signal order"
         className={cn("relative flex min-h-0 flex-1 items-center-safe justify-center-safe gap-(--gap,36px) overflow-auto [container-type:inline-size] board-scroll", scrolls && "[mask-image:linear-gradient(to_right,transparent,#000_32px,#000_calc(100%-32px),transparent)]", readOnly && "opacity-70")}
@@ -230,11 +218,11 @@ export function Pedalboard({ preset, view, readOnly, showValues }: BoardProps) {
       {moreFor !== null && blocks.includes(moreFor) && (
         <MoreControls block={preset.blocks[moreFor]} name={nameOf(preset.blocks[moreFor])} readOnly={readOnly} onClose={() => setMoreFor(null)} />
       )}
-    </section>
+    </Scene>
   );
 }
 
-export function BoardHead({ title, hint, keys }: { title: string; hint: string; keys?: boolean }) {
+export function BoardHead({ title, hint }: { title: string; hint: string }) {
   return (
     <div className="relative -mx-2.5 -mt-1.5 flex items-center gap-4 self-stretch rounded-lg bg-[rgb(10_10_12/0.66)] px-3.5 py-2">
       <h2 className="m-0 shrink-0 text-[15px] font-semibold">{title}</h2>
@@ -242,12 +230,7 @@ export function BoardHead({ title, hint, keys }: { title: string; hint: string; 
         {hint}
       </span>
       <span className="grow" />
-      {keys && (
-        <span className="flex shrink-0 items-center gap-1 text-sm whitespace-nowrap text-silkscreen-3 max-[1320px]:hidden">
-          <Kbd>←</Kbd>
-          <Kbd>→</Kbd> pedal <Kbd>Space</Kbd> on/off <Kbd>M</Kbd> change model
-        </span>
-      )}
+      <ScenePicker className="shrink-0" />
     </div>
   );
 }
@@ -279,11 +262,11 @@ export function ModelButton({ block, label, selected, disabled, className }: { b
   );
 }
 
-function SlotFoot({ block, readOnly, text, more }: { block: BlockState; readOnly: boolean; text: string; more?: { count: number; open: boolean; toggle(): void } }) {
+function SlotFoot({ block, readOnly, text, more }: { block: BlockState; readOnly: boolean; text?: string; more?: { count: number; open: boolean; toggle(): void } }) {
   return (
-    <div className="flex items-center gap-2 rounded-pill bg-[rgb(10_10_12/0.66)] py-[3px] pr-2.5 pl-1 text-xs text-silkscreen-2">
+    <div className="flex items-center gap-2 rounded-pill bg-[rgb(10_10_12/0.66)] py-[3px] pr-2.5 pl-1 text-xs text-silkscreen-2 has-[>:only-child]:pr-1">
       <Switch size="sm" checked={block.enabled} disabled={readOnly} onCheckedChange={(on) => editEnabled(block.index, on)} aria-label={`${block.code} on`} />
-      <span className="whitespace-nowrap">{text}</span>
+      {text && <span className="whitespace-nowrap">{text}</span>}
       {more && (
         <button
           type="button"
@@ -373,6 +356,7 @@ function SlotColumn({ block, device, readOnly, showValues, dropSide, dragging, o
   const selected = useRig((s) => s.selected === block.index);
   const fromControl = useRef(false);
   const more = moreControls(block).length;
+  const moreStrip = more ? { count: more, open: moreOpen, toggle: onMore } : undefined;
   const movable = isMovable(device, block.index) && !readOnly;
   const onPointerDownCapture = (e: PointerEvent) => {
     fromControl.current = !!(e.target as HTMLElement).closest("button,[role=slider],[role=switch],input");
@@ -403,6 +387,7 @@ function SlotColumn({ block, device, readOnly, showValues, dropSide, dragging, o
       >
         {dropSide && <span aria-hidden className={cn("absolute top-10 bottom-10 w-[3px] rounded-pill bg-silkscreen", dropSide === "before" ? "-left-[19px]" : "-right-[19px]")} />}
         <ModelButton block={block} label={label} selected={selected} disabled={readOnly} />
+        <Enlargeable block={block.index} name={label}>
         {block.code === "NS" && snapToneReplacesAmpCab(device) ? (
           <Capture
             name={label}
@@ -425,7 +410,15 @@ function SlotColumn({ block, device, readOnly, showValues, dropSide, dragging, o
             className={cn(GEAR_W, "drop-shadow-[0_18px_24px_rgb(0_0_0/0.6)]", !block.enabled && "saturate-[.2] brightness-50")}
           />
         )}
-        <SlotFoot block={block} readOnly={readOnly} text={stateLine(block, device)} more={more ? { count: more, open: moreOpen, toggle: onMore } : undefined} />
+        </Enlargeable>
+        {artFor(block) === "capture" ? (
+          <div className="flex items-center gap-2">
+            <SlotFoot block={block} readOnly={readOnly} more={moreStrip} />
+            <ChangeButton block={block} disabled={readOnly} />
+          </div>
+        ) : (
+          <SlotFoot block={block} readOnly={readOnly} text={stateLine(block, device)} more={moreStrip} />
+        )}
       </div>
     </BlockMenu>
   );
@@ -450,6 +443,7 @@ function NsColumn({ block, readOnly, name, device }: { block: BlockState; readOn
       >
         <ModelButton block={block} label={name} selected={selected} disabled={readOnly} />
         <div className="flex w-full items-start gap-[22px]">
+          <Enlargeable block={block.index} name={name} className="flex-none">
           <Capture
             name={name}
             on
@@ -458,6 +452,7 @@ function NsColumn({ block, readOnly, name, device }: { block: BlockState; readOn
             onToggleOn={(on) => editEnabled(block.index, on)}
             className="w-[clamp(104px,calc((100vh-490px-var(--rig-banner,0px))*0.38),140px)] flex-none drop-shadow-[0_18px_24px_rgb(0_0_0/0.6)]"
           />
+          </Enlargeable>
           <div className="flex min-w-0 flex-1 flex-col gap-3.5 rounded-lg bg-[rgb(10_10_12/0.66)] px-4 py-3.5 [@media(max-height:820px)]:gap-2.5 [@media(max-height:820px)]:px-3.5 [@media(max-height:820px)]:py-2.5">
             <div className="flex flex-col gap-1">
               <b className="text-[15px] leading-tight font-semibold text-silkscreen">{name}</b>
@@ -483,7 +478,10 @@ function NsColumn({ block, readOnly, name, device }: { block: BlockState; readOn
             </div>
           </div>
         </div>
-        <SlotFoot block={block} readOnly={readOnly} text={stateLine(block, device)} />
+        <div className="flex items-center gap-2">
+          <SlotFoot block={block} readOnly={readOnly} text={stateLine(block, device)} />
+          <ChangeButton block={block} disabled={readOnly} />
+        </div>
       </div>
     </BlockMenu>
   );

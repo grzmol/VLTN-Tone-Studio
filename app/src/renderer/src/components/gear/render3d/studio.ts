@@ -3,8 +3,8 @@ import { canvas, disposeTree, reseed } from "./materials";
 import { buildGear } from "./gear";
 import type { GearSpec, RenderedGear, Spot } from "./spec";
 
-const FULL_WIDTH: Record<GearSpec["kind"], number> = { pedal: 760, capture: 760, amp: 1700, cab: 1100 };
-const THUMB_WIDTH: Record<GearSpec["kind"], number> = { pedal: 220, capture: 220, amp: 420, cab: 340 };
+const FULL_WIDTH: Record<GearSpec["kind"], number> = { pedal: 760, capture: 760, amp: 1700, strip: 2400, cab: 1100 };
+const THUMB_WIDTH: Record<GearSpec["kind"], number> = { pedal: 220, capture: 220, amp: 420, strip: 600, cab: 340 };
 const SUPERSAMPLING = 2;
 const SCAN_WIDTH = 480;
 
@@ -73,7 +73,7 @@ export class GearStudio {
     reseed();
     const gear = buildGear(spec);
     try {
-      const camera = this.#draw(gear, FULL_WIDTH[spec.kind] * SUPERSAMPLING);
+      const camera = this.#draw(gear, FULL_WIDTH[spec.kind] * (spec.kind === "strip" ? 1.5 : SUPERSAMPLING));
       const crop = drawnArea(this.#canvas);
       const w = FULL_WIDTH[spec.kind];
       const h = Math.round((w * crop.h) / crop.w);
@@ -98,7 +98,7 @@ export class GearStudio {
     key.position.set(centre.x - span * 0.8, centre.y + span * 1.55, span * 1.75);
     key.target.position.copy(centre);
     key.castShadow = true;
-    key.shadow.mapSize.set(2048, 2048);
+    key.shadow.mapSize.setScalar(span > 500 ? 4096 : 2048);
     key.shadow.camera.near = span * 0.4;
     key.shadow.camera.far = span * 5;
     key.shadow.bias = -0.0004;
@@ -108,9 +108,9 @@ export class GearStudio {
     fill.position.set(span, span * 0.2, span);
     scene.add(key, key.target, fill);
 
-    const elevation = span > 220 ? 0.2 : 0.27;
+    const elevation = span > 500 ? 0.1 : span > 220 ? 0.2 : 0.27;
     const distance = span * 4.6;
-    const camera = new T.PerspectiveCamera(20, (size.x + 40) / (size.y + size.z * 0.3 + 40), 1, span * 12);
+    const camera = new T.PerspectiveCamera(20, (size.x + 40) / (size.y + size.z * 0.3 + 40), span * 2, span * 8);
     camera.position.set(centre.x, centre.y + Math.sin(elevation) * distance, centre.z + Math.cos(elevation) * distance);
     camera.lookAt(centre);
     camera.fov = 2 * Math.atan((size.y / 2 + size.z * 0.2 + 18) / distance) * (180 / Math.PI) * 1.02;

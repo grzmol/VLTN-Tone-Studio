@@ -63,7 +63,7 @@ Bugs and ideas are welcome in [Issues](https://github.com/grzmol/VLTN-Tone-Studi
 
 Turn a knob on screen and you hear it on the pedal right away, with a loupe that shows the knob you are turning.<br>
 Nothing is saved until you say so. Compare with the saved preset, undo, and drag pedals into a new order.<br>
-Every effect is drawn after the real pedal it models, with its own colour, size and lettering, and patch cables join them. The board fits itself to the window, and a zoom bar beside it takes you closer.
+Every effect is drawn after the real pedal it models, with its own colour, size and lettering, and patch cables join them. The board fits itself to the window. Click a pedal, the amp or the cab to enlarge it, and use **Zoom out** or Esc to go back. The gear stands in a studio, a room or on a stage: pick one at the top right.
 
 <br>
 

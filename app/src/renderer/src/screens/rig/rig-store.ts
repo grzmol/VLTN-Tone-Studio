@@ -16,6 +16,8 @@ interface RigState {
   group: GroupId;
   selected: number | null;
   picker: PickerState | null;
+  /** The selected block is shown enlarged over the stage */
+  isZoomed: boolean;
   /** The edited preset while Compare with saved plays the saved one */
   compare: { edited: PresetState; changes: number } | null;
   comparing: boolean;
@@ -23,16 +25,19 @@ interface RigState {
   setGroup(group: GroupId): void;
   select(block: number | null): void;
   openPicker(p: PickerState | null): void;
+  setZoomed(isZoomed: boolean): void;
 }
 
 export const useRig = create<RigState>((set) => ({
   group: "before",
   selected: null,
   picker: null,
+  isZoomed: false,
   compare: null,
   comparing: false,
   clipboard: null,
   setGroup: (group) => set({ group }),
   select: (selected) => set({ selected }),
   openPicker: (picker) => set({ picker }),
+  setZoomed: (isZoomed) => set({ isZoomed }),
 }));

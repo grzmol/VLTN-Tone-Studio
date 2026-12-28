@@ -6,6 +6,7 @@ import { GearFrame, type Control } from "./controls";
 import { formatValue } from "./knob-math";
 import { Defs, T } from "./parts";
 import type { GearSpec } from "./render3d/spec";
+import { spotsOf } from "./render3d/spots-of";
 import { paramTitle, type GearBaseProps } from "./types";
 
 export interface AmpProps extends GearBaseProps {
@@ -207,6 +208,9 @@ export function AmpPanel({ name, type, origin, on = true, knobs = [], interactiv
       disabled={disabled}
       className={className}
       style={style}
+      isOn={on}
+      showValues
+      focus={focus}
       render={(id, active) => {
         const f = ampStyle(name, origin, type);
         const voice = voiceFor(type);
@@ -284,7 +288,8 @@ export function AmpPanel({ name, type, origin, on = true, knobs = [], interactiv
             </T>
           </>
         );
-        return { art, controls };
+        const { sliders, switches, foot } = spotsOf(controls, knobs.map((k) => ({ ...k, label: paramTitle(k.label) })));
+        return { art, controls, spec: { kind: "strip", name, caption: typeLabel, w: W, h: H, look: f, knobs: sliders, toggles: switches, foot } };
       }}
     />
   );
