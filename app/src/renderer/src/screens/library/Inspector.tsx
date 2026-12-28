@@ -6,6 +6,7 @@ import { Field, FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { GearFor, paramTitle } from "@/components/gear";
 import { MiniChain } from "@/components/write/MiniChain";
+import { PresetCover } from "@/components/write/PresetCover";
 import { conversionFor, conversionNote } from "@/components/write/conversion";
 import { summarize, type PresetSummary, type SummaryBlock } from "@/components/write/preset-summary";
 import { cn } from "@/lib/utils";
@@ -473,6 +474,7 @@ function ChainPreview({ s }: { s: PresetSummary }) {
   const row = (i: number) => <ChainRow key={i} b={s.blocks[i]} replaced={nsOn && replacedByNs.includes(i)} />;
   return (
     <section aria-label="Chain" className="flex flex-col gap-1.5">
+      <PresetCover summary={s} className="mb-1 h-[190px] shrink-0 rounded-xl" />
       <h3 className="text-[13px] font-semibold text-silkscreen">Chain</h3>
       <div className="flex shrink-0 flex-col rounded-lg bg-well px-1.5 py-1">
         {seq.slice(0, start).map(row)}

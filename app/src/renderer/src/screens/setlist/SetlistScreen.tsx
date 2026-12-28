@@ -7,8 +7,10 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/u
 import { Input } from "@/components/ui/input";
 import { notifyError, notifySuccess } from "@/app/notify";
 import { requestPresetSwitch } from "@/app/preset-switch";
+import { PresetCover } from "@/components/write/PresetCover";
 import { cn } from "@/lib/utils";
 import { isEmptyName } from "@/screens/library/store";
+import { useKnownSlots, useSlotSummary } from "@/screens/library/slot-summary";
 import { useDevice } from "@/state/device";
 import { DEFAULT_DEVICE, pedalName, profileOrDefault } from "@/state/device-model";
 import type { SlotName } from "@/state/device-types";
@@ -23,6 +25,7 @@ export function SetlistScreen() {
   const lists = all.filter((l) => l.device === device);
   const current = lists.find((l) => l.id === currentId) ?? lists[0];
   const fileInput = useRef<HTMLInputElement>(null);
+  useKnownSlots();
 
   const importFile = async (file: File) => {
     try {
@@ -58,18 +61,21 @@ export function SetlistScreen() {
           New setlist
         </Button>
       </div>
-      <div className="grid min-h-0 flex-1 grid-cols-[240px_minmax(0,1fr)] gap-4 px-7 pb-4">
-        <ul aria-label={`${pedalName(device)} setlists`} className="flex min-h-0 flex-col gap-1 overflow-auto">
+      <div className="grid min-h-0 flex-1 grid-cols-[250px_minmax(0,1fr)] gap-4 px-7 pb-4">
+        <ul aria-label={`${pedalName(device)} setlists`} className="flex min-h-0 flex-col gap-2.5 overflow-auto p-0.5">
           {lists.map((l) => (
             <li key={l.id}>
               <button
                 type="button"
                 aria-current={l.id === current?.id || undefined}
                 onClick={() => useSetlists.getState().select(l.id)}
-                className={cn("flex w-full flex-col rounded-lg px-3 py-2 text-left hover:bg-white/6", l.id === current?.id && "bg-white/14")}
+                className={cn("block w-full overflow-hidden rounded-xl bg-faceplate text-left shadow-[inset_0_0_0_1px_var(--seam)] hover:bg-faceplate-raised", l.id === current?.id && "bg-faceplate-raised shadow-[0_0_0_2px_var(--silkscreen)]")}
               >
-                <span className="truncate font-[650] text-silkscreen">{l.name}</span>
-                <span className="text-xs text-silkscreen-3">{l.items.length === 1 ? "1 preset" : `${l.items.length} presets`}</span>
+                <ItemCover item={l.items[0]} note={l.items.length ? "Not read yet" : "Empty"} className="h-[116px]" />
+                <span className="flex items-baseline gap-3 px-3 py-2">
+                  <span className="flex-1 truncate font-[650] text-silkscreen">{l.name}</span>
+                  <span className="text-xs whitespace-nowrap text-silkscreen-3">{l.items.length === 1 ? "1 preset" : `${l.items.length} presets`}</span>
+                </span>
               </button>
             </li>
           ))}
@@ -87,6 +93,10 @@ export function SetlistScreen() {
       </div>
     </div>
   );
+}
+
+function ItemCover({ item, note = "Not read yet", className }: { item: SetlistItem | undefined; note?: string; className?: string }) {
+  return <PresetCover summary={useSlotSummary(item?.slot, item?.name)} note={note} className={className} />;
 }
 
 function Detail({ list }: { list: Setlist }) {
@@ -136,7 +146,7 @@ function Detail({ list }: { list: Setlist }) {
       {list.items.length === 0 ? (
         <p className="text-sm text-silkscreen-3">Empty. Add presets in the order you play them.</p>
       ) : (
-        <ol className="flex min-h-0 flex-col gap-1.5 overflow-auto pb-1">
+        <ol className="flex min-h-0 flex-col gap-2 overflow-auto p-0.5 pb-1">
           {list.items.map((item, i) => (
             <Row
               key={item.id}
@@ -218,12 +228,13 @@ function Row({ item, index, last, slotLabel, playing, names, listId, onDragStart
       onDragOver={(e) => e.preventDefault()}
       onDrop={(e) => (e.preventDefault(), onDrop())}
       onDragEnd={onDragEnd}
-      className={cn("flex cursor-grab items-center gap-3 rounded-lg bg-faceplate px-3 py-2 shadow-[0_0_0_1px_var(--seam)]", playing && "shadow-[0_0_0_1.5px_var(--lamp)]")}
+      className={cn("flex shrink-0 cursor-grab items-center gap-3 overflow-hidden rounded-xl bg-faceplate pr-3 shadow-[inset_0_0_0_1px_var(--seam)]", playing && "shadow-[0_0_0_2px_var(--lamp)]")}
     >
-      <span className="w-5 text-right text-xs font-semibold text-silkscreen-3 tabular-nums">{index + 1}</span>
+      <span className="w-9 text-right text-lg font-semibold text-silkscreen-3 tabular-nums">{index + 1}</span>
+      <ItemCover item={item} className="h-[92px] w-[168px] shrink-0" />
       <span className="min-w-8 text-xs font-semibold text-silkscreen-3 tabular-nums">{slotLabel(item.slot)}</span>
       <div className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate font-[650] text-silkscreen">{item.name || "Unnamed"}</span>
+        <span className="truncate text-lg font-[650] text-silkscreen">{item.name || "Unnamed"}</span>
         {d.kind !== "ok" && (
           <span className="flex items-center gap-1.5 text-xs text-led-warn">
             <TriangleAlertIcon className="size-3 shrink-0" aria-hidden />

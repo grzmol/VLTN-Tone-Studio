@@ -1,5 +1,5 @@
-import { memo, useEffect, useMemo, useRef, useState, type CSSProperties, type DragEvent, type KeyboardEvent, type MouseEvent } from "react";
-import { ArrowDownToLineIcon, ArrowUpDownIcon, CopyIcon, DownloadIcon, FolderPlusIcon, GripVerticalIcon, HardDriveDownloadIcon, InfoIcon, MoveIcon, PencilIcon, PlayIcon, RefreshCwIcon, SearchIcon, Trash2Icon, UnplugIcon } from "lucide-react";
+import { memo, useEffect, useMemo, useRef, useState, type DragEvent, type KeyboardEvent, type MouseEvent } from "react";
+import { ArrowDownToLineIcon, ArrowUpDownIcon, CopyIcon, DownloadIcon, FolderPlusIcon, HardDriveDownloadIcon, InfoIcon, MoveIcon, PencilIcon, PlayIcon, RefreshCwIcon, SearchIcon, Trash2Icon, UnplugIcon } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -9,7 +9,7 @@ import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { MiniChain } from "@/components/write/MiniChain";
+import { PresetCover } from "@/components/write/PresetCover";
 import { conversionFor, conversionNote } from "@/components/write/conversion";
 import { ampOrSnapTone, summarize, type PresetSummary } from "@/components/write/preset-summary";
 import { useGp200Catalog } from "@/gp200/app/catalog-store";
@@ -18,16 +18,10 @@ import { usePedalName, useDevice, useProfile } from "@/state/device";
 import { useNav } from "@/state/nav";
 import type { SlotName } from "@/state/device-types";
 import { pedalName, vendorApps } from "@/state/device-model";
-import type { DeviceProfile } from "@shared/devices";
 import { knownBody, useLibraryActions } from "./actions";
 import { endDrag, hasFiles, LOCAL_MIME, SLOTS_MIME, startDrag } from "./dnd";
 import { writableCollections } from "./LocalPane";
 import { isEmptyName, useLibrary, type SlotFilter } from "./store";
-
-const COLS = "grid grid-cols-[16px_var(--slot-w)_minmax(96px,var(--name-w))_160px_minmax(0,1fr)_96px] items-center gap-3 @max-[660px]/slots:grid-cols-[16px_var(--slot-w)_minmax(80px,var(--name-w))_146px_minmax(0,1fr)_60px] @max-[660px]/slots:gap-2";
-
-/** Room for the model's slot labels ("07" or "12-C") and names (10 or 16 characters). */
-const colWidths = (p: DeviceProfile) => ({ "--slot-w": p.slotLabel(0).length > 2 ? "38px" : "30px", "--name-w": p.nameLength > 10 ? "144px" : "128px" }) as CSSProperties;
 
 /** Slots copied with Ctrl C (pasted onto the focused slot with Ctrl V). */
 let clipboard: number[] = [];
@@ -68,7 +62,7 @@ export function SlotList({ sheetMode }: { sheetMode: boolean }) {
   // The GP-200 family has no empty slots: no Used/Empty filter, no empty count.
   const hasEmpty = profile.emptyName !== null;
   const filter: SlotFilter = hasEmpty ? slotFilter : "all";
-  const gridRef = useRef<HTMLDivElement>(null);
+  const cardsRef = useRef<HTMLDivElement>(null);
   const [over, setOver] = useState<number | null>(null);
   const [announce, setAnnounce] = useState("");
 
@@ -124,6 +118,7 @@ export function SlotList({ sheetMode }: { sheetMode: boolean }) {
     if (!visible.length) return;
     const idx = Math.max(0, visible.findIndex((r) => r.slot === focus));
     const mod = e.ctrlKey || e.metaKey;
+    const perRow = cardsRef.current ? getComputedStyle(cardsRef.current).gridTemplateColumns.split(" ").length : 1;
     const move = (delta: number) => {
       const next = visible[Math.min(visible.length - 1, Math.max(0, (focus === null ? -1 : idx) + delta))]?.slot ?? visible[0].slot;
       if (e.shiftKey) {
@@ -132,18 +127,24 @@ export function SlotList({ sheetMode }: { sheetMode: boolean }) {
         lib().select(visible.filter((r) => r.slot >= a && r.slot <= b).map((r) => r.slot), { focus: next });
       } else lib().select([next], { anchor: next, focus: next });
     };
-    if (e.altKey && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
+    if (e.altKey && e.key.startsWith("Arrow")) {
       e.preventDefault();
       if (!selected.length || !writable) return;
-      const target = selected[0] + (e.key === "ArrowUp" ? -1 : 1);
+      const target = selected[0] + (e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 1);
       if (target >= 0 && target + selected.length <= profile.slotCount) actions.moveSlots(selected, target);
       return;
     }
     switch (e.key) {
       case "ArrowDown":
         e.preventDefault();
-        return move(1);
+        return move(perRow);
       case "ArrowUp":
+        e.preventDefault();
+        return move(-perRow);
+      case "ArrowRight":
+        e.preventDefault();
+        return move(1);
+      case "ArrowLeft":
         e.preventDefault();
         return move(-1);
       case "Home":
@@ -249,7 +250,6 @@ export function SlotList({ sheetMode }: { sheetMode: boolean }) {
       {status !== "connected" && names.length > 0 && <OfflineBanner />}
       <BulkBar visible={visible.map((r) => r.slot)} visibleSelected={visibleSelected} sheetMode={sheetMode} />
       <div
-        ref={gridRef}
         role="grid"
         aria-label="Preset slots"
         aria-multiselectable="true"
@@ -259,28 +259,14 @@ export function SlotList({ sheetMode }: { sheetMode: boolean }) {
         onKeyDown={onKeyDown}
         onFocus={() => focus === null && visible[0] && lib().select(selected, { focus: visible[0].slot })}
         className="flex min-h-0 flex-1 flex-col rounded-sm focus-visible:outline-none"
-        style={colWidths(profile)}
       >
-        <div role="row" className={cn(COLS, "h-[30px] shrink-0 pr-2.5 pl-2 text-xs font-medium tracking-[0.04em] text-silkscreen-3 uppercase")}>
-          <span role="columnheader" aria-label="Selected" />
-          <span role="columnheader">
-            <span className="@max-[660px]/slots:sr-only">Slot</span>
-            <span aria-hidden className="hidden @max-[660px]/slots:inline">
-              #
-            </span>
-          </span>
-          <span role="columnheader">Name</span>
-          <span role="columnheader">Chain</span>
-          <span role="columnheader" className="truncate">Amp or SnapTone</span>
-          <span role="columnheader" aria-label="Status" />
-        </div>
-        <div className={cn("min-h-0 flex-1 overflow-auto", status !== "connected" && "opacity-60")} onDragLeave={(e) => !e.currentTarget.contains(e.relatedTarget as Node | null) && setOver(null)}>
-          {loading && Array.from({ length: 14 }, (_, i) => <Skeleton key={i} className="mx-2 my-1 h-6" />)}
+        <div ref={cardsRef} className={cn("grid min-h-0 flex-1 auto-rows-max grid-cols-[repeat(auto-fill,minmax(158px,1fr))] gap-3 overflow-auto p-2 pt-3", status !== "connected" && "opacity-60")} onDragLeave={(e) => !e.currentTarget.contains(e.relatedTarget as Node | null) && setOver(null)}>
+          {loading && Array.from({ length: 14 }, (_, i) => <Skeleton key={i} className="h-[164px] rounded-xl" />)}
           {!loading && !names.length && (
-            <p className="px-3 py-6 text-sm text-silkscreen-3">Connect the {pedal} to see its {profile.slotCount} slots. Presets on this computer work without it.</p>
+            <p className="col-span-full px-3 py-6 text-sm text-silkscreen-3">Connect the {pedal} to see its {profile.slotCount} slots. Presets on this computer work without it.</p>
           )}
           {names.length > 0 && !visible.length && (
-            <p className="px-3 py-6 text-sm text-silkscreen-3">
+            <p className="col-span-full px-3 py-6 text-sm text-silkscreen-3">
               No slots match “{query || filter}”.{" "}
               <button type="button" className="text-silkscreen underline underline-offset-2" onClick={() => useLibrary.setState({ slotQuery: "", slotFilter: "all" })}>
                 Clear filter
@@ -460,60 +446,52 @@ const SlotRow = memo(function SlotRow({ row, selected, focused, active, drop, dr
           onClick={(e) => onClick(e, slot)}
           onDoubleClick={() => connected && !empty && void actions.openInRig(slot)}
           className={cn(
-            COLS,
-            "group h-8 rounded-sm pr-2.5 pl-2 text-[13px] hover:bg-accent",
-            selected && "bg-faceplate-raised shadow-[inset_0_0_0_1px_var(--seam-strong)] hover:bg-faceplate-raised",
-            focused && "outline-2 -outline-offset-2 outline-ring [[role=grid]:not(:focus-visible)_&]:outline-none",
-            drop && "bg-lamp-glow shadow-[inset_0_0_0_1.5px_var(--lamp)] hover:bg-lamp-glow",
+            "group relative flex h-[164px] flex-col overflow-hidden rounded-xl bg-faceplate text-[13px] shadow-[inset_0_0_0_1px_var(--seam)] transition-transform duration-200 hover:-translate-y-0.5 motion-reduce:transform-none motion-reduce:transition-none",
+            selected && "bg-faceplate-raised shadow-[0_0_0_2px_var(--silkscreen)]",
+            focused && "outline-2 outline-offset-3 outline-ring [[role=grid]:not(:focus-visible)_&]:outline-none",
+            drop && "bg-lamp-glow shadow-[0_0_0_2px_var(--lamp)]",
           )}
         >
-          <span role="gridcell" className="flex items-center">
+          <PresetCover summary={empty && !incoming ? null : shown} note={empty && !incoming ? "Empty" : "Not read yet"} className="h-[112px] shrink-0" />
+          <span role="gridcell" className={cn("absolute top-2 left-2 flex rounded-[5px] bg-[rgb(10_10_12/0.7)]", !selected && "opacity-0 group-hover:opacity-100")}>
             <Checkbox checked={selected} aria-label={`Select slot ${slotLabel(slot)}`} tabIndex={-1} onClick={(e) => e.stopPropagation()} onCheckedChange={() => onToggle(slot)} />
           </span>
-          <span role="gridcell" className={cn("text-sm font-semibold tabular-nums", selected ? "text-silkscreen" : "text-silkscreen-3", drop && "text-lamp", empty && !drop && "font-medium text-silkscreen-4")}>
-            {slotLabel(slot)}
-          </span>
-          <span role="gridcell" className={cn("truncate font-semibold text-silkscreen", empty && !incoming && "font-medium text-silkscreen-4", drop && "font-[650] text-lamp")}>
-            {name}
-          </span>
-          <span role="gridcell" className={cn("flex", drop && "opacity-85")}>
-            <MiniChain chain={empty && !incoming ? null : shown} />
-          </span>
-          <span role="gridcell" className="flex min-w-0 items-center gap-2 text-silkscreen-2">
-            {lead && (
-              <>
-                <span aria-hidden className={cn("size-2 shrink-0 rounded-[2px]", lead.kind === "snaptone" ? "bg-block-ns" : "bg-block-amp")} />
-                <span className="truncate">{lead.title}</span>
-                {lead.kind === "snaptone" && <span className="text-xs text-silkscreen-3">SnapTone</span>}
-              </>
-            )}
-            {/* A read GP-200 body without the effect catalog has no amp name */}
-            {!lead && !empty && !incoming && <span className="text-xs text-silkscreen-4">{row.summary ? (
-              "Unknown model"
-            ) : (
-              <span title="Not read yet">
-                <span aria-hidden>–</span>
-                <span className="sr-only">Not read yet</span>
+          <span className="flex min-h-0 flex-1 flex-col justify-center px-2.5">
+            <span className="flex items-baseline gap-2">
+              <span role="gridcell" className={cn("text-xs font-semibold tabular-nums", drop ? "text-lamp" : "text-silkscreen-3")}>
+                {slotLabel(slot)}
               </span>
-            )}</span>}
+              <span role="gridcell" className={cn("truncate font-semibold text-silkscreen", empty && !incoming && "font-medium text-silkscreen-3", drop && "text-lamp")}>
+                {name}
+              </span>
+            </span>
+            <span role="gridcell" className="flex min-w-0 items-center gap-1.5 text-xs text-silkscreen-3">
+              {lead && (
+                <>
+                  <span aria-hidden className={cn("size-2 shrink-0 rounded-[2px]", lead.kind === "snaptone" ? "bg-block-ns" : "bg-block-amp")} />
+                  <span className="truncate">{lead.title}</span>
+                </>
+              )}
+              {!lead && shown && (!empty || incoming) && "Unknown model"}
+            </span>
           </span>
           <span
             role="gridcell"
             title={conversion ? conversionNote(conversion) : undefined}
-            className={cn("flex items-center justify-end gap-1.5 text-xs whitespace-nowrap text-silkscreen-3", drop && "text-lamp")}
+            className={cn("absolute top-2 right-2 flex items-center gap-1.5 rounded-pill px-2 py-0.5 text-xs whitespace-nowrap", (drop || active) && "bg-[rgb(10_10_12/0.78)] text-silkscreen", drop && "text-lamp")}
           >
             {drop ? (
               <>
                 {conversion ? <RefreshCwIcon className="size-3.5" aria-hidden /> : <ArrowDownToLineIcon className="size-3.5" aria-hidden />}
                 {empty ? "Drop to write" : "Drop to replace"}
               </>
-            ) : active ? (
-              <>
-                <span aria-hidden className="size-1.5 rounded-full bg-led-on" />
-                Active
-              </>
             ) : (
-              draggable && !empty && <GripVerticalIcon className="size-3.5 text-silkscreen-4 opacity-0 group-hover:opacity-100" aria-hidden />
+              active && (
+                <>
+                  <span aria-hidden className="size-1.5 rounded-full bg-led-on" />
+                  Active
+                </>
+              )
             )}
           </span>
         </div>
