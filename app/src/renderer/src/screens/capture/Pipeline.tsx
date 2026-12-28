@@ -36,7 +36,7 @@ function Step({ n, status, title, children }: { n: number; status: StepStatus; t
       <span
         aria-hidden
         className={cn(
-          "grid size-[21px] flex-none place-items-center rounded-full text-[11px] font-bold",
+          "grid size-[21px] flex-none place-items-center rounded-full text-[12px] font-bold",
           status === "done" && "bg-muted text-led-on",
           status === "current" && "text-silkscreen shadow-[inset_0_0_0_1.5px_var(--silkscreen)]",
           status === "pending" && "text-silkscreen-3 shadow-[inset_0_0_0_1px_var(--seam-strong)]",
@@ -62,15 +62,15 @@ function Stop({ name, title, sub, lit, caption, image }: { name: string; title: 
   return (
     <div className="flex min-w-0 flex-col items-center gap-1 text-center">
       <Capture name={name} on={lit} caption={caption} image={image} className={cn("w-[84px] drop-shadow-[0_6px_6px_rgb(0_0_0/0.5)]", !lit && "brightness-70 saturate-40")} />
-      <b className="text-[11px] font-semibold text-silkscreen">{title}</b>
-      <span className="text-[11px] leading-tight text-balance text-silkscreen-3">{sub}</span>
+      <b className="text-[12px] font-semibold text-silkscreen">{title}</b>
+      <span className="text-[12px] leading-tight text-balance text-silkscreen-3">{sub}</span>
     </div>
   );
 }
 
 function Hop({ top, bottom, note }: { top: string; bottom: string; note?: string }) {
   return (
-    <div className="flex flex-col items-center gap-0.5 pt-3 text-[11px] whitespace-nowrap text-silkscreen-3">
+    <div className="flex flex-col items-center gap-0.5 pt-3 text-[12px] whitespace-nowrap text-silkscreen-3">
       <ArrowRight className="size-3.5" aria-hidden />
       {top}
       <b className="font-semibold text-silkscreen-2">{bottom}</b>
@@ -103,7 +103,7 @@ export function Pipeline() {
       aria-label={`Make it ${model} ready`}
       className={cn(
         PANEL,
-        "relative col-start-2 row-span-2 row-start-1 flex flex-col overflow-hidden shadow-[var(--glass-shine),0_0_0_1px_rgb(255_255_255/0.2)] min-[1421px]:col-start-3",
+        "relative col-start-2 row-span-2 row-start-1 flex flex-col overflow-hidden shadow-[inset_0_0_0_1px_var(--edge)] min-[1421px]:col-start-3",
         "before:absolute before:inset-x-0 before:top-0 before:h-0.5 before:bg-block-ns",
       )}
     >

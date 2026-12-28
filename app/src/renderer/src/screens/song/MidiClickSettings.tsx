@@ -13,7 +13,7 @@ import {
 import { midiNow, startMidiScheduler } from "@/song/performance/midi-scheduler-client";
 import type { StemPlayer } from "@/song/stems/player";
 
-const field = "rounded border border-seam bg-transparent p-2";
+const field = "field";
 
 /**
  * Connects the player's clicks to the MIDI click. The settings are kept here and saved on every change; the output is looked up when a

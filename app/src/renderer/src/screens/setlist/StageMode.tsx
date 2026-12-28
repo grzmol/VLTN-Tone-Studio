@@ -80,7 +80,7 @@ export function StageMode() {
   const warn = current && drift(current, names).kind !== "ok";
 
   return (
-    <div role="region" aria-label="Stage mode" className="fixed inset-x-0 top-[52px] bottom-0 z-40 flex flex-col overflow-hidden bg-[var(--enclosure)] p-10 text-silkscreen">
+    <div role="region" aria-label="Stage mode" className="fixed inset-x-0 top-[48px] bottom-0 z-40 flex flex-col overflow-hidden bg-[var(--enclosure)] p-10 text-silkscreen">
       {currentSummary && <PresetCover summary={currentSummary} className="!absolute inset-0 [&>span]:pl-[32%]" />}
       <div aria-hidden className="absolute inset-0 bg-[linear-gradient(100deg,rgb(0_0_0/0.82)_0%,rgb(0_0_0/0.5)_45%,transparent_75%),linear-gradient(0deg,rgb(0_0_0/0.6),transparent_30%)]" />
 

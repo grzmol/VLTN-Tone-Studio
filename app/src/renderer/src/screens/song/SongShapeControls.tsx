@@ -6,7 +6,7 @@ import { audibleRange, CROSSFADE_MAX_S } from "@/song/performance/transition";
 import { END_BEHAVIOUR_LABELS, END_BEHAVIOURS, isEndBehaviour, shapeFromOptions, type StoredShape } from "@/song/performance/song-shape";
 import type { SilenceEnds } from "@/song/analysis/silence";
 
-const field = "rounded border border-seam bg-transparent p-2";
+const field = "field";
 
 /** A number from a text box; an empty box means the value is not set. */
 const parse = (text: string): number | undefined => (text.trim() === "" ? undefined : Number(text));

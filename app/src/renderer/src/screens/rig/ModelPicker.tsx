@@ -304,7 +304,7 @@ function PickerPanel({ blockIndex, highlight, initialTab }: { blockIndex: number
       role="dialog"
       aria-label={title}
       onKeyDown={onKeyDown}
-      className="glass-strong absolute inset-[14px_28px_12px] z-40 flex flex-col rounded-xl [@media(max-height:820px)]:inset-[10px_28px_10px]"
+      className="panel-float absolute inset-[14px_28px_12px] z-40 flex flex-col rounded-xl [@media(max-height:820px)]:inset-[10px_28px_10px]"
     >
       <div className="flex items-center gap-4 border-b border-seam py-3 pr-4 pl-5">
         <div className="mr-2 flex shrink-0 items-center gap-2 whitespace-nowrap">
@@ -358,7 +358,7 @@ function PickerPanel({ blockIndex, highlight, initialTab }: { blockIndex: number
                   onClick={() => b !== blockIndex && void switchBlock(b)}
                   className={cn(
                     "flex h-[34px] shrink-0 items-center gap-2.5 rounded-md px-2.5 text-left text-sm text-silkscreen-2 enabled:hover:bg-accent disabled:cursor-default disabled:opacity-35",
-                    b === blockIndex && "bg-white/14 text-silkscreen shadow-[inset_0_1px_0_rgb(255_255_255/0.2)]",
+                    b === blockIndex && "bg-white/14 text-silkscreen ",
                   )}
                 >
                   <span className="size-[9px] flex-none rounded-full" style={{ background: `var(--block-${c.toLowerCase()})` }} />

@@ -28,7 +28,7 @@ export function Meter({ level }: { level: Level | null }) {
   return (
     <div className="flex items-center gap-3">
       <div
-        className="relative h-2 flex-1 overflow-hidden rounded-pill bg-muted"
+        className="relative h-2 flex-1 overflow-hidden rounded-button bg-muted"
         role="meter"
         aria-label="Input level"
         aria-valuemin={METER_FLOOR_DB}
@@ -38,7 +38,7 @@ export function Meter({ level }: { level: Level | null }) {
         <div className={cn("absolute inset-y-0 left-0 transition-[width] duration-100", hot ? "bg-led-fault" : "bg-led-on")} style={{ width: `${rms}%` }} />
         <div className="absolute inset-y-0 w-0.5 bg-silkscreen-2" style={{ left: `calc(${peak}% - 1px)` }} />
       </div>
-      <span className={cn("w-20 text-right text-[11px] tabular-nums", hot ? "text-led-fault" : "text-silkscreen-3")}>
+      <span className={cn("w-20 text-right text-[12px] tabular-nums", hot ? "text-led-fault" : "text-silkscreen-3")}>
         {level ? (hot ? "Too loud" : `${level.rmsDb.toFixed(0)} dBFS`) : "No signal"}
       </span>
     </div>

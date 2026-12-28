@@ -77,7 +77,7 @@ export function Head({ onOpenFile }: { onOpenFile: () => void }) {
         <ToneImage url={null} gear={String(loaded.file.metadata?.gear_type ?? "amp")} format="nam" alt="" square caption={false} className="w-[92px] max-[1420px]:w-20" />
       )}
       <div className="flex min-w-0 flex-col gap-1.5">
-        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-[11px] text-silkscreen-3">
+        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-[12px] text-silkscreen-3">
           <button
             type="button"
             onClick={() => go("tones", source.kind === "tone" ? source.ref : null)}
@@ -99,8 +99,8 @@ export function Head({ onOpenFile }: { onOpenFile: () => void }) {
           <h1 className="truncate text-[32px] leading-[1.05] font-bold tracking-[-0.02em]">{title}</h1>
           <HoverCard openDelay={300}>
             <HoverCardTrigger asChild>
-              <span tabIndex={0} className="inline-flex h-6 items-center rounded-pill text-[11px] font-semibold text-silkscreen-2 shadow-[inset_0_0_0_1px_var(--seam-strong)]">
-                <b className="grid h-6 place-items-center rounded-pill bg-faceplate-raised px-[9px] font-bold tracking-[0.02em] text-silkscreen shadow-[inset_0_0_0_1px_var(--seam-strong)]">
+              <span tabIndex={0} className="inline-flex h-6 items-center rounded-button text-[12px] font-semibold text-silkscreen-2 shadow-[inset_0_0_0_1px_var(--seam-strong)]">
+                <b className="grid h-6 place-items-center rounded-button bg-faceplate-raised px-[9px] font-bold tracking-[0.02em] text-silkscreen shadow-[inset_0_0_0_1px_var(--seam-strong)]">
                   {arch.arch}
                 </b>
                 <span className="pr-2.5 pl-2">{arch.detail}</span>
@@ -119,7 +119,7 @@ export function Head({ onOpenFile }: { onOpenFile: () => void }) {
               <span
                 tabIndex={0}
                 className={
-                  "inline-flex h-6 items-center gap-2 rounded-pill pr-2.5 pl-[9px] text-[12px] font-semibold whitespace-nowrap text-silkscreen " +
+                  "inline-flex h-6 items-center gap-2 rounded-button pr-2.5 pl-[9px] text-[12px] font-semibold whitespace-nowrap text-silkscreen " +
                   (verdict.tone === "on" ? "bg-led-on/12" : verdict.tone === "warn" ? "bg-led-warn/12" : "bg-led-fault/12")
                 }
               >
@@ -135,7 +135,7 @@ export function Head({ onOpenFile }: { onOpenFile: () => void }) {
             <span className="inline-flex items-center gap-1.5 text-silkscreen-2">
               <Avatar className="size-5">
                 {record.creator.avatar_url && <AvatarImage src={record.creator.avatar_url} alt="" />}
-                <AvatarFallback className="text-[11px]">{record.creator.username.slice(0, 1).toUpperCase()}</AvatarFallback>
+                <AvatarFallback className="text-[12px]">{record.creator.username.slice(0, 1).toUpperCase()}</AvatarFallback>
               </Avatar>
               {record.creator.username}
             </span>

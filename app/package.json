@@ -21,6 +21,7 @@
     "dist": "electron-vite build && electron-builder"
   },
   "devDependencies": {
+    "@fontsource-variable/geist": "^5.3.1",
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/react": "^16.3.3",
     "@types/node": "^24.19.1",
@@ -45,8 +46,6 @@
     "@codemirror/search": "6.7.2",
     "@codemirror/state": "6.7.6",
     "@codemirror/view": "6.43.15",
-    "@fontsource-variable/open-sans": "^5.3.0",
-    "@fontsource-variable/roboto": "^5.3.0",
     "@fontsource/anton": "^5.3.0",
     "@fontsource/archivo-narrow": "^5.3.0",
     "@fontsource/bebas-neue": "^5.3.0",

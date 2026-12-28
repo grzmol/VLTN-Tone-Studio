@@ -11,7 +11,7 @@ import { PlaylistPreflight } from "./PlaylistPreflight";
 import { EntryOverrideControls } from "./EntryOverrideControls";
 import { overridesFor, withOverride, type EntryOverride } from "@shared/entry-overrides";
 
-const field = "rounded border border-seam bg-transparent p-2";
+const field = "field";
 const row = "flex flex-wrap items-center gap-2 rounded border border-seam p-2";
 
 /**

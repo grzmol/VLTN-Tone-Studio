@@ -52,14 +52,14 @@ export function OpenMidiBrowser({ onImport }: { onImport: (profile: PedalProfile
             <div className="flex flex-wrap items-center gap-3">
               <input
                 aria-label="Search OpenMIDI"
-                className="rounded border border-seam bg-background p-2"
+                className="field"
                 placeholder="Search brand or pedal…"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
               <select
                 aria-label="OpenMIDI pedal"
-                className="max-w-full rounded border border-seam bg-background p-2"
+                className="max-w-full field"
                 value={choice}
                 onChange={(e) => {
                   setChoice(e.target.value);

@@ -13,7 +13,7 @@ import { SongDetails, parseKeywords } from "./SongDetails";
 import { AnalyseSongsDialog } from "./AnalyseSongsDialog";
 import type { BatchSong } from "@/song/analysis/batch";
 
-const field = "rounded border border-seam bg-transparent p-2";
+const field = "field";
 const EMPTY_FILTER: SmartRules = { match: "all", rules: [], sort: "title" };
 
 /**
@@ -340,7 +340,7 @@ function SongTile({ song }: { song: LibrarySong }) {
   return (
     <span
       aria-hidden
-      className="relative flex h-24 w-[132px] flex-none items-center justify-center gap-[3px] overflow-hidden rounded-lg shadow-[inset_0_1px_0_rgb(255_255_255/0.25),0_6px_14px_rgb(0_0_0/0.4)]"
+      className="relative flex h-24 w-[132px] flex-none items-center justify-center gap-[3px] overflow-hidden rounded-lg shadow-[0_6px_14px_rgb(0_0_0/0.4)]"
       style={{ background: `linear-gradient(160deg, color-mix(in oklab, ${song.color ?? "#5b6472"} 85%, white), color-mix(in oklab, ${song.color ?? "#5b6472"} 45%, black))` }}
     >
       {TILE_BARS.map((height, i) => (
@@ -365,7 +365,7 @@ function SongRow(props: {
 }) {
   const { song, index, checked, disabled, confirming } = props;
   return (
-    <li id={`library-row-${index}`} className="glass flex gap-3.5 rounded-xl p-3">
+    <li id={`library-row-${index}`} className="panel flex gap-3.5 rounded-xl p-3">
       <SongTile song={song} />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">

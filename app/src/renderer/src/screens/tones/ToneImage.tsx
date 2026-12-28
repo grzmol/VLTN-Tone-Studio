@@ -51,7 +51,7 @@ export function ToneImage({
       ) : (
         <>
           <GearGlyph gear={gear} format={format} className={square ? "size-8" : "size-7"} />
-          {caption && <span className="absolute inset-x-0 bottom-2 text-center text-[11px] text-silkscreen-4">Tone image</span>}
+          {caption && <span className="absolute inset-x-0 bottom-2 text-center text-[12px] text-silkscreen-4">Tone image</span>}
         </>
       )}
       {children}

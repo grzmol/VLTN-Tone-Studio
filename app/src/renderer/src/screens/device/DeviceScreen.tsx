@@ -77,7 +77,7 @@ function DevicePage() {
 
   return (
     <div className="h-full overflow-auto">
-      <div className="relative mx-7 mt-4 flex min-h-[300px] items-end gap-2 overflow-hidden rounded-xl bg-[#141210] bg-cover bg-bottom pb-6 shadow-[inset_0_0_0_1px_var(--glass-edge)]" style={{ backgroundImage: `linear-gradient(90deg, transparent 12%, rgb(8 8 10 / 0.72) 42%), url(${SCENES[background].url})` }}>
+      <div className="relative mx-7 mt-4 flex min-h-[300px] items-end gap-2 overflow-hidden rounded-xl bg-[#141210] bg-cover bg-bottom pb-6 shadow-[inset_0_0_0_1px_var(--edge)]" style={{ backgroundImage: `linear-gradient(90deg, transparent 12%, rgb(8 8 10 / 0.72) 42%), url(${SCENES[background].url})` }}>
         <span className="hidden w-[320px] shrink-0 justify-center pl-6 min-[1100px]:flex">
           <DeviceUnit device={shownDevice} className="max-h-[264px] max-w-full object-contain drop-shadow-[0_14px_14px_rgb(0_0_0/0.6)]" />
         </span>

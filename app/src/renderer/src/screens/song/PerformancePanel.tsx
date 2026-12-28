@@ -640,7 +640,7 @@ function PerformanceView({ stage, setStage, shown }: { stage: boolean; setStage:
   const shownView = (name: ViewName) => (!stage && view === name ? "contents" : "none");
 
   return (
-    <section className="glass flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto rounded-xl p-5" aria-label="Performance">
+    <section className="panel flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto rounded-xl p-5" aria-label="Performance">
       <div style={{ display: stage ? "none" : "contents" }}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <PerformanceViewSwitcher view={view} onView={chooseView} />

@@ -108,7 +108,7 @@ export function GearZoom({ preset, readOnly }: { preset: PresetState; readOnly: 
   return (
     <section
       aria-label={`${name}, enlarged`}
-      className="absolute inset-x-7 inset-y-3.5 z-20 flex flex-col overflow-hidden rounded-xl bg-[rgb(8_8_10/0.62)] shadow-[inset_0_0_0_1px_var(--glass-edge)] backdrop-blur-md animate-in fade-in duration-200 motion-reduce:animate-none [@media(max-height:820px)]:inset-y-2.5"
+      className="absolute inset-x-7 inset-y-3.5 z-20 flex flex-col overflow-hidden rounded-xl bg-[rgb(8_8_10/0.62)] shadow-[inset_0_0_0_1px_var(--edge)] backdrop-blur-md animate-in fade-in duration-200 motion-reduce:animate-none [@media(max-height:820px)]:inset-y-2.5"
       onClick={(e) => {
         if (!(e.target as HTMLElement).closest(`${CONTROLS},[data-gear]`)) close();
       }}
@@ -139,7 +139,7 @@ export function GearZoom({ preset, readOnly }: { preset: PresetState; readOnly: 
               <GearFor block={block} name={name} interactive scaled={art === "pedal" || art === "eq"} disabled={readOnly} onParam={(i, v) => editParam(block.index, i, v)} onToggleOn={(on) => editEnabled(block.index, on)} className={look} />
             )}
             {beside.length > 0 && (
-              <div role="group" aria-label={`${name} controls`} className={cn("grid flex-none gap-x-5 gap-y-4 rounded-xl bg-[rgb(10_10_12/0.72)] px-5 py-4 shadow-[inset_0_0_0_1px_var(--glass-edge)]", beside.length > 1 && "grid-cols-2")}>
+              <div role="group" aria-label={`${name} controls`} className={cn("grid flex-none gap-x-5 gap-y-4 rounded-xl bg-[rgb(10_10_12/0.72)] px-5 py-4 shadow-[inset_0_0_0_1px_var(--edge)]", beside.length > 1 && "grid-cols-2")}>
                 {beside.map((k) =>
                   k.toggle ? (
                     <span key={k.id} className="flex w-[70px] flex-col items-center gap-1.5 text-xs font-medium text-silkscreen-2">

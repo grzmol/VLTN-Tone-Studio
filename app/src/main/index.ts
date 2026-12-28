@@ -95,7 +95,7 @@ async function serveBundle(req: Request): Promise<Response> {
   return new Response(res.body, { status: res.status, headers });
 }
 
-const ENCLOSURE = "#08080a";
+const ENCLOSURE = "#17181a";
 const MIN = { width: 1180, height: 760 };
 let win: BrowserWindow | null = null;
 // A destroyed window is treated as no window: on macOS the app keeps running after its window closes.
@@ -176,8 +176,8 @@ async function createWindow() {
     backgroundColor: ENCLOSURE,
     titleBarStyle: "hidden",
     ...(isMac
-      ? { trafficLightPosition: { x: 16, y: 18 }, vibrancy: "sidebar" as const, visualEffectState: "active" as const }
-      : { titleBarOverlay: { color: ENCLOSURE, symbolColor: "#c2c2c2", height: 52 } }),
+      ? { trafficLightPosition: { x: 16, y: 16 }, vibrancy: "sidebar" as const, visualEffectState: "active" as const }
+      : { titleBarOverlay: { color: ENCLOSURE, symbolColor: "#c2c2c2", height: 47 } }),
     ...(process.platform === "win32" ? { backgroundMaterial: "acrylic" as const } : {}),
     webPreferences: {
       preload: join(import.meta.dirname, "../preload/index.cjs"),

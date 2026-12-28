@@ -43,7 +43,7 @@ function DeviceSelect({
   return (
     <label className="flex flex-col gap-1">
       <span className="text-xs text-silkscreen-2">{label}</span>
-      <select className="rounded-md border border-seam bg-transparent px-2 py-1" value={value} onChange={(e) => onChange(e.target.value)}>
+      <select className="field" value={value} onChange={(e) => onChange(e.target.value)}>
         <option value="">{defaultLabel}</option>
         {options.map((device) => (
           <option key={device.deviceId} value={device.deviceId}>
@@ -105,7 +105,7 @@ export function PerformanceOutputs({ player }: { player: { outputChannels: numbe
               ) : (
                 <select
                   aria-label={`${BUS_LABELS[name]} outputs`}
-                  className="rounded-md border border-seam bg-transparent px-2 py-1"
+                  className="field"
                   value={pair}
                   onChange={(e) => {
                     const left = Number(e.target.value);

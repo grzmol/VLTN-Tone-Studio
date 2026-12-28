@@ -13,7 +13,7 @@ export function DisconnectedBanner() {
   const silent = error?.code === "busy" || error?.code === "timeout";
   const editor = vendorApps(useDevice((s) => s.device)).editor;
   return (
-    <Alert className="glass mx-7 mt-3 flex w-auto items-center gap-4 rounded-lg border-0 px-4 py-2.5">
+    <Alert className="panel mx-7 mt-3 flex w-auto items-center gap-4 rounded-lg border-0 px-4 py-2.5">
       <PlugZapIcon className="size-5 text-led-warn" aria-hidden />
       <div className="min-w-0 flex-1">
         <AlertTitle>{silent ? `Found the ${pedal}, but it doesn't answer` : `The ${pedal} isn't connected`}</AlertTitle>

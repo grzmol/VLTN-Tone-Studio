@@ -292,7 +292,7 @@ function SuitePathRow({ value, disabled }: { value: string | null; disabled: boo
       label="Valeton Suite"
       description="Tone Studio takes Valeton's SnapTone test signal from this install. Firmware updates for the pedal also run in Suite."
     >
-      <div className="flex h-[34px] min-w-0 flex-1 items-center gap-2 rounded-pill bg-well px-3.5 shadow-[inset_0_0_0_1px_var(--seam-strong)]">
+      <div className="flex h-[34px] min-w-0 flex-1 items-center gap-2 rounded-button bg-well px-3.5 shadow-[inset_0_0_0_1px_var(--seam-strong)]">
         <Package className="size-3.5 shrink-0 text-silkscreen-3" aria-hidden />
         <span className={value ? "truncate text-silkscreen" : "truncate text-silkscreen-3"} title={value ?? undefined}>
           {value ?? "Not chosen"}

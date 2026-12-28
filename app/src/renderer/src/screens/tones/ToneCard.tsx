@@ -23,7 +23,7 @@ export function CreatorAvatar({ username, url, className }: { username: string; 
   return (
     <Avatar className={cn("size-[18px] shadow-[inset_0_0_0_1px_var(--seam-strong)]", className)}>
       {data && <AvatarImage src={data} alt="" />}
-      <AvatarFallback className="bg-surface-solid-raised text-[11px] font-semibold text-silkscreen-2">{username.slice(0, 1).toUpperCase()}</AvatarFallback>
+      <AvatarFallback className="bg-surface-solid-raised text-[12px] font-semibold text-silkscreen-2">{username.slice(0, 1).toUpperCase()}</AvatarFallback>
     </Avatar>
   );
 }

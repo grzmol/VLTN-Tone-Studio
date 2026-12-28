@@ -48,7 +48,7 @@ export function ChainOverview({ preset, readOnly }: { preset: PresetState; readO
   };
 
   return (
-    <section aria-label="Signal chain overview" className="glass mx-7 flex items-center gap-3.5 rounded-xl px-[18px] pt-3.5 pb-2.5">
+    <section aria-label="Signal chain overview" className="panel mx-7 flex items-center gap-3.5 rounded-xl px-[18px] pt-3.5 pb-2.5">
       {inputTrim !== undefined && (
         <>
           <Dial
@@ -114,7 +114,7 @@ export function ChainOverview({ preset, readOnly }: { preset: PresetState; readO
       {isGp5Family(preset.device) && (
         <Tooltip>
           <TooltipTrigger asChild>
-            <span tabIndex={0} aria-label="Fixed order" className="grid size-8 place-items-center rounded-pill text-silkscreen-4">
+            <span tabIndex={0} aria-label="Fixed order" className="grid size-8 place-items-center rounded-button text-silkscreen-4">
               <LockIcon className="size-[13px]" aria-hidden />
             </span>
           </TooltipTrigger>
@@ -235,7 +235,7 @@ function FlatChain({ preset, readOnly }: { preset: PresetState; readOnly: boolea
                   selected === b && "shadow-[0_0_0_1.5px_rgb(255_255_255/0.85)]",
                 )}
               >
-                {drop?.target === b && <span aria-hidden className={cn("absolute inset-y-1 w-0.5 rounded-pill bg-silkscreen", drop.side === "before" ? "-left-1" : "-right-1")} />}
+                {drop?.target === b && <span aria-hidden className={cn("absolute inset-y-1 w-0.5 rounded-button bg-silkscreen", drop.side === "before" ? "-left-1" : "-right-1")} />}
                 <GearFor block={block} name={name} className={cn(WIDE_ART.includes(artFor(block)) ? "w-[58px]" : "h-[46px] w-auto [&>svg]:h-full [&>svg]:w-auto", !block.enabled && "saturate-[.15] brightness-50")} />
               </button>
             </TooltipTrigger>
@@ -293,7 +293,7 @@ function LoopHandle({ node, loop, order, codes, note, readOnly, onMove, onDragSt
             onDragStart();
           }}
           onDragEnd={onDragEnd}
-          className="relative flex h-6 cursor-grab items-center gap-1 rounded-pill bg-surface-solid px-2 text-xs font-medium whitespace-nowrap text-silkscreen-2 shadow-[inset_0_0_0_1px_var(--seam-strong)] hover:text-silkscreen"
+          className="relative flex h-6 cursor-grab items-center gap-1 rounded-button bg-surface-solid px-2 text-xs font-medium whitespace-nowrap text-silkscreen-2 shadow-[inset_0_0_0_1px_var(--seam-strong)] hover:text-silkscreen"
         >
           <Icon className="size-3" aria-hidden />
           {node === "send" ? "Send" : "Return"}

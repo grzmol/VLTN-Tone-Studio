@@ -63,7 +63,7 @@ function VersionList({ onPicked }: { onPicked?: () => void }) {
               <span className="flex items-center gap-1.5">
                 <span className={cn("font-semibold", n === 0 ? "text-silkscreen-2" : "text-silkscreen")}>{title}</span>
                 {n === 0 && <Lock className="size-3 text-silkscreen-4" aria-label="Locked" />}
-                <span className="ml-auto text-[11px] text-silkscreen-4">{time}</span>
+                <span className="ml-auto text-[12px] text-silkscreen-4">{time}</span>
               </span>
               <span className="leading-snug text-pretty text-silkscreen-2">{what}</span>
               {extra}
@@ -114,10 +114,10 @@ function VersionList({ onPicked }: { onPicked?: () => void }) {
             >
               <span className="flex items-center gap-1.5">
                 <span className="font-semibold text-silkscreen">Draft</span>
-                <span className="ml-auto text-[11px] text-silkscreen-4">Not saved</span>
+                <span className="ml-auto text-[12px] text-silkscreen-4">Not saved</span>
               </span>
               <span className="leading-snug text-pretty text-silkscreen-2">{summarize(recipeOf(loaded, base), recipe)}</span>
-              <span className="text-[11px] text-silkscreen-3">Saving makes it version {nextN}</span>
+              <span className="text-[12px] text-silkscreen-3">Saving makes it version {nextN}</span>
             </button>
           </li>
         )}
@@ -127,7 +127,7 @@ function VersionList({ onPicked }: { onPicked?: () => void }) {
             `Version ${v.n}`,
             when(v.createdAt),
             v.summary,
-            v.restoredFrom ? <span className="text-[11px] text-silkscreen-3">Restored from version {v.restoredFrom}</span> : undefined,
+            v.restoredFrom ? <span className="text-[12px] text-silkscreen-3">Restored from version {v.restoredFrom}</span> : undefined,
           ),
         )}
         {item(0, "Original", "", fromTone ? "From TONE3000, never changed" : "As opened, never changed")}
@@ -167,7 +167,7 @@ export function VersionsPanel() {
         Versions
       </h2>
       <VersionList />
-      <p className="mt-auto border-t px-1.5 pt-2 text-[11px] text-pretty text-silkscreen-3">{FOOT}</p>
+      <p className="mt-auto border-t px-1.5 pt-2 text-[12px] text-pretty text-silkscreen-3">{FOOT}</p>
     </aside>
   );
 }
@@ -190,7 +190,7 @@ export function VersionsButton() {
               <History className="size-3.5 text-silkscreen-3" aria-hidden />
               Versions
             </SheetTitle>
-            <SheetDescription className="text-[11px]">{FOOT}</SheetDescription>
+            <SheetDescription className="text-[12px]">{FOOT}</SheetDescription>
           </SheetHeader>
           <VersionList onPicked={() => setOpen(false)} />
         </SheetContent>

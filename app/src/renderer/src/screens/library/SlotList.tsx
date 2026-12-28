@@ -245,7 +245,7 @@ export function SlotList({ sheetMode }: { sheetMode: boolean }) {
   );
 
   return (
-    <section aria-label={`On ${listPedal}`} className="glass relative flex min-h-0 min-w-0 flex-col @container/slots rounded-xl px-2 pt-3.5 pb-2">
+    <section aria-label={`On ${listPedal}`} className="panel relative flex min-h-0 min-w-0 flex-col @container/slots rounded-xl px-2 pt-3.5 pb-2">
       {head}
       {status !== "connected" && names.length > 0 && <OfflineBanner />}
       <BulkBar visible={visible.map((r) => r.slot)} visibleSelected={visibleSelected} sheetMode={sheetMode} />
@@ -478,7 +478,7 @@ const SlotRow = memo(function SlotRow({ row, selected, focused, active, drop, dr
           <span
             role="gridcell"
             title={conversion ? conversionNote(conversion) : undefined}
-            className={cn("absolute top-2 right-2 flex items-center gap-1.5 rounded-pill px-2 py-0.5 text-xs whitespace-nowrap", (drop || active) && "bg-[rgb(10_10_12/0.78)] text-silkscreen", drop && "text-lamp")}
+            className={cn("absolute top-2 right-2 flex items-center gap-1.5 rounded-button px-2 py-0.5 text-xs whitespace-nowrap", (drop || active) && "bg-[rgb(10_10_12/0.78)] text-silkscreen", drop && "text-lamp")}
           >
             {drop ? (
               <>

@@ -65,7 +65,7 @@ export function FileDropOverlay() {
   if (!active || screen === "library") return null;
   return (
     <div aria-hidden className="pointer-events-none fixed inset-2 z-40 grid place-items-center rounded-xl bg-black/30 shadow-[inset_0_0_0_2px_var(--silkscreen)]">
-      <div className="glass-float flex items-center gap-3 rounded-lg px-5 py-4 text-[13px]">
+      <div className="panel-float flex items-center gap-3 rounded-lg px-5 py-4 text-[13px]">
         <FileDown className="size-5 text-silkscreen-2" />
         <div className="flex flex-col gap-0.5">
           <b className="font-semibold">Drop to open</b>

@@ -35,7 +35,7 @@ export function QueuePanel() {
   const edit = (reason: string | null) => setHint(reason ?? "");
   const remaining = rest.reduce((sum, id) => sum + duration(id), 0);
   return (
-    <section aria-label="Queue" className="space-y-3 glass rounded-xl p-4">
+    <section aria-label="Queue" className="space-y-3 panel rounded-xl p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="font-semibold">Queue</h2>
         <p className="text-sm text-silkscreen-3">

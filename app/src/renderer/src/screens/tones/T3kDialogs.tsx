@@ -374,7 +374,7 @@ export function LocalIrDialog({ file, onClose }: { file: OpenFile | null; onClos
               Name on the pedal
               <Input value={name} maxLength={10} disabled={writing} onChange={(e) => setName(sanitizeSlotName(e.target.value.toUpperCase()))} className="h-8 w-36" />
             </label>
-            <span className="text-[11px] text-silkscreen-3">{name.length}/10</span>
+            <span className="text-[12px] text-silkscreen-3">{name.length}/10</span>
             <UserIrSlotPicker value={slot} onChange={setSlot} disabled={writing} />
           </div>
           {replacing && !writing && <ReplaceIrNote name={replacing} />}
@@ -384,7 +384,7 @@ export function LocalIrDialog({ file, onClose }: { file: OpenFile | null; onClos
               {error}
             </p>
           )}
-          {blocker && !writing && <p className="text-[11px] text-silkscreen-3">{blocker}</p>}
+          {blocker && !writing && <p className="text-[12px] text-silkscreen-3">{blocker}</p>}
         </div>
         <DialogFooter>
           <Button variant="ghost" disabled={writing} onClick={onClose}>

@@ -334,7 +334,7 @@ function RenameField({ preset, onDone }: { preset: PresetState; onDone(): void }
             if (!e.currentTarget.parentElement?.contains(e.relatedTarget as Node)) onDone();
           }}
           className={cn(
-            "h-10 max-w-[40vw] rounded-sm bg-well px-3 text-[26px] font-bold text-silkscreen shadow-[inset_0_0_0_1px_var(--glass-edge)] outline-none focus-visible:shadow-[inset_0_0_0_1.5px_var(--silkscreen)]",
+            "h-10 max-w-[40vw] rounded-sm bg-well px-3 text-[26px] font-bold text-silkscreen shadow-[inset_0_0_0_1px_var(--edge)] outline-none focus-visible:shadow-[inset_0_0_0_1.5px_var(--silkscreen)]",
             error && "shadow-[inset_0_0_0_1.5px_var(--led-fault)] focus-visible:shadow-[inset_0_0_0_1.5px_var(--led-fault)]",
           )}
           // room for the longest name in wide letters (W ≈ 1.05em at this weight) plus the padding

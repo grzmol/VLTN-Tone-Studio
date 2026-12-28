@@ -167,7 +167,7 @@ export function AuditionStrip({ play, setPlay }: { play: PlayState; setPlay: (p:
         </div>
         <span className="h-[22px] w-px bg-border" aria-hidden />
         <div className="flex items-center gap-2.5">
-          <span id="ce-play-through" className="text-[11px] font-medium tracking-[0.04em] text-silkscreen-3 uppercase">
+          <span id="ce-play-through" className="text-[12px] font-medium tracking-[0.04em] text-silkscreen-3 uppercase">
             Play through
           </span>
           <ToggleGroup type="single" value={source} onValueChange={onSource} aria-labelledby="ce-play-through" className="gap-1">
@@ -209,7 +209,7 @@ export function AuditionStrip({ play, setPlay }: { play: PlayState; setPlay: (p:
               >
                 <span
                   className={cn(
-                    "row-span-2 grid size-[22px] place-items-center rounded-xs bg-muted text-[11px] font-bold text-silkscreen-2",
+                    "row-span-2 grid size-[22px] place-items-center rounded-xs bg-muted text-[12px] font-bold text-silkscreen-2",
                     on && "bg-silkscreen text-lamp-ink",
                   )}
                   aria-hidden
@@ -217,7 +217,7 @@ export function AuditionStrip({ play, setPlay }: { play: PlayState; setPlay: (p:
                   {o.key}
                 </span>
                 <b className="text-[12px] leading-tight font-semibold text-silkscreen">{o.title}</b>
-                <small className="truncate text-[11px] leading-snug text-silkscreen-3">{o.detail}</small>
+                <small className="truncate text-[12px] leading-snug text-silkscreen-3">{o.detail}</small>
               </button>
             );
           })}
@@ -303,7 +303,7 @@ function Preview({ play, engineReady }: { play: PlayState; engineReady: boolean 
   const head = play.playing && duration ? Math.round((pos / duration) * BARS) : 0;
   return (
     <div className="relative h-14 min-w-[180px] flex-[1_1_180px] rounded-lg bg-well px-2.5 pt-[21px] pb-1" aria-label="Preview of the rendered clip">
-      <div className="absolute inset-x-2.5 top-1 flex justify-between gap-2 text-[11px] whitespace-nowrap text-silkscreen-3">
+      <div className="absolute inset-x-2.5 top-1 flex justify-between gap-2 text-[12px] whitespace-nowrap text-silkscreen-3">
         <span className="min-w-0 truncate">
           <b className="font-medium text-silkscreen-2">{clip ? "Rendered preview" : "Live input"}</b>
           {clip ? ` · ${clip.label}, ${option.title}` : " · nothing is recorded"}
@@ -320,7 +320,7 @@ function Preview({ play, engineReady }: { play: PlayState; engineReady: boolean 
             {play.playing && <line x1={head * 4 - 1} x2={head * 4 - 1} y1={0} y2={32} className="stroke-silkscreen" strokeWidth={1.5} />}
           </svg>
         ) : (
-          <span className="flex h-[30px] items-center gap-2 text-[11px] text-silkscreen-3">
+          <span className="flex h-[30px] items-center gap-2 text-[12px] text-silkscreen-3">
             {failed ? `Couldn't render: ${failed}` : (
               <>
                 <Spinner className="size-3" />
@@ -330,7 +330,7 @@ function Preview({ play, engineReady }: { play: PlayState; engineReady: boolean 
           </span>
         )
       ) : (
-        <span className="flex h-[30px] items-center text-[11px] text-silkscreen-3">The preview needs a DI clip.</span>
+        <span className="flex h-[30px] items-center text-[12px] text-silkscreen-3">The preview needs a DI clip.</span>
       )}
     </div>
   );

@@ -66,7 +66,7 @@ export function CurvePlot({ series, range = 6, title, className }: { series: Cur
         ))}
       </svg>
       {series.length > 1 && (
-        <figcaption className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-silkscreen-3">
+        <figcaption className="flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-silkscreen-3">
           {series.map((s) => (
             <span key={s.label} className="inline-flex items-center gap-1.5">
               <svg width="14" height="4" aria-hidden className={s.className}>

@@ -20,7 +20,7 @@ import { UnsavedSwitchDialog } from "./overlays/UnsavedSwitchDialog";
 import { FileDropOverlay } from "./overlays/FileDropOverlay";
 import { StageMode } from "@/screens/setlist/StageMode";
 
-/** Window frame: 52px title bar, floating glass rail, the active screen, 30px status bar, app-wide overlays. */
+/** Window frame: 48px title bar, menu rail, the active screen, 30px status bar, app-wide overlays. */
 export function AppShell() {
   const screen = useNav((s) => s.screen);
   useLaunchParams();
@@ -31,7 +31,7 @@ export function AppShell() {
   useEffect(preloadScreens, []);
   const Active = SCREENS[screen];
   return (
-    <div className="grid h-full grid-cols-[84px_minmax(0,1fr)] grid-rows-[52px_minmax(0,1fr)]">
+    <div className="grid h-full grid-cols-[76px_minmax(0,1fr)] grid-rows-[48px_minmax(0,1fr)]">
       <TitleBar className="col-span-2" />
       <Rail />
       <main className="flex min-h-0 min-w-0 flex-col">

@@ -61,7 +61,7 @@ const highlight = ViewPlugin.fromClass(
   { decorations: (plugin) => plugin.decorations },
 );
 
-/** The colours come from the app's theme tokens, so the editor follows the theme. Its panels and gutters match the page's glass. */
+/** The colours come from the app's theme tokens, so the editor follows the theme. Its panels and gutters match the page's panels. */
 const theme = EditorView.theme(
   {
     "&": { color: "var(--silkscreen-2)", backgroundColor: "transparent", fontSize: "0.875rem", maxHeight: "32rem" },

@@ -92,7 +92,7 @@ export function PerformanceMix({
                 key={group}
                 type="button"
                 aria-pressed={active}
-                className={`rounded-pill border px-3 py-1 ${active ? "border-led-on text-led-on" : "border-seam"}`}
+                className={`rounded-button border px-3 py-1 ${active ? "border-led-on text-led-on" : "border-seam"}`}
                 onClick={() =>
                   // The group is a scene: its tracks play and the rest are muted. The exclusive rule is not applied here, or it would mute the group's own members.
                   onMix((current) => {
@@ -218,7 +218,7 @@ export function PerformanceMix({
               </label>
               <select
                 aria-label={`${label(name)} bus`}
-                className="w-full rounded-md border border-seam bg-transparent px-2 py-1"
+                className="w-full field"
                 value={busOf(name)}
                 onChange={(e) => onTrackBus(name, e.target.value as BusName)}
               >

@@ -247,10 +247,10 @@ export function ModelButton({ block, label, selected, disabled, className }: { b
         useRig.getState().openPicker({ block: block.index });
       }}
       className={cn(
-        "flex h-8 w-full min-w-0 items-center justify-between gap-1.5 rounded-pill px-3 text-sm font-medium text-silkscreen transition-shadow disabled:cursor-default",
+        "flex h-8 w-full min-w-0 items-center justify-between gap-1.5 rounded-button px-3 text-sm font-medium text-silkscreen transition-shadow disabled:cursor-default",
         selected
-          ? "bg-white/15 shadow-[inset_0_1px_0_rgb(255_255_255/0.3),0_0_0_1.5px_rgb(255_255_255/0.9)]"
-          : "bg-[rgb(10_10_12/0.62)] shadow-[inset_0_0_0_1px_var(--glass-edge)] enabled:hover:shadow-[inset_0_0_0_1px_var(--silkscreen-2)]",
+          ? "bg-white/15 shadow-[0_0_0_1.5px_rgb(255_255_255/0.9)]"
+          : "bg-[rgb(10_10_12/0.62)] shadow-[inset_0_0_0_1px_var(--edge)] enabled:hover:shadow-[inset_0_0_0_1px_var(--silkscreen-2)]",
         !block.enabled && !selected && "text-silkscreen-3",
         className,
       )}
@@ -264,7 +264,7 @@ export function ModelButton({ block, label, selected, disabled, className }: { b
 
 function SlotFoot({ block, readOnly, text, more }: { block: BlockState; readOnly: boolean; text?: string; more?: { count: number; open: boolean; toggle(): void } }) {
   return (
-    <div className="flex items-center gap-2 rounded-pill bg-[rgb(10_10_12/0.66)] py-[3px] pr-2.5 pl-1 text-xs text-silkscreen-2 has-[>:only-child]:pr-1">
+    <div className="flex items-center gap-2 rounded-button bg-[rgb(10_10_12/0.66)] py-[3px] pr-2.5 pl-1 text-xs text-silkscreen-2 has-[>:only-child]:pr-1">
       <Switch size="sm" checked={block.enabled} disabled={readOnly} onCheckedChange={(on) => editEnabled(block.index, on)} aria-label={`${block.code} on`} />
       {text && <span className="whitespace-nowrap">{text}</span>}
       {more && (
@@ -274,7 +274,7 @@ function SlotFoot({ block, readOnly, text, more }: { block: BlockState; readOnly
           aria-label={`${more.count} more ${block.code} control${more.count === 1 ? "" : "s"}`}
           title="More controls"
           onClick={more.toggle}
-          className="-my-0.5 -mr-1.5 flex items-center gap-1 rounded-pill px-1.5 py-0.5 text-silkscreen-2 hover:bg-white/10 aria-expanded:bg-white/15 aria-expanded:text-silkscreen"
+          className="-my-0.5 -mr-1.5 flex items-center gap-1 rounded-button px-1.5 py-0.5 text-silkscreen-2 hover:bg-white/10 aria-expanded:bg-white/15 aria-expanded:text-silkscreen"
         >
           <SlidersHorizontalIcon className="size-3" aria-hidden />
           {more.count}
@@ -294,7 +294,7 @@ function MoreControls({ block, name, readOnly, onClose }: { block: BlockState; n
       role="group"
       aria-label={`More ${block.code} controls`}
       onKeyDown={(e) => e.key === "Escape" && onClose()}
-      className="absolute inset-x-6 bottom-[52px] z-10 flex items-center gap-5 rounded-xl bg-surface-solid/95 py-2.5 pr-2.5 pl-4 shadow-[0_0_0_1px_var(--glass-edge),0_12px_32px_rgb(0_0_0/0.5)] [@media(max-height:820px)]:bottom-11"
+      className="absolute inset-x-6 bottom-[52px] z-10 flex items-center gap-5 rounded-xl bg-surface-solid/95 py-2.5 pr-2.5 pl-4 shadow-[0_0_0_1px_var(--edge),0_12px_32px_rgb(0_0_0/0.5)] [@media(max-height:820px)]:bottom-11"
     >
       <div className="flex w-36 shrink-0 flex-col gap-0.5">
         <span className="flex min-w-0 items-center gap-2 text-sm font-semibold text-silkscreen">
@@ -385,7 +385,7 @@ function SlotColumn({ block, device, readOnly, showValues, dropSide, dragging, o
         onDrop={onDrop}
         className={cn("relative flex flex-none flex-col items-center gap-2.5 [@media(max-height:820px)]:gap-2", movable && "cursor-grab", dragging && "opacity-50")}
       >
-        {dropSide && <span aria-hidden className={cn("absolute top-10 bottom-10 w-[3px] rounded-pill bg-silkscreen", dropSide === "before" ? "-left-[19px]" : "-right-[19px]")} />}
+        {dropSide && <span aria-hidden className={cn("absolute top-10 bottom-10 w-[3px] rounded-button bg-silkscreen", dropSide === "before" ? "-left-[19px]" : "-right-[19px]")} />}
         <ModelButton block={block} label={label} selected={selected} disabled={readOnly} />
         <Enlargeable block={block.index} name={label}>
         {block.code === "NS" && snapToneReplacesAmpCab(device) ? (

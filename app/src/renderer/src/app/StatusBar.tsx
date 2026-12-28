@@ -58,7 +58,7 @@ export function StatusBar() {
             : { led: "off", text: `Not connected: presets on the pedal can't be changed until the ${pedal} is back` });
 
   return (
-    <footer className="flex h-[30px] shrink-0 items-center gap-4 overflow-hidden pr-5 pl-6 text-[11px] whitespace-nowrap text-silkscreen-3">
+    <footer className="flex h-[30px] shrink-0 items-center gap-4 overflow-hidden pr-5 pl-6 text-[12px] whitespace-nowrap text-silkscreen-3">
       <span className="flex min-w-0 items-center gap-2" role="status">
         <span className={cn("size-[7px] shrink-0 rounded-full", LED[message.led])} aria-hidden />
         <span className="truncate">{message.text}</span>
@@ -76,7 +76,7 @@ export function StatusBar() {
       {hints.map((h, i) => (
         <Fragment key={i}>
           <span className="flex shrink-0 items-center gap-1.5">
-            <Kbd className="h-[18px] rounded-xs bg-white/8 px-1.5 text-[11px] font-semibold text-silkscreen-2 shadow-[inset_0_0_0_1px_var(--glass-edge)]">{keyLabel(h.keys)}</Kbd>
+            <Kbd className="h-[18px] rounded-xs bg-white/8 px-1.5 text-[12px] font-semibold text-silkscreen-2 shadow-[inset_0_0_0_1px_var(--edge)]">{keyLabel(h.keys)}</Kbd>
             {h.label}
           </span>
         </Fragment>

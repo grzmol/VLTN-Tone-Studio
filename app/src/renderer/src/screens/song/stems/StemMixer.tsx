@@ -21,7 +21,7 @@ import { findModel } from "@shared/host/song";
 import { performanceKey, readOptions, setSetting } from "@/song/performance/settings";
 import { SplitOptions } from "./SplitOptions";
 
-const PANEL = "glass rounded-xl min-w-0 min-h-0";
+const PANEL = "panel rounded-xl min-w-0 min-h-0";
 const WAVE_BUCKETS = 800;
 const HINTS = [{ keys: ["Space"], label: "play" }];
 /** The name each split stem has in the mixers: the Stems tab and the Performance mixer show the same ones. */
@@ -227,7 +227,7 @@ export function StemMixer({ stems, songName }: { stems: Stems; songName: string 
         ))}
       </div>
       <div className="flex min-w-0 items-center gap-3">
-        <p className="min-w-0 flex-1 text-[11px] text-pretty text-silkscreen-3">
+        <p className="min-w-0 flex-1 text-[12px] text-pretty text-silkscreen-3">
           {lastSplit && `${splitSummary(lastSplit)} `}Solo a stem to hear it alone.
         </p>
         <Button variant="outline" onClick={() => useSong.getState().clearStems()}>

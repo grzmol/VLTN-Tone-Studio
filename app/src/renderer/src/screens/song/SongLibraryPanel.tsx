@@ -10,7 +10,7 @@ import { QueuePanel } from "./QueuePanel";
 import { PlayHistory } from "./PlayHistory";
 import { PlaylistsPanel } from "./PlaylistsPanel";
 
-const field = "rounded border border-seam bg-transparent p-2";
+const field = "field";
 export function SongLibraryPanel({ onPick }: { onPick(): void }) {
   const library = useSongLibrary(),
     source = useSong((s) => s.source),
@@ -31,7 +31,7 @@ export function SongLibraryPanel({ onPick }: { onPick(): void }) {
   if (!host.song.library) return <p>Use the desktop app to save songs and audio for offline performances.</p>;
   return (
     <section aria-label="Saved songs and playlists" className="flex min-h-0 flex-1 flex-col gap-4 overflow-auto p-2">
-      <div className="glass rounded-xl p-4">
+      <div className="panel rounded-xl p-4">
         <h2 className="font-semibold">Save the current song</h2>
         <p className="text-sm text-silkscreen-3">
           Stores a local copy of the audio and stems, lyrics, chord chart, MIDI cues and performance settings. Save again after making changes. Load song starts
@@ -96,7 +96,7 @@ export function SongLibraryPanel({ onPick }: { onPick(): void }) {
           <PlayHistory />
         </div>
       </div>
-      <section aria-label="Portable library backup" className="space-y-3 glass rounded-xl p-4">
+      <section aria-label="Portable library backup" className="space-y-3 panel rounded-xl p-4">
         <h2 className="font-semibold">Portable library backup</h2>
         <p className="text-sm text-silkscreen-3">
           Export all saved songs, source audio, stems, charts, lyrics, key/mix settings and playlists into one compressed archive. Save the current song first

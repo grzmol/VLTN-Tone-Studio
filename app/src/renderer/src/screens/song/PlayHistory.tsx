@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useSongLibrary } from "@/song/library";
 
-const field = "rounded border border-seam bg-transparent p-2";
+const field = "field";
 const RECENT = 12;
 
 /** The latest plays, the history clearing, and a playlist made from the plays since a date. */
@@ -16,7 +16,7 @@ export function PlayHistory() {
   const plays = library.index.history;
   const recent = plays.slice(-RECENT).reverse();
   return (
-    <section aria-label="Play history" className="space-y-3 glass rounded-xl p-4">
+    <section aria-label="Play history" className="space-y-3 panel rounded-xl p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="font-semibold">History</h2>
         <p className="text-sm text-silkscreen-3">{plays.length} plays kept</p>

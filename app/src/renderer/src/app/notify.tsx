@@ -56,7 +56,7 @@ function ToastCard({ id, spec }: { id: string | number; spec: ToastSpec }) {
     <div
       role={tone === "fault" ? "alert" : "status"}
       aria-busy={running || undefined}
-      className="glass-float relative flex w-[404px] max-w-[calc(100vw-48px)] items-start gap-2.5 rounded-lg py-3.5 pr-10 pl-3.5 text-[13px] text-silkscreen"
+      className="panel-float relative flex w-[404px] max-w-[calc(100vw-48px)] items-start gap-2.5 rounded-lg py-3.5 pr-10 pl-3.5 text-[13px] text-silkscreen"
     >
       <Icon className={cn("mt-px size-[18px] shrink-0", color)} aria-hidden />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">

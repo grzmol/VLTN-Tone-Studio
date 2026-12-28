@@ -6,7 +6,7 @@ import { runningSeconds } from "@/song/performance/running-time";
 import { formatTime } from "@/song/stems/mix";
 import type { LibrarySong } from "@shared/song-library";
 
-const field = "rounded border border-seam bg-transparent p-2";
+const field = "field";
 
 /**
  * Picks songs from the library to add to a playlist. A song already in the playlist is marked, but can still be picked, since a

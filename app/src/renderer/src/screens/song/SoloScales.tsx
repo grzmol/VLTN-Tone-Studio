@@ -7,7 +7,7 @@ import { readOptions, setSetting } from "@/song/performance/settings";
 import { keyParts, keySpelling } from "@/song/performance/speed";
 import { NeckDiagram } from "./NeckDiagram";
 
-const field = "rounded border border-seam bg-transparent p-2";
+const field = "field";
 const LABELS_KEY = "vltn.soloScale.labels";
 const FROM_KEY = "key";
 const WHOLE_NECK = "all";

@@ -13,6 +13,7 @@ All notable changes to VLTN Tone Studio. Versions match `app/package.json` and t
 - **Presets with covers.** Library and Setlist show each preset with its own amp, cab and pedals. A slot the app has not read says **Not read yet**; opening a screen never reads the pedal. In the Library, the arrow keys move through the grid. Setlist's stage mode shows the preset's gear across the window, and the next preset at the top right.
 - **Device, Tones and Settings match the new look.** Device shows the connected pedal, Tones shows each used SnapTone and User IR slot as gear, and Settings has pictures to pick the Rig background.
 - **Song matches the new look.** Stems has a coloured lane and a mixer channel with a fader for each stem, Tone match shows the proposed amp, cab and pedals, Performance shows the preset the pedal plays, and saved songs have a tile in their own colour. The song list now comes before the library backup.
+- **A calmer, sharper interface.** Flat graphite surfaces replace the glass panels and coloured glow, so the gear stands out. Text uses one typeface (Geist, shipped with the app), and buttons, lists, checkboxes and fields look the same on every screen.
 
 ### Fixed
 - **Stage mode follows the song again.** The lyrics in Performance stayed at the first line after stage mode opened, until the text size changed.

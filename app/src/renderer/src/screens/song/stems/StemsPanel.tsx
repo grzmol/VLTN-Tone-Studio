@@ -15,7 +15,7 @@ import { StemMixer } from "./StemMixer";
 import { AfterSplitOptions, AnalyseSongButton, RunStatus } from "./AfterSplitOptions";
 import { megabytes, SplitOptions, useDownloadedFiles } from "./SplitOptions";
 
-const PANEL = "glass rounded-xl min-w-0 min-h-0";
+const PANEL = "panel rounded-xl min-w-0 min-h-0";
 const SPLIT_DETAIL = {
   starting: "Starting the separation model.",
   webgpu: "Runs on this computer, on the graphics card.",

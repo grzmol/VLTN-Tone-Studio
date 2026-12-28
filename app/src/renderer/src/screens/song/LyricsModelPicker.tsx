@@ -41,7 +41,7 @@ export function LyricsModelPicker({ choice, disabled, onChange }: { choice: Lyri
               <label htmlFor={id} className="flex min-w-0 grow cursor-pointer flex-col gap-0.5">
                 <span className="text-[13px] font-semibold text-silkscreen">{m.label}</span>
                 <span className="text-[12px] text-pretty text-silkscreen-3">{m.description}</span>
-                <span className="text-[11px] text-silkscreen-2 tabular-nums">Downloads about {downloadMegabytes(m, webgpu)} MB once</span>
+                <span className="text-[12px] text-silkscreen-2 tabular-nums">Downloads about {downloadMegabytes(m, webgpu)} MB once</span>
               </label>
             </div>
           );

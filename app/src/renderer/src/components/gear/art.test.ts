@@ -19,9 +19,7 @@ describe("block colours", () => {
   });
 
   it("every block colour reads at 3:1 or more on --well", () => {
-    // --well is translucent black: composite it over the app canvas
-    const alpha = Number(/\/\s*([\d.]+)\s*\)/.exec(token("well"))?.[1]);
-    const well = luminance(channels(token("enclosure")).map((c) => c * (1 - alpha)));
+    const well = luminance(channels(token("well")));
     for (const [code, hex] of Object.entries(BLOCK_HEX)) expect((luminance(channels(hex)) + 0.05) / (well + 0.05), code).toBeGreaterThanOrEqual(3);
   });
 });

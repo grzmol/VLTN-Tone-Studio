@@ -16,7 +16,7 @@ import type { Playlist } from "@shared/song-library";
 import { SetEditor } from "./SetEditor";
 import { SmartPlaylistEditor } from "./SmartPlaylistEditor";
 
-const field = "rounded border border-seam bg-transparent p-2";
+const field = "field";
 
 /**
  * The edits to the open static playlist, held until they are saved or discarded. `base` is the saved draft they began from, so the panel
@@ -100,7 +100,7 @@ export function PlaylistsPanel() {
   return (
     <section
       aria-label="Playlists"
-      className="space-y-3 glass rounded-xl p-4"
+      className="space-y-3 panel rounded-xl p-4"
       onKeyDown={(e) => {
         if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s" && dirty) {
           e.preventDefault();

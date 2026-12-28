@@ -13,7 +13,7 @@ export function Scene({ label, className, children }: { label: string; className
     <section
       aria-label={label}
       className={cn(
-        "relative mx-7 my-3.5 flex min-h-0 flex-1 flex-col gap-3.5 overflow-hidden rounded-xl bg-[#141210] bg-cover bg-bottom bg-no-repeat px-6 pt-[18px] pb-5 shadow-[inset_0_0_0_1px_var(--glass-edge),inset_0_1px_0_rgb(255_255_255/0.12)] [@media(max-height:820px)]:my-2.5 [@media(max-height:820px)]:gap-2.5 [@media(max-height:820px)]:py-3",
+        "relative mx-7 my-3.5 flex min-h-0 flex-1 flex-col gap-3.5 overflow-hidden rounded-xl bg-[#141210] bg-cover bg-bottom bg-no-repeat px-6 pt-[18px] pb-5 shadow-[inset_0_0_0_1px_var(--edge)] [@media(max-height:820px)]:my-2.5 [@media(max-height:820px)]:gap-2.5 [@media(max-height:820px)]:py-3",
         className,
       )}
       style={{ backgroundImage: `url(${SCENES[background].url})` }}

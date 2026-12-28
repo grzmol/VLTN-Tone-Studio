@@ -18,7 +18,7 @@ import { ClockOverDuration, PositionSlider } from "./PlaybackDisplay";
 import { BeatIndicator } from "./BeatIndicator";
 import { HelpNote } from "@/components/ui/help-note";
 
-const field = "rounded border border-seam bg-transparent p-2";
+const field = "field";
 
 /** A typed value kept within the key's range. Count-in and pre-roll are whole beats or bars. */
 const limit = (key: LeadInKey, text: string): number => {

@@ -7,7 +7,7 @@ import { STYLE_IDS, STYLES, type StyleId } from "@/song/band/styles";
 import { PartToneChain } from "./PartToneChain";
 import { BASS_PART_LABELS } from "./band-labels";
 /**
- * The track of a band slider. The theme's muted track is nearly the colour of the glass dialog, so at a value of 0 only the thumb showed.
+ * The track of a band slider. The theme's muted track is nearly the colour of the panel dialog, so at a value of 0 only the thumb showed.
  * A lighter track keeps the full length visible at any value.
  */
 const BAND_TRACK = "bg-white/15";

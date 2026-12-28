@@ -25,7 +25,7 @@ export function Step({ n, status, title, children }: { n: number; status: StepSt
     >
       <span
         className={cn(
-          "grid size-[21px] flex-none place-items-center rounded-full text-[11px] font-bold",
+          "grid size-[21px] flex-none place-items-center rounded-full text-[12px] font-bold",
           status === "done" && "bg-muted text-led-on",
           status === "current" && "text-silkscreen shadow-[inset_0_0_0_1.5px_var(--silkscreen)]",
           status === "pending" && "text-silkscreen-3 shadow-[inset_0_0_0_1px_var(--seam-strong)]",
@@ -110,7 +110,7 @@ export function UserIrSteps({ send, model }: { send: SendState; model: T3kModel 
                 aria-describedby={`name-hint-${send.toneId}`}
               />
             </label>
-            <span id={`name-hint-${send.toneId}`} className="text-[11px] text-silkscreen-3">
+            <span id={`name-hint-${send.toneId}`} className="text-[12px] text-silkscreen-3">
               {send.name.length}/10
             </span>
           </span>
@@ -121,7 +121,7 @@ export function UserIrSteps({ send, model }: { send: SendState; model: T3kModel 
               {phase === "error" && <RotateCcw data-icon="inline-start" />}
               {phase === "error" ? "Retry" : "Download and check"}
             </Button>
-            <span className="text-[11px] text-silkscreen-3">Nothing is written to the pedal until you choose a slot and press Write.</span>
+            <span className="text-[12px] text-silkscreen-3">Nothing is written to the pedal until you choose a slot and press Write.</span>
           </span>
         )}
       </Step>
@@ -146,7 +146,7 @@ export function UserIrSteps({ send, model }: { send: SendState; model: T3kModel 
               {phase === "error" && <RotateCcw data-icon="inline-start" />}
               {replacing ? `Replace ${replacing} in ${slotText}` : `Write to ${slotText}`}
             </Button>
-            {blocker && <span className="text-[11px] text-silkscreen-3">{blocker}</span>}
+            {blocker && <span className="text-[12px] text-silkscreen-3">{blocker}</span>}
           </span>
         )}
       </Step>
@@ -194,7 +194,7 @@ export function UseOnGp5({ isIr, slot }: { isIr: boolean; slot: number }) {
       <Button size="sm" variant="outline" disabled={busy} onClick={use}>
         Use in current preset
       </Button>
-      <span className="text-[11px] text-silkscreen-3">Plays now. It stays an unsaved change until you save the preset.</span>
+      <span className="text-[12px] text-silkscreen-3">Plays now. It stays an unsaved change until you save the preset.</span>
     </span>
   );
 }

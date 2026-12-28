@@ -92,7 +92,7 @@ export function UnsavedSwitchDialog() {
                       <td className="py-2 pr-3">
                         {r.block ? (
                           <span className="flex items-center gap-1.5">
-                            <span className="size-2 shrink-0 rounded-pill" style={{ background: `var(--block-${r.block.code.toLowerCase()})` }} aria-hidden />
+                            <span className="size-2 shrink-0 rounded-full" style={{ background: `var(--block-${r.block.code.toLowerCase()})` }} aria-hidden />
                             <b className="font-bold text-silkscreen-2">{r.block.code}</b>
                             <span className="truncate text-silkscreen-3">{r.block.model}</span>
                           </span>

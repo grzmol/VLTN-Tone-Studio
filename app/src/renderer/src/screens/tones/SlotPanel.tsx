@@ -123,11 +123,11 @@ export function SlotPanel({ onAddNam }: { onAddNam: (file: OpenFile) => void }) 
   const driverProblem = !connected && error?.code === "not-found" && host.platform === "win32";
 
   return (
-    <aside aria-label={`On your ${pedal}`} className="glass mt-5 flex min-h-0 flex-col gap-3.5 overflow-auto rounded-xl px-4 pt-3.5 pb-4">
+    <aside aria-label={`On your ${pedal}`} className="panel mt-5 flex min-h-0 flex-col gap-3.5 overflow-auto rounded-xl px-4 pt-3.5 pb-4">
       <div className="-mb-1 flex items-center gap-2">
         <h2 className="text-[12px] font-semibold text-silkscreen-2">On your {pedal}</h2>
         <span className="grow" />
-        {readAt && <span className="text-[11px] text-silkscreen-3">{ago(readAt, now)}</span>}
+        {readAt && <span className="text-[12px] text-silkscreen-3">{ago(readAt, now)}</span>}
         <Tooltip>
           <TooltipTrigger asChild>
             <Button variant="ghost" size="icon-sm" aria-label="Read slots from the pedal again" disabled={!connected || reading || Boolean(busy)} onClick={read}>
@@ -169,7 +169,7 @@ export function SlotPanel({ onAddNam }: { onAddNam: (file: OpenFile) => void }) 
           {byBlock.length > 1 ? (
             byBlock.map(({ block, slots }) => (
               <div key={block} role="group" aria-label={`SnapTones in the ${block} block`} className="flex flex-col gap-1">
-                <h4 className="text-[11px] font-semibold text-silkscreen-3">{`${block} ${slots[0].slot}–${slots[slots.length - 1].slot}`}</h4>
+                <h4 className="text-[12px] font-semibold text-silkscreen-3">{`${block} ${slots[0].slot}–${slots[slots.length - 1].slot}`}</h4>
                 <SlotGrid kind="snaptone" slots={slots} index={index.snaptone} links={links.snaptone} targets={targets.snaptone} note={sourceNote} />
               </div>
             ))
@@ -182,7 +182,7 @@ export function SlotPanel({ onAddNam }: { onAddNam: (file: OpenFile) => void }) 
                 <ChevronRight className="size-3.5 transition-transform group-data-[state=open]:rotate-90 motion-reduce:transition-none" aria-hidden />
                 <span>{`Factory captures ${snapToneNumber(profile.key, 0)}–${snapToneNumber(profile.key, userFirst - 1)}`}</span>
                 <span className="grow" />
-                <span className="text-[11px] font-normal text-silkscreen-3">{snapFactory.length}, read-only</span>
+                <span className="text-[12px] font-normal text-silkscreen-3">{snapFactory.length}, read-only</span>
               </CollapsibleTrigger>
               <CollapsibleContent className="pt-2">
                 <SlotGrid kind="snaptone" slots={snapFactory} index={index.snaptone} links={links.snaptone} targets={targets.snaptone} note={sourceNote} readOnly />
@@ -204,7 +204,7 @@ export function SlotPanel({ onAddNam }: { onAddNam: (file: OpenFile) => void }) 
 
 function SlotsHead({ title, count }: { title: string; count: string }) {
   return (
-    <div className="flex items-baseline justify-between gap-3 text-[11px]">
+    <div className="flex items-baseline justify-between gap-3 text-[12px]">
       <h3 className="text-[12px] font-[650] text-silkscreen">{title}</h3>
       <span className="text-silkscreen-3">{count}</span>
     </div>
@@ -300,7 +300,7 @@ function SlotCell({
               onClick={onClick}
               aria-label={`${label}, ${empty ? (target ? "proposed" : "empty") : slot.name}`}
               className={cn(
-                "relative flex min-w-0 flex-col items-center justify-end gap-1 rounded-lg px-1.5 pb-1.5 text-[11px] shadow-[inset_0_0_0_1px_var(--seam)] hover:bg-accent",
+                "relative flex min-w-0 flex-col items-center justify-end gap-1 rounded-lg px-1.5 pb-1.5 text-[12px] shadow-[inset_0_0_0_1px_var(--seam)] hover:bg-accent",
                 empty ? "h-9 justify-center bg-transparent pb-0" : "h-[92px] bg-faceplate-raised",
                 target && "shadow-[inset_0_0_0_1.5px_var(--lamp)]",
               )}

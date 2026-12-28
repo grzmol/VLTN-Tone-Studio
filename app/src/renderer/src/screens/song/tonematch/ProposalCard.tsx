@@ -19,7 +19,7 @@ function BlockRow({ block }: { block: ProposedBlock }) {
   const modelChange = block.fxid !== null;
   return (
     <li className={cn("grid grid-cols-[52px_minmax(0,1fr)_auto] gap-x-3 gap-y-0.5 border-t border-seam py-2 first:border-t-0", !block.enabled && "opacity-80")}>
-      <span className="flex items-center gap-1.5 pt-px text-[11px] font-semibold tracking-[0.04em] text-silkscreen-2">
+      <span className="flex items-center gap-1.5 pt-px text-[12px] font-semibold tracking-[0.04em] text-silkscreen-2">
         <span className="size-2 flex-none rounded-full" style={{ background: block.enabled ? `var(--block-${block.code.toLowerCase()})` : "var(--led-off)" }} aria-hidden />
         {block.code}
       </span>

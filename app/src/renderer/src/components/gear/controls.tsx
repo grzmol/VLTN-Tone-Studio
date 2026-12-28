@@ -208,7 +208,7 @@ function ValueEditor({ label, initial, style, onDone }: { label: string; initial
           if (e.key === "Escape") finish(null);
         }}
         onBlur={() => finish(text)}
-        className="pointer-events-auto h-8 w-16 rounded-pill bg-white text-center text-sm font-semibold text-black tabular-nums outline-none"
+        className="pointer-events-auto h-8 w-16 rounded-button bg-white text-center text-sm font-semibold text-black tabular-nums outline-none"
       />
     </span>
   );
@@ -245,7 +245,7 @@ function ControlLayer({ view, controls, disabled, onActive, onTurning }: { view:
         aria-label={c.label}
         disabled={disabled || !c.onToggle}
         onClick={() => c.onToggle?.(!c.on)}
-        className="absolute cursor-pointer rounded-pill bg-transparent p-0 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-default"
+        className="absolute cursor-pointer rounded-button bg-transparent p-0 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-default"
         style={style}
       />
     );

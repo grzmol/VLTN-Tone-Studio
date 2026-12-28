@@ -101,7 +101,7 @@ export function AmpCabView({ preset, readOnly }: { preset: PresetState; readOnly
           )}
           </Enlargeable>
           </Floor>
-          <div className="mt-auto flex w-full max-w-[440px] items-center gap-3 rounded-pill bg-[rgb(10_10_12/0.66)] px-2.5 py-1.5 text-xs">
+          <div className="mt-auto flex w-full max-w-[440px] items-center gap-3 rounded-button bg-[rgb(10_10_12/0.66)] px-2.5 py-1.5 text-xs">
             {voicing && <Badge variant="outline">{sentence(voicing)}</Badge>}
             <span className="min-w-0 truncate text-silkscreen-3">{amp.model?.origin ? `Modeled on ${amp.model.origin}` : ampName}</span>
             <span className="grow" />
@@ -138,7 +138,7 @@ export function AmpCabView({ preset, readOnly }: { preset: PresetState; readOnly
             cabArt
           )}
           </Floor>
-          <div className="mt-auto flex w-full max-w-[440px] items-center gap-3 rounded-pill bg-[rgb(10_10_12/0.66)] px-2.5 py-1.5 text-xs">
+          <div className="mt-auto flex w-full max-w-[440px] items-center gap-3 rounded-button bg-[rgb(10_10_12/0.66)] px-2.5 py-1.5 text-xs">
             <ChangeButton block={cab} disabled={readOnly} />
             <span className="grow" />
             {cabVol && (
@@ -183,7 +183,7 @@ export function AmpStrip({ preset, readOnly }: { preset: PresetState; readOnly: 
         )}
       </div>
       {nsOn && (
-        <span className="absolute top-1/2 left-1/2 z-[1] -translate-x-1/2 -translate-y-1/2 rounded-pill bg-well px-3.5 py-1.5 text-sm font-semibold whitespace-nowrap text-block-ns shadow-[inset_0_0_0_1px_var(--block-ns)]">
+        <span className="absolute top-1/2 left-1/2 z-[1] -translate-x-1/2 -translate-y-1/2 rounded-button bg-well px-3.5 py-1.5 text-sm font-semibold whitespace-nowrap text-block-ns shadow-[inset_0_0_0_1px_var(--block-ns)]">
           The SnapTone plays in place of the amp and cab
         </span>
       )}

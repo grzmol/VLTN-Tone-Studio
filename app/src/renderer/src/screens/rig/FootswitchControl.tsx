@@ -52,7 +52,7 @@ export function FootswitchControl({ preset, disabled }: { preset: PresetState; d
                 <span className="flex min-w-0 flex-1 flex-wrap gap-1">
                   {assigned.length === 0 && <span className="text-sm text-silkscreen-4">none</span>}
                   {assigned.map((b) => (
-                    <span key={b} className="inline-flex h-7 items-center gap-[5px] rounded-pill pr-0.5 pl-[9px] text-xs font-semibold text-silkscreen-2 shadow-[inset_0_0_0_1px_var(--seam-strong)]">
+                    <span key={b} className="inline-flex h-7 items-center gap-[5px] rounded-button pr-0.5 pl-[9px] text-xs font-semibold text-silkscreen-2 shadow-[inset_0_0_0_1px_var(--seam-strong)]">
                       <span className="size-1.5 rounded-full" style={{ background: `var(--block-${code(b).toLowerCase()})` }} aria-hidden />
                       {code(b)}
                       <button

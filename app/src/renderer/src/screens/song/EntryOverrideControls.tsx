@@ -1,6 +1,6 @@
 import { normaliseOverride, type EntryEndBehaviour, type EntryOverride } from "@shared/entry-overrides";
 
-const field = "rounded border border-seam bg-transparent p-2";
+const field = "field";
 
 /**
  * One entry's settings: where its song ends, and whether it starts by itself. The default for each is the song's own, so a control that is

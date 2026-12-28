@@ -267,7 +267,7 @@ export function SongMapImport({
           </DialogHeader>
           <textarea
             aria-label="Song map text"
-            className="min-h-40 w-full rounded border border-seam bg-background p-2 font-mono text-sm"
+            className="min-h-40 w-full field font-mono text-sm"
             placeholder={"---\nsongmap: 1\n---"}
             value={text}
             onChange={(event) => readText(event.target.value)}

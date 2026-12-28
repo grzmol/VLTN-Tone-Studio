@@ -168,7 +168,7 @@ export function LocalNamDialog({ file, onClose }: { file: OpenFile | null; onClo
               Name on the pedal
               <Input value={name} maxLength={10} disabled={working || !nam} onChange={(e) => setName(sanitizeSlotName(e.target.value.toUpperCase()))} className="h-8 w-36" />
             </label>
-            <span className="text-[11px] text-silkscreen-3">{name.length}/10</span>
+            <span className="text-[12px] text-silkscreen-3">{name.length}/10</span>
             <SnapToneSlotPicker value={slot} onChange={setSlot} disabled={working} />
           </div>
           {nam && (noCabIr === null ? <CabIrPicker value={cabIr} onChange={setCabIr} disabled={working} /> : <p className="text-pretty text-silkscreen-3">{noCabIr}</p>)}
@@ -181,7 +181,7 @@ export function LocalNamDialog({ file, onClose }: { file: OpenFile | null; onClo
               {error}
             </p>
           )}
-          {blocker && !working && <p className="text-[11px] text-silkscreen-3">{blocker}</p>}
+          {blocker && !working && <p className="text-[12px] text-silkscreen-3">{blocker}</p>}
         </div>
         <DialogFooter>
           <Button variant="ghost" disabled={phase === "writing"} onClick={close}>
