@@ -1,9 +1,9 @@
-import { useEffect, type ComponentType } from "react";
+import { Suspense, useEffect } from "react";
 import { isElectron } from "@/host";
 import { isDeviceKey } from "@shared/devices";
 import { useDevice } from "@/state/device";
 import { DEFAULT_DEVICE } from "@/state/device-model";
-import { useNav, type Screen } from "@/state/nav";
+import { useNav } from "@/state/nav";
 import { TitleBar } from "./TitleBar";
 import { Rail } from "./Rail";
 import { StatusBar } from "./StatusBar";
@@ -13,28 +13,12 @@ import { useUpdateWatch } from "./updates";
 import { CommandPalette } from "./palette/CommandPalette";
 import { AboutDialog } from "./overlays/AboutDialog";
 import { WhatsNewDialog } from "./overlays/WhatsNewDialog";
+import { preloadScreens, SCREENS } from "./screens";
 import { useWhatsNewOnLaunch } from "./whats-new";
 import { UpdateDialog } from "./overlays/UpdateDialog";
 import { UnsavedSwitchDialog } from "./overlays/UnsavedSwitchDialog";
 import { FileDropOverlay } from "./overlays/FileDropOverlay";
-import { RigScreen } from "@/screens/rig/RigScreen";
-import { LibraryScreen } from "@/screens/library/LibraryScreen";
-import { TonesScreen } from "@/screens/tones/TonesScreen";
-import { DeviceScreen } from "@/screens/device/DeviceScreen";
-import { CaptureEditorScreen } from "@/screens/capture/CaptureEditorScreen";
-import { SongScreen } from "@/screens/song/SongScreen";
-import { SetlistScreen } from "@/screens/setlist/SetlistScreen";
 import { StageMode } from "@/screens/setlist/StageMode";
-
-const SCREENS: Record<Screen, ComponentType> = {
-  rig: RigScreen,
-  library: LibraryScreen,
-  tones: TonesScreen,
-  device: DeviceScreen,
-  capture: CaptureEditorScreen,
-  song: SongScreen,
-  setlist: SetlistScreen,
-};
 
 /** Window frame: 52px title bar, floating glass rail, the active screen, 30px status bar, app-wide overlays. */
 export function AppShell() {
@@ -44,6 +28,7 @@ export function AppShell() {
   useDeviceWatch();
   useUpdateWatch();
   useWhatsNewOnLaunch();
+  useEffect(preloadScreens, []);
   const Active = SCREENS[screen];
   return (
     <div className="grid h-full grid-cols-[84px_minmax(0,1fr)] grid-rows-[52px_minmax(0,1fr)]">
@@ -51,7 +36,9 @@ export function AppShell() {
       <Rail />
       <main className="flex min-h-0 min-w-0 flex-col">
         <div className="min-h-0 flex-1">
-          <Active />
+          <Suspense fallback={null}>
+            <Active />
+          </Suspense>
         </div>
         <StatusBar />
       </main>

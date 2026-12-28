@@ -1,4 +1,4 @@
-import { Fragment } from "react";
+import { Fragment, lazy, Suspense } from "react";
 import { Kbd } from "@/components/ui/kbd";
 import { cn } from "@/lib/utils";
 import { useDevice, usePedalName } from "@/state/device";
@@ -9,9 +9,8 @@ import { connectionView } from "@/screens/device/guidance";
 import { attachedDevice, pedalName } from "@/state/device-model";
 import { liveStatusText } from "@/screens/rig/live-edits";
 import { keyLabel } from "./keys";
-import { AnalysisChip } from "./AnalysisChip";
-import { ConversionChip } from "./ConversionChip";
-import { SongRunChip } from "./SongRunChip";
+
+const SongChips = lazy(() => import("./SongChips"));
 
 const LED: Record<StatusMessage["led"], string> = { on: "bg-led-on", off: "bg-led-off", warn: "bg-led-warn", fault: "bg-led-fault" };
 
@@ -71,9 +70,9 @@ export function StatusBar() {
         </>
       )}
       <span className="flex-1" />
-      <SongRunChip />
-      <AnalysisChip />
-      <ConversionChip />
+      <Suspense fallback={null}>
+        <SongChips />
+      </Suspense>
       {hints.map((h, i) => (
         <Fragment key={i}>
           <span className="flex shrink-0 items-center gap-1.5">
