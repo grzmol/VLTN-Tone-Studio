@@ -6,7 +6,7 @@ import { T } from "../parts";
 import type { GearPicture } from "./pictures";
 import { LED_SPOT, SCREEN_SPOT, type GearSpec, type Spot } from "./spec";
 
-const VIEW_WIDTH: Record<GearSpec["kind"], number> = { pedal: 100, capture: 100, amp: 320, strip: 1200, cab: 240 };
+const VIEW_WIDTH: Record<GearSpec["kind"], number> = { pedal: 100, capture: 100, amp: 320, strip: 1200, unit: 240, cab: 240 };
 
 export function photoView(spec: GearSpec, picture: GearPicture): [number, number] {
   const w = "w" in spec ? spec.w : VIEW_WIDTH[spec.kind];

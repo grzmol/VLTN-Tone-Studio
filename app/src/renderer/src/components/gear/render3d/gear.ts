@@ -1,8 +1,8 @@
 import * as T from "three";
-import { lum, shade, type AmpFinish, type PlateKind } from "../art";
+import { BLOCK_HEX, lum, shade, type AmpFinish, type PlateKind } from "../art";
 import { LED_SPOT, SCREEN_SPOT, type GearSpec, type Placed } from "./spec";
 import { black, brass, brushedMetal, chrome, clothMaterial, hole, leather, paint, physical, rubber, steel, treadPlate, tweed } from "./materials";
-import { batSwitch, box, contactShadow, cylinder, decal, footswitch, jack, lettering, markSpot, mesh, placeKnob, placeLed, put, roundedRect, rubberPad, scale, screw, sideJacks, text, turned, type KnobKind } from "./parts";
+import { batSwitch, box, contactShadow, cylinder, decal, footswitch, jack, knob, lettering, markSpot, mesh, placeKnob, placeLed, put, roundedRect, rubberPad, scale, screw, sideJacks, text, turned, type KnobKind } from "./parts";
 
 type Spec<K extends GearSpec["kind"]> = Extract<GearSpec, { kind: K }>;
 
@@ -306,6 +306,65 @@ function strip({ name, caption, w, h, look, knobs, toggles, foot }: Spec<"strip"
   return g;
 }
 
+function unit({ name, blocks, footswitches, columns, w, h }: Spec<"unit">): T.Group {
+  const g = new T.Group();
+  g.add(box(w, h, 44, 10, 4, physical({ color: "#1b1c20", metalness: 0.4, roughness: 0.45, clearcoat: 0.3 })));
+  put(g, box(w - 1, h - 1, 2.4, 9, 0.6, rubber), 0, 0, -44.2);
+  const isFloorboard = columns > 2;
+  const screenW = isFloorboard ? w * 0.42 : w - 18;
+  const screenY = h / 2 - 48;
+  put(g, box(screenW + 8, 72, 2.4, 5, 1, black), 0, screenY, 1.8);
+  const glass = decal(
+    screenW,
+    62,
+    12,
+    (c) => {
+      c.fillStyle = "#0b1320";
+      c.fillRect(0, 0, screenW, 62);
+      text(c, name, screenW / 2, 27, 19, screenW - 16, { weight: 700 });
+      const step = (screenW - 14) / blocks.length;
+      blocks.forEach((code, i) => {
+        c.fillStyle = BLOCK_HEX[code as keyof typeof BLOCK_HEX] ?? "#8e8e93";
+        c.fillRect(7 + i * step, 46, step - 1.8, 6);
+      });
+    },
+    { clearcoat: 1, roughness: 0.12 },
+  );
+  const lit = glass.material as T.MeshPhysicalMaterial;
+  lit.emissive = new T.Color("#fff");
+  lit.emissiveMap = lit.map;
+  lit.emissiveIntensity = 0.85;
+  put(g, glass, 0, screenY, 2.1);
+
+  const dials = isFloorboard ? [-1, 1].flatMap((side) => [0.33, 0.43].map((at) => side * w * at)) : [0];
+  const dialY = isFloorboard ? screenY + 4 : -18;
+  const dialR = isFloorboard ? 9 : 13;
+  const rows = Math.ceil(footswitches / columns);
+  const feet = Array.from({ length: footswitches }, (_, i) => ({
+    x: (((i % columns) + 0.5) / columns - 0.5) * (w - (isFloorboard ? 34 : 30)),
+    y: -h / 2 + 24 + (rows - 1 - Math.floor(i / columns)) * 44,
+  }));
+  put(
+    g,
+    decal(w - 8, h - 8, 8, (c) => {
+      c.translate(w / 2 - 4, h / 2 - 4);
+      for (const x of dials) contactShadow(c, x, -dialY, dialR);
+      for (const f of feet) contactShadow(c, f.x, -f.y, 11);
+    }),
+    0,
+    0,
+    0.12,
+  );
+  for (const x of dials) put(g, knob(dialR, "chrome"), x, dialY);
+  for (const f of feet) {
+    put(g, footswitch(8), f.x, f.y);
+    placeLed(g, LED_SPOT, f.x, f.y + 17, 0, 1.8);
+  }
+  sideJacks(g, w, 14, -22);
+  for (const x of [-1, 1]) for (const y of [-1, 1]) put(g, screw(1.8), x * (w / 2 - 8), y * (h / 2 - 8));
+  return g;
+}
+
 function speaker() {
   const s = new T.Group();
   s.add(turned([[43, 0], [43, 2.4], [39, 2.6], [38, 1.2]].reverse() as [number, number][], physical({ color: "#8d9198", metalness: 1, roughness: 0.35, side: T.DoubleSide })));
@@ -352,6 +411,8 @@ export function buildGear(spec: GearSpec): T.Group {
       return amp(spec);
     case "strip":
       return strip(spec);
+    case "unit":
+      return unit(spec);
     case "cab":
       return cab(spec);
   }

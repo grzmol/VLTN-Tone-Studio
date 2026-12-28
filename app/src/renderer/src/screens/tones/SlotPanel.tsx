@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/context-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { host } from "@/host";
+import { Cab, Capture } from "@/components/gear";
 import { cn } from "@/lib/utils";
 import { useDevice, usePedalName, useProfile } from "@/state/device";
 import { vendorApps } from "@/state/device-model";
@@ -228,7 +229,7 @@ function SlotGrid({
   readOnly?: boolean;
 }) {
   return (
-    <div className="grid grid-cols-3 gap-x-1 gap-y-1.5">
+    <div className="grid grid-cols-4 gap-1.5">
       {slots.map((s) => (
         <SlotCell key={s.slot} kind={kind} slot={s} usedIn={index.get(s.slot) ?? []} link={links.get(s.slot)} target={targets.has(s.slot)} note={note} readOnly={readOnly} />
       ))}
@@ -299,17 +300,20 @@ function SlotCell({
               onClick={onClick}
               aria-label={`${label}, ${empty ? (target ? "proposed" : "empty") : slot.name}`}
               className={cn(
-                "relative flex h-[26px] min-w-0 items-center gap-1 rounded-sm px-[5px] text-left text-[11.5px] tracking-[-0.01em] shadow-[inset_0_0_0_1px_var(--seam)] before:absolute before:inset-x-0 before:-inset-y-[3px] hover:bg-accent",
-                empty ? "bg-transparent shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--seam)_40%,transparent)]" : "bg-faceplate-raised",
-                target && "shadow-[inset_0_0_0_1px_var(--lamp)]",
+                "relative flex min-w-0 flex-col items-center justify-end gap-1 rounded-lg px-1.5 pb-1.5 text-[11px] shadow-[inset_0_0_0_1px_var(--seam)] hover:bg-accent",
+                empty ? "h-9 justify-center bg-transparent pb-0" : "h-[92px] bg-faceplate-raised",
+                target && "shadow-[inset_0_0_0_1.5px_var(--lamp)]",
               )}
             >
-              <span className="min-w-4 flex-none text-[11px] font-semibold text-silkscreen-3">{kind === "ir" ? slot.slot + 1 : slot.slot}</span>
-              <span className={cn("truncate", target ? "font-semibold text-lamp" : empty ? "font-medium text-silkscreen-4" : "font-semibold text-silkscreen")}>
-                {target && empty ? "Proposed" : empty ? "Empty" : slot.name}
+              {!empty && (kind === "ir" ? <Cab name="IR" ir className="w-[54px] flex-none" /> : <Capture name="" className="w-[38px] flex-none" />)}
+              <span className="flex max-w-full items-baseline gap-1">
+                <span className="flex-none font-semibold text-silkscreen-3 tabular-nums">{kind === "ir" ? slot.slot + 1 : slot.slot}</span>
+                <span className={cn("truncate", target ? "font-semibold text-lamp" : empty ? "font-medium text-silkscreen-3" : "font-semibold text-silkscreen")}>
+                  {target && empty ? "Proposed" : empty ? "Empty" : slot.name}
+                </span>
               </span>
               {link && (
-                <ToneImage url={link.image_url} gear={link.gear} format={link.format} alt="" caption={false} className="ml-auto size-4 rounded-xs [&_svg]:size-2.5" />
+                <ToneImage url={link.image_url} gear={link.gear} format={link.format} alt="" caption={false} className="!absolute top-1.5 right-1.5 size-5 rounded-xs [&_svg]:size-3" />
               )}
             </button>
           </TooltipTrigger>

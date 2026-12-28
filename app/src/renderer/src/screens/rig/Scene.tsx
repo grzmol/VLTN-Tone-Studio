@@ -23,7 +23,7 @@ export function Scene({ label, className, children }: { label: string; className
   );
 }
 
-export function ScenePicker({ className }: { className?: string }) {
+export function ScenePicker({ className, hasPictures }: { className?: string; hasPictures?: boolean }) {
   const background = useAppSettings((s) => s.settings.rigBackground);
   const loaded = useAppSettings((s) => s.loaded);
   return (
@@ -33,7 +33,8 @@ export function ScenePicker({ className }: { className?: string }) {
       value={background}
       disabled={!loaded}
       aria-label="Rig background"
-      className={className}
+      spacing={hasPictures ? 2 : undefined}
+      className={cn(hasPictures && "h-auto bg-transparent p-0 shadow-none", className)}
       onValueChange={(v) => {
         const rigBackground = RIG_BACKGROUNDS.find((b) => b === v);
         if (rigBackground)
@@ -44,7 +45,12 @@ export function ScenePicker({ className }: { className?: string }) {
       }}
     >
       {RIG_BACKGROUNDS.map((b) => (
-        <ToggleGroupItem key={b} value={b}>
+        <ToggleGroupItem
+          key={b}
+          value={b}
+          className={cn(hasPictures && "h-[84px] w-[140px] items-end justify-start rounded-xl bg-cover bg-bottom px-3 pb-2 font-semibold text-white [text-shadow:0_1px_5px_#000] hover:text-white data-[state=on]:bg-cover data-[state=on]:text-white data-[state=on]:shadow-[0_0_0_2.5px_#fff]")}
+          style={hasPictures ? { backgroundImage: `url(${SCENES[b].url})` } : undefined}
+        >
           {SCENES[b].label}
         </ToggleGroupItem>
       ))}

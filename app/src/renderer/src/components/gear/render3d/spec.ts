@@ -22,6 +22,7 @@ export type GearSpec =
   | { kind: "capture"; w: number; h: number; foot: Placed }
   | { kind: "amp"; name: string; look: AmpFinish; knobs: Pick<Placed, "id" | "label">[] }
   | { kind: "strip"; name: string; caption: string; w: number; h: number; look: AmpFinish; knobs: Placed[]; toggles: Placed[]; foot: Placed }
+  | { kind: "unit"; name: string; blocks: string[]; footswitches: number; columns: number; w: number; h: number }
   | { kind: "cab"; name: string; look: AmpFinish; speakers: 1 | 2 | 4; ir: boolean };
 
 /** Where a control landed in the picture, in fractions of its width (`x`, `rx`) and height (`y`, `ry`, `valueY`). */

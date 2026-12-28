@@ -3,8 +3,8 @@ import { canvas, disposeTree, reseed } from "./materials";
 import { buildGear } from "./gear";
 import type { GearSpec, RenderedGear, Spot } from "./spec";
 
-const FULL_WIDTH: Record<GearSpec["kind"], number> = { pedal: 760, capture: 760, amp: 1700, strip: 2400, cab: 1100 };
-const THUMB_WIDTH: Record<GearSpec["kind"], number> = { pedal: 220, capture: 220, amp: 420, strip: 600, cab: 340 };
+const FULL_WIDTH: Record<GearSpec["kind"], number> = { pedal: 760, capture: 760, amp: 1700, strip: 2400, unit: 900, cab: 1100 };
+const THUMB_WIDTH: Record<GearSpec["kind"], number> = { pedal: 220, capture: 220, amp: 420, strip: 600, unit: 300, cab: 340 };
 const SUPERSAMPLING = 2;
 const SCAN_WIDTH = 480;
 

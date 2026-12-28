@@ -8,6 +8,7 @@ import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "@/
 import { Progress } from "@/components/ui/progress";
 import { Spinner } from "@/components/ui/spinner";
 import { Capture } from "@/components/gear";
+import { SCENES } from "@/components/gear/scenes";
 import { notifySuccess } from "@/app/notify";
 import { cn } from "@/lib/utils";
 import { convertToSnapTone } from "@/snaptone/convert";
@@ -15,6 +16,7 @@ import { useTestSignal } from "@/snaptone/signal";
 import { useDevice, usePedalName, usePedalNameOrBoth } from "@/state/device";
 import { DEFAULT_DEVICE, pedalName } from "@/state/device-model";
 import { useNav } from "@/state/nav";
+import { useAppSettings } from "@/screens/device/settings-store";
 import { UseOnGp5 } from "@/screens/tones/SendSteps";
 import { SnapToneSlotPicker, TestSignalNotice } from "@/screens/tones/SnapToneSteps";
 import { CabIrPicker, noCabIrReason } from "@/screens/tones/CabIrPicker";
@@ -59,7 +61,7 @@ const Sub = ({ children }: { children: ReactNode }) => <span className="text-pre
 function Stop({ name, title, sub, lit, caption, image }: { name: string; title: string; sub: string; lit: boolean; caption?: string; image?: string }) {
   return (
     <div className="flex min-w-0 flex-col items-center gap-1 text-center">
-      <Capture name={name} on={lit} caption={caption} image={image} className={cn("w-[34px]", !lit && "brightness-70 saturate-40")} />
+      <Capture name={name} on={lit} caption={caption} image={image} className={cn("w-[84px] drop-shadow-[0_6px_6px_rgb(0_0_0/0.5)]", !lit && "brightness-70 saturate-40")} />
       <b className="text-[11px] font-semibold text-silkscreen">{title}</b>
       <span className="text-[11px] leading-tight text-balance text-silkscreen-3">{sub}</span>
     </div>
@@ -149,6 +151,7 @@ function Gp5Pipeline({ title, image, versionLabel, info, liteOnly, shaped, expor
   const loaded = useCapture((s) => s.loaded)!;
   const record = useToneRecord();
   const go = useNav((s) => s.go);
+  const background = useAppSettings((s) => s.settings.rigBackground);
   const toneId = loaded.source.kind === "tone" ? Number(loaded.source.ref) : null;
   const device = useDevice((s) => s.device);
   const pedal = usePedalName();
@@ -172,7 +175,11 @@ function Gp5Pipeline({ title, image, versionLabel, info, liteOnly, shaped, expor
 
   return (
     <>
-      <div className="mx-5 grid grid-cols-[1fr_auto_1fr] items-start gap-1 rounded-lg bg-well px-1.5 py-2.5" aria-label="Chain of approximations">
+      <div
+        className="mx-5 grid grid-cols-[1fr_auto_1fr] items-center gap-1 rounded-xl bg-cover bg-bottom px-1.5 pt-4 pb-2.5 [&_b]:text-white [&_span]:text-white/85 [&_b]:[text-shadow:0_1px_4px_#000] [&_span]:[text-shadow:0_1px_4px_#000]"
+        style={{ backgroundImage: `linear-gradient(transparent 45%, rgb(0 0 0 / 0.75)), url(${SCENES[background].url})` }}
+        aria-label="Chain of approximations"
+      >
         <Stop name={title} title={stopTitle} sub={versionLabel} lit caption={isA2 ? "NAM A2" : "NAM A1"} image={image} />
         <Hop top="Tone Studio" bottom="converts" note={cabIr ? `with ${cabIr.name}` : undefined} />
         <Stop name={linkedText ?? "SnapTone"} title="SnapTone" sub={linkedText !== null ? `On your ${pedal}` : "Can't be measured here"} lit={linkedText !== null} />

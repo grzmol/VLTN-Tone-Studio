@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { AudioWaveform, Speaker, Zap } from "lucide-react";
+import { Cab, Capture } from "@/components/gear";
 import { cn } from "@/lib/utils";
 import { requestImage, useTones } from "./store";
 
@@ -43,6 +44,10 @@ export function ToneImage({
     >
       {data ? (
         <img src={data} alt={alt} className="absolute inset-0 size-full object-cover" draggable={false} />
+      ) : !url && caption ? (
+        <span className="absolute inset-0 grid place-items-center bg-[radial-gradient(75%_80%_at_50%_45%,#686a72,#33343a)]" aria-hidden>
+          {format === "ir" || gear === "cab" ? <Cab name="IR" ir className="w-[46%]" /> : <Capture name="NAM" className="w-[32%]" />}
+        </span>
       ) : (
         <>
           <GearGlyph gear={gear} format={format} className={square ? "size-8" : "size-7"} />

@@ -56,8 +56,8 @@ export function SettingsView() {
           <Row label="Show knob values" description="Print each knob's value under its label on the gear, not only while you turn it.">
             <Switch checked={settings.showValues} disabled={!loaded} onCheckedChange={(v) => save({ showValues: v })} aria-label="Show knob values" />
           </Row>
-          <Row label="Rig background" description="The place your gear stands in on the Rig.">
-            <ScenePicker />
+          <Row label="Rig background" description="The place your gear stands in on Rig and Device.">
+            <ScenePicker hasPictures />
           </Row>
           <Row label="Back up before every write" description="Before the app saves, renames or writes a slot, it copies what is in that slot now into Replaced presets.">
             <Switch checked={settings.backupBeforeWrite} disabled={!loaded} onCheckedChange={(v) => save({ backupBeforeWrite: v })} aria-label="Back up before every write" />
