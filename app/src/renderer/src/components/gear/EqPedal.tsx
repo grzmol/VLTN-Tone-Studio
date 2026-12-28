@@ -6,6 +6,8 @@ import { pedalStyle } from "./pedal-styles";
 import { GearFrame, type Control } from "./controls";
 import { formatValue } from "./knob-math";
 import { Defs, Enclosure, FootswitchArt, KnobArt, LightBar, Nameplate, Screw, T } from "./parts";
+import { spotsOf } from "./render3d/spots-of";
+import type { GearSpec } from "./render3d/spec";
 import { paramTitle, type GearBaseProps, type GearKnob } from "./types";
 
 /** The faders (up to 6 bands) and the volume knob an EQ drawing has room for. */
@@ -41,6 +43,9 @@ export function EqPedal({ name, origin, on = true, knobs = [], interactive, disa
       disabled={disabled}
       className={className}
       style={style}
+      isOn={on}
+      showValues={showValues}
+      focus={focus}
       render={(id, active) => {
         const controls: Control[] = [];
         const { bands, vol } = eqControls(knobs);
@@ -135,7 +140,19 @@ export function EqPedal({ name, origin, on = true, knobs = [], interactive, disa
             </g>
           </>
         );
-        return { art, controls };
+        const { sliders, faders: slots, foot } = spotsOf(controls, knobs);
+        const spec: GearSpec = {
+          kind: "pedal",
+          name,
+          w: W,
+          h: H,
+          look: { body, ink, labelInk: lab, metal: f === "frost", darkKnobs: look.darkKnobs ?? true, rx: look.rx, font: look.font, sub: look.sub, cap: look.cap, panel: look.panel ? { color: look.panel.color, border: look.panel.border } : { color: "#0b0b0d" }, bands: look.bands },
+          knobs: sliders,
+          toggles: [],
+          faders: slots,
+          foot,
+        };
+        return { art, controls, spec };
       }}
     />
   );
@@ -161,6 +178,9 @@ export function Capture({ name, on = true, image, caption = "SnapTone", block = 
       disabled={disabled}
       className={className}
       style={style}
+      isOn={on}
+      title={name}
+      image={image}
       render={(id) => {
         const wave = "M18 56h9l5-15 7 30 7-36 7 40 6-26 5 7h18";
         const art = (
@@ -192,7 +212,8 @@ export function Capture({ name, on = true, image, caption = "SnapTone", block = 
             <FootswitchArt id={id} cx={50} cy={132} r={9.5} />
           </>
         );
-        return { art, controls: [{ kind: "fs", id: "fs", label: `${name} ${block}`, on, onToggle: onToggleOn, x: 37.5, y: 119.5, w: 25, h: 25 }] };
+        const controls: Control[] = [{ kind: "fs", id: "fs", label: `${name} ${block}`, on, onToggle: onToggleOn, x: 37.5, y: 119.5, w: 25, h: 25 }];
+        return { art, controls, spec: { kind: "capture", w: 100, h: 150, foot: spotsOf(controls, []).foot } };
       }}
     />
   );

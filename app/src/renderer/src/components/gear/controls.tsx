@@ -3,6 +3,9 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Loupe } from "./Loupe";
+import { GearPhoto, photoView, placeControls } from "./render3d/GearPhoto";
+import { useGearPicture } from "./render3d/pictures";
+import type { GearSpec } from "./render3d/spec";
 import { dragValue, formatValue, keyValue, parseTyped, valueText, wheelValue, type ValueSpec } from "./knob-math";
 
 interface Rect {
@@ -252,6 +255,8 @@ function ControlLayer({ view, controls, disabled, onActive, onTurning }: { view:
 export interface GearRender {
   art: ReactNode;
   controls: Control[];
+  /** What the rendered picture of this gear shows; the drawing stays until it is ready */
+  spec?: GearSpec;
 }
 
 interface GearFrameProps {
@@ -262,17 +267,36 @@ interface GearFrameProps {
   disabled?: boolean;
   className?: string;
   style?: CSSProperties;
+  isOn?: boolean;
+  /** Shown large although it has no controls (a cab on the stage) */
+  large?: boolean;
+  showValues?: boolean;
+  /** Control shown active without keyboard focus */
+  focus?: string;
+  /** Name and picture on a capture's screen */
+  title?: string;
+  image?: string;
   /** Draws the art for the given defs id and active (focused/dragged) control id; returns art + controls */
   render: (id: string, active: string | null) => GearRender;
 }
 
-/** Wrapper shared by every drawing: the role="img" SVG plus, when interactive, the control layer. */
-export function GearFrame({ view, label, interactive, disabled, className, style, render }: GearFrameProps) {
+/** Wrapper shared by every drawing: the role="img" SVG (the rendered picture once there is one) plus, when interactive, the control layer. */
+export function GearFrame({ view: drawnView, label, interactive, disabled, className, style, isOn = true, large, showValues, focus, title, image, render }: GearFrameProps) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const [active, setActive] = useState<string | null>(null);
   const [turning, setTurning] = useState<string | null>(null);
   const frame = useRef<HTMLDivElement>(null);
-  const { art, controls } = render(id, active);
+  const drawn = render(id, active);
+  const isLarge = !!interactive || !!large;
+  const picture = useGearPicture(drawn.spec, isLarge);
+  const view = drawn.spec && picture ? photoView(drawn.spec, picture) : drawnView;
+  const controls = picture ? placeControls(drawn.controls, view, picture.spots) : drawn.controls;
+  const art =
+    drawn.spec && picture ? (
+      <GearPhoto id={id} spec={drawn.spec} picture={picture} view={view} controls={drawn.controls} isOn={isOn} isLarge={isLarge} showValues={showValues} active={active ?? focus} title={title} image={image} />
+    ) : (
+      drawn.art
+    );
   const onActive = useRef((cid: string, a: boolean) => setActive((cur) => (a ? cid : cur === cid ? null : cur))).current;
   const onTurning = useRef((cid: string, t: boolean) => setTurning((cur) => (t ? cid : cur === cid ? null : cur))).current;
   const lens = turning === null ? undefined : controls.find((c): c is SliderControl => c.kind === "slider" && !c.fader && c.id === turning);

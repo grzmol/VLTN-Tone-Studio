@@ -6,7 +6,9 @@ import { pedalStyle } from "./pedal-styles";
 import { GearFrame, type Control } from "./controls";
 import { formatValue } from "./knob-math";
 import { Jewel } from "./amp-parts";
+import { spotsOf } from "./render3d/spots-of";
 import { Defs, Enclosure, FootswitchArt, KnobArt, LightBar, Screw, SlideSwitch, T } from "./parts";
+import type { GearSpec } from "./render3d/spec";
 import { paramTitle, type GearBaseProps, type GearKnob } from "./types";
 
 export type PedalLayout = "row" | "hero" | "tri" | "grid" | "dense";
@@ -47,6 +49,9 @@ export function Pedal(props: PedalProps) {
       disabled={disabled}
       className={className}
       style={style}
+      isOn={on}
+      showValues={showValues}
+      focus={focus}
       render={(id, active) => {
         const controls: Control[] = [];
         const { knobs, toggles } = pedalControls(all);
@@ -187,6 +192,18 @@ export function Pedal(props: PedalProps) {
           c.x += ox;
           c.y += c.kind === "fs" ? bd : kd;
         }
+        const { sliders, switches, foot } = spotsOf(controls, all);
+        const spec: GearSpec = {
+          kind: "pedal",
+          name,
+          w: W,
+          h: H,
+          look: { body: f.body, ink, labelInk: lab, metal: f.kind === "frost", darkKnobs: darkCaps, rx: look.rx, cover: look.cover, treadle: look.treadle, treadleColor: look.treadleColor, font: look.font, sub: look.sub, cap: look.cap, panel: look.panel && { color: look.panel.color, border: look.panel.border }, bands: look.bands },
+          knobs: sliders,
+          toggles: switches,
+          faders: [],
+          foot,
+        };
         const ex = (W - 100) / 2;
         // a hinged cover takes the lower third: the name sits on it, as on a Boss compact, the LED goes to the top
         const coverName = !!look.cover && look.label !== "stamp";
@@ -261,7 +278,7 @@ export function Pedal(props: PedalProps) {
             </g>
           </>
         );
-        return { art, controls };
+        return { art, controls, spec };
       }}
     />
   );

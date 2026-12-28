@@ -57,7 +57,7 @@ export function AmpCabView({ preset, readOnly }: { preset: PresetState; readOnly
   const voicing = voicingOf(amp.model?.type);
   const { nsOn } = nsOf(preset);
   const cabArt = (
-    <Cab name={modelTitle(cab)} ir={isIR} origin={cab.model?.origin} match={{ name: ampName, origin: amp.model?.origin, type: amp.model?.type }} className={cn("relative", cabMore.length ? "w-[min(calc(100cqw-170px),calc(100cqh*1.05),520px)]" : "w-[min(100cqw,calc(100cqh*1.05),520px)]", "drop-shadow-[0_20px_28px_rgb(0_0_0/0.65)]", !cab.enabled && "saturate-[.2] brightness-50")} />
+    <Cab large name={modelTitle(cab)} ir={isIR} origin={cab.model?.origin} match={{ name: ampName, origin: amp.model?.origin, type: amp.model?.type }} className={cn("relative", cabMore.length ? "w-[min(calc(100cqw-170px),calc(100cqh*1.05),520px)]" : "w-[min(100cqw,calc(100cqh*1.05),520px)]", "drop-shadow-[0_20px_28px_rgb(0_0_0/0.65)]", !cab.enabled && "saturate-[.2] brightness-50")} />
   );
   return (
     <section
