@@ -399,7 +399,7 @@ function PickerPanel({ blockIndex, highlight, initialTab }: { blockIndex: number
                   t.empty && "opacity-60",
                 )}
               >
-                {live && <em className="absolute top-2 left-2 text-xs font-bold tracking-wide text-led-on uppercase not-italic">Playing now</em>}
+                {live && <em className="absolute top-2 left-2 text-xs font-bold text-led-on not-italic">Playing now</em>}
                 {current && <CheckIcon className="absolute top-2 right-2 size-3.5" aria-label="Current model" />}
                 {!current && favs.includes(t.model.fxid) && <StarIcon className="absolute top-2 right-2 size-3 fill-current text-silkscreen-3" aria-label="Favorite" />}
                 <Thumb code={code} block={block} model={t.model} device={preset.device} name={t.capture ? t.title.replace(/^\d+ /, "") : undefined} title={t.title} />

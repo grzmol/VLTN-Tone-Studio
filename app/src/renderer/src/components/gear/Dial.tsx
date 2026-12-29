@@ -45,7 +45,7 @@ export function Dial({ label, ariaLabel, value, spec, onChange, disabled, size =
   const style: CSSProperties = { width: size, height: size };
   return (
     <div className={cn("relative flex items-center", layout === "row" ? "flex-row gap-2" : "flex-col gap-1.5", className)}>
-      {layout === "column" && <span className={cn("text-xs font-medium tracking-wide uppercase", active ? "text-silkscreen" : "text-silkscreen-3")}>{label}</span>}
+      {layout === "column" && <span className={cn("text-xs font-medium", active ? "text-silkscreen" : "text-silkscreen-3")}>{label}</span>}
       <span className="relative" style={style}>
         <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true" className="block">
           <path d={arc(a0, a0 + sweep)} fill="none" stroke="#2a2a2d" strokeWidth={3} strokeLinecap="round" />
@@ -63,7 +63,7 @@ export function Dial({ label, ariaLabel, value, spec, onChange, disabled, size =
           className="absolute inset-[-4px] rounded-full bg-transparent p-0"
         />
       </span>
-      {layout === "row" && <span className={cn("text-xs font-medium tracking-wide uppercase", active ? "text-silkscreen" : "text-silkscreen-3")}>{label}</span>}
+      {layout === "row" && <span className={cn("text-xs font-medium", active ? "text-silkscreen" : "text-silkscreen-3")}>{label}</span>}
       <span className={cn("font-semibold text-silkscreen tabular-nums", layout === "row" ? "text-sm" : "text-sm")}>
         {formatValue(value, spec)}
         {spec.unit && !spec.labels && !isOff(value, spec) && <small className="ml-0.5 text-xs font-medium text-silkscreen-3">{spec.unit}</small>}

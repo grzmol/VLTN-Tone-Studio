@@ -167,7 +167,7 @@ export function AuditionStrip({ play, setPlay }: { play: PlayState; setPlay: (p:
         </div>
         <span className="h-[22px] w-px bg-border" aria-hidden />
         <div className="flex items-center gap-2.5">
-          <span id="ce-play-through" className="text-[12px] font-medium tracking-[0.04em] text-silkscreen-3 uppercase">
+          <span id="ce-play-through" className="text-[12px] font-medium text-silkscreen-3">
             Play through
           </span>
           <ToggleGroup type="single" value={source} onValueChange={onSource} aria-labelledby="ce-play-through" className="gap-1">

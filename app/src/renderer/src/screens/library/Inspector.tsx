@@ -516,7 +516,7 @@ function expText(s: PresetSummary): string {
 }
 
 function Patch({ s }: { s: PresetSummary }) {
-  const key = "text-xs font-medium tracking-[0.04em] text-silkscreen-3 uppercase";
+  const key = "text-xs font-medium text-silkscreen-3";
   const codes = profileFor(s.device).blocks;
   return (
     <dl className="grid grid-cols-[auto_1fr_auto_1fr] items-center gap-x-3 gap-y-2 text-sm">

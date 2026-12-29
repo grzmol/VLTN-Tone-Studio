@@ -182,7 +182,7 @@ function RemoteControlList({
       <LearnStatus />
       {GROUPS.map((group) => (
         <div key={group} className="flex flex-col">
-          <h4 className="text-[12px] tracking-wide text-silkscreen-3 uppercase">{group}</h4>
+          <h4 className="text-[12px] text-silkscreen-3">{group}</h4>
           <ul className="flex flex-col">
             {ACTION_IDS.filter((id) => ACTIONS[id].group === group).map((action) => (
               <ActionRow

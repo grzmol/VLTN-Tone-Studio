@@ -149,9 +149,9 @@ export function BackupsPanel({ offline }: { offline: boolean }) {
           <Table className="text-sm">
             <TableHeader>
               <TableRow>
-                <TableHead className="pl-0 text-xs font-medium tracking-[0.04em] text-silkscreen-3 uppercase">Backup</TableHead>
-                <TableHead className="text-xs font-medium tracking-[0.04em] text-silkscreen-3 uppercase">Made</TableHead>
-                <TableHead className="text-right text-xs font-medium tracking-[0.04em] text-silkscreen-3 uppercase">Presets</TableHead>
+                <TableHead className="pl-0 text-xs font-medium text-silkscreen-3">Backup</TableHead>
+                <TableHead className="text-xs font-medium text-silkscreen-3">Made</TableHead>
+                <TableHead className="text-right text-xs font-medium text-silkscreen-3">Presets</TableHead>
                 <TableHead className="pr-0">
                   <span className="sr-only">Actions</span>
                 </TableHead>

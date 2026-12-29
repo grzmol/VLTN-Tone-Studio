@@ -158,7 +158,7 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
       <div className="flex items-baseline justify-between gap-2">
-        <Label htmlFor={id} className="text-[12px] font-medium tracking-[0.04em] text-silkscreen-3 uppercase">
+        <Label htmlFor={id} className="text-[12px] font-medium text-silkscreen-3">
           {label}
         </Label>
         {hint && <span className="text-[12px] text-silkscreen-4">{hint}</span>}
@@ -245,7 +245,7 @@ function LevelTab({ recipe, info, readOnly }: { recipe: CaptureRecipe; info: Nam
           onChange={(v) => edit((r) => ({ ...r, trimDb: v }), "trim")}
         />
         <div className="flex w-[240px] flex-col gap-1.5">
-          <Label htmlFor={selectId} className="text-[12px] font-medium tracking-[0.04em] text-silkscreen-3 uppercase">
+          <Label htmlFor={selectId} className="text-[12px] font-medium text-silkscreen-3">
             Match loudness
           </Label>
           <Select
@@ -429,7 +429,7 @@ function ResponseCurve({ shaping }: { shaping: Shaping }) {
   return (
     <div className="flex min-h-[110px] flex-1 flex-col gap-1.5">
       <div className="flex items-baseline justify-between gap-3">
-        <span className="text-[12px] font-medium tracking-[0.04em] text-silkscreen-3 uppercase">Response of these settings</span>
+        <span className="text-[12px] font-medium text-silkscreen-3">Response of these settings</span>
         <span className="text-[12px] text-silkscreen-3">Dashed before the capture · solid after</span>
       </div>
       <div className="relative min-h-20 flex-1 overflow-hidden rounded-lg bg-well">

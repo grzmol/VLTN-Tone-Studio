@@ -71,7 +71,6 @@ export function AmpCabView({ preset, readOnly }: { preset: PresetState; readOnly
       <div className={cn("relative grid min-h-0 flex-1 grid-cols-2", readOnly && "opacity-70", nsOn && "saturate-[.3] brightness-[.55]")}>
         <div className="flex min-h-0 flex-col items-center gap-3.5 px-6 py-1 [@media(max-height:820px)]:gap-2.5" onPointerDownCapture={() => useRig.getState().select(a)}>
           <div className="flex w-full max-w-[420px] items-center gap-3.5">
-            <span className="text-sm font-semibold text-silkscreen-2">Amp</span>
             <ModelButton block={amp} label={ampName} selected={selected === a} disabled={readOnly} className="flex-1" />
           </div>
           <Floor>
@@ -101,7 +100,7 @@ export function AmpCabView({ preset, readOnly }: { preset: PresetState; readOnly
           )}
           </Enlargeable>
           </Floor>
-          <div className="mt-auto flex w-full max-w-[440px] items-center gap-3 rounded-button bg-[rgb(10_10_12/0.66)] px-2.5 py-1.5 text-xs">
+          <div className="mt-auto flex w-full max-w-[440px] items-center gap-3 rounded-button bg-[rgb(18_19_21/0.78)] px-2.5 py-1.5 text-xs">
             {voicing && <Badge variant="outline">{sentence(voicing)}</Badge>}
             <span className="min-w-0 truncate text-silkscreen-3">{amp.model?.origin ? `Modeled on ${amp.model.origin}` : ampName}</span>
             <span className="grow" />
@@ -110,7 +109,6 @@ export function AmpCabView({ preset, readOnly }: { preset: PresetState; readOnly
         </div>
         <div className="flex min-h-0 flex-col items-center gap-3.5 px-6 py-1 [@media(max-height:820px)]:gap-2.5" onPointerDownCapture={() => useRig.getState().select(c)}>
           <div className="flex w-full max-w-[420px] items-center gap-3.5">
-            <span className="text-sm font-semibold text-silkscreen-2">Cab</span>
             <ModelButton block={cab} selected={selected === c} disabled={readOnly} className="flex-1" />
           </div>
           <Floor>
@@ -138,7 +136,7 @@ export function AmpCabView({ preset, readOnly }: { preset: PresetState; readOnly
             cabArt
           )}
           </Floor>
-          <div className="mt-auto flex w-full max-w-[440px] items-center gap-3 rounded-button bg-[rgb(10_10_12/0.66)] px-2.5 py-1.5 text-xs">
+          <div className="mt-auto flex w-full max-w-[440px] items-center gap-3 rounded-button bg-[rgb(18_19_21/0.78)] px-2.5 py-1.5 text-xs">
             <ChangeButton block={cab} disabled={readOnly} />
             <span className="grow" />
             {cabVol && (

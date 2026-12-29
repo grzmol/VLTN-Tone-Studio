@@ -114,20 +114,20 @@ export function RigHeader({ preset, connected }: Props) {
   const replacingName = target === null ? "" : target === preset.slot ? (saved?.name ?? preset.name) : (names[target]?.name ?? "");
 
   return (
-    <div className="flex items-center gap-6 px-7 pt-4 pb-3 max-[1320px]:gap-4 [@media(max-height:820px)]:pt-2.5 [@media(max-height:820px)]:pb-2">
-      <div className="min-w-0">
+    <div className="flex items-center gap-6 px-7 py-3 max-[1320px]:gap-4 [@media(max-height:820px)]:py-2">
+      <div className="flex min-w-0 items-center gap-x-5 max-[1420px]:flex-col max-[1420px]:items-start">
         {renaming ? (
           <RenameField preset={preset} onDone={() => setRenaming(false)} />
         ) : (
           <h1
-            className={cn("m-0 truncate text-[32px] leading-[1.05] font-bold tracking-[-0.02em]", !connected && "text-silkscreen-2")}
+            className={cn("m-0 max-w-full min-w-24 truncate text-[22px] leading-8 font-semibold tracking-[-0.015em]", !connected && "text-silkscreen-2")}
             onDoubleClick={() => editable && setRenaming(true)}
           >
-            <span className="mr-3 font-semibold text-silkscreen-4">{profile.slotLabel(preset.slot)}</span>
+            <span className="mr-2.5 font-medium text-silkscreen-3">{profile.slotLabel(preset.slot)}</span>
             {preset.name}
           </h1>
         )}
-        <div className="mt-2 flex items-center gap-[18px] text-sm whitespace-nowrap text-silkscreen-3 max-[1320px]:gap-3.5">
+        <div className="flex shrink-0 items-center gap-4 text-sm whitespace-nowrap text-silkscreen-3 max-[1320px]:gap-3.5">
           {shownChanges > 0 ? (
             <span className="flex items-center gap-1.5 font-semibold text-silkscreen">
               <span className="size-1.5 rounded-full bg-led-warn" aria-hidden />
@@ -167,20 +167,20 @@ export function RigHeader({ preset, connected }: Props) {
               aria-pressed={!!compare}
               disabled={!live || comparing || (!compare && unsaved === 0)}
               onClick={() => void toggleCompare()}
-              className={cn("max-[1320px]:w-[34px] max-[1320px]:px-0", compare && "bg-silkscreen text-lamp-ink hover:bg-silkscreen/90")}
+              className={cn("max-[1640px]:w-8 max-[1640px]:px-0", compare && "bg-silkscreen text-lamp-ink hover:bg-silkscreen/90")}
             >
               <GitCompareArrowsIcon aria-hidden />
-              <span className="max-[1320px]:hidden">{compare ? "Back to your edits" : "Compare with saved"}</span>
+              <span className="max-[1640px]:hidden">{compare ? "Back to your edits" : "Compare with saved"}</span>
             </Button>
           </TooltipTrigger>
-          <TooltipContent className="min-[1321px]:hidden">{compare ? "Back to your edits" : "Compare with saved"}</TooltipContent>
+          <TooltipContent className="min-[1641px]:hidden">{compare ? "Back to your edits" : "Compare with saved"}</TooltipContent>
         </Tooltip>
-        <Button variant="ghost" className="max-[1320px]:hidden" disabled={!live || (unsaved === 0 && !compare)} onClick={() => void discard()}>
+        <Button variant="ghost" className="max-[1640px]:hidden" disabled={!live || (unsaved === 0 && !compare)} onClick={() => void discard()}>
           Discard
         </Button>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" aria-label="More actions" className="min-[1321px]:hidden">
+            <Button variant="ghost" size="icon" aria-label="More actions" className="min-[1641px]:hidden">
               <EllipsisIcon aria-hidden />
             </Button>
           </DropdownMenuTrigger>
@@ -316,7 +316,7 @@ function RenameField({ preset, onDone }: { preset: PresetState; onDone(): void }
   return (
     <div className="flex flex-col gap-1">
       <div className="flex items-center gap-2">
-        <span className="text-[32px] leading-[1.05] font-semibold text-silkscreen-4">{profile.slotLabel(slot)}</span>
+        <span className="text-[22px] leading-8 font-medium text-silkscreen-3">{profile.slotLabel(slot)}</span>
         <input
           autoFocus
           aria-label={`Name of slot ${profile.slotLabel(slot)}`}
@@ -334,7 +334,7 @@ function RenameField({ preset, onDone }: { preset: PresetState; onDone(): void }
             if (!e.currentTarget.parentElement?.contains(e.relatedTarget as Node)) onDone();
           }}
           className={cn(
-            "h-10 max-w-[40vw] rounded-sm bg-well px-3 text-[26px] font-bold text-silkscreen shadow-[inset_0_0_0_1px_var(--edge)] outline-none focus-visible:shadow-[inset_0_0_0_1.5px_var(--silkscreen)]",
+            "h-8 max-w-[40vw] rounded-sm bg-well px-3 text-[18px] font-semibold text-silkscreen shadow-[inset_0_0_0_1px_var(--edge)] outline-none focus-visible:shadow-[inset_0_0_0_1.5px_var(--silkscreen)]",
             error && "shadow-[inset_0_0_0_1.5px_var(--led-fault)] focus-visible:shadow-[inset_0_0_0_1.5px_var(--led-fault)]",
           )}
           // room for the longest name in wide letters (W ≈ 1.05em at this weight) plus the padding

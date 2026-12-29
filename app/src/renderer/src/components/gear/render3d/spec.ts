@@ -43,7 +43,7 @@ export interface RenderedGear {
 }
 
 /** Bump when the renderer draws the same spec differently: it empties the saved pictures. */
-export const RENDERER_VERSION = 3;
+export const RENDERER_VERSION = 4;
 
 export const LED_SPOT = "@led";
 export const SCREEN_SPOT = "@screen";

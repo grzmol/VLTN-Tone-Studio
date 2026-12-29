@@ -96,6 +96,21 @@ export function TempoControl({ bpm, range, disabled }: { bpm: number; range: { m
             </Button>
           </div>
           <p className="text-xs text-pretty text-silkscreen-3">{note}</p>
+          <div className="flex flex-col gap-2.5 border-t border-seam pt-3 text-sm font-medium text-silkscreen-2">
+            Metronome volume
+            <Slider
+              aria-label="Metronome volume"
+              title={`Metronome volume ${Math.round(volume * 100)}%`}
+              min={0}
+              max={100}
+              step={1}
+              value={[Math.round(volume * 100)]}
+              onValueChange={([v]) => {
+                setVolume(v / 100);
+                clickTrack().setVolume(v / 100);
+              }}
+            />
+          </div>
         </PopoverContent>
       </Popover>
       <Button variant="outline" size="xs" disabled={disabled} onClick={onTap} aria-label="Tap tempo" title="Tap in time: the tempo follows the last few taps">
@@ -104,19 +119,6 @@ export function TempoControl({ bpm, range, disabled }: { bpm: number; range: { m
       <Button variant={clicking ? "default" : "outline"} size="icon-xs" aria-label="Metronome" aria-pressed={clicking} onClick={() => void toggleClick()} title="Click track at this tempo, played through the pedal's USB audio when it is connected">
         <TimerIcon aria-hidden />
       </Button>
-      <Slider
-        className="w-20"
-        aria-label="Metronome volume"
-        title={`Metronome volume ${Math.round(volume * 100)}%`}
-        min={0}
-        max={100}
-        step={1}
-        value={[Math.round(volume * 100)]}
-        onValueChange={([v]) => {
-          setVolume(v / 100);
-          clickTrack().setVolume(v / 100);
-        }}
-      />
     </span>
   );
 }

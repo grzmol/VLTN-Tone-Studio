@@ -379,7 +379,7 @@ export function PerformanceReader({
                       </div>
                     )}
                     {label !== null ? (
-                      <h3 className="text-sm font-semibold tracking-wide text-silkscreen-3 uppercase">{label}</h3>
+                      <h3 className="text-sm font-semibold text-silkscreen-3">{label}</h3>
                     ) : shown ? (
                       <p className={index === active ? "whitespace-pre-wrap font-semibold" : "whitespace-pre-wrap"}>
                         {formatted(transpose(shown, shift, spelling))}

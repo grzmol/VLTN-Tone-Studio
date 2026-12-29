@@ -224,9 +224,9 @@ export function Pedalboard({ preset, view, readOnly, showValues }: BoardProps) {
 
 export function BoardHead({ title, hint }: { title: string; hint: string }) {
   return (
-    <div className="relative -mx-2.5 -mt-1.5 flex items-center gap-4 self-stretch rounded-lg bg-[rgb(10_10_12/0.66)] px-3.5 py-2">
-      <h2 className="m-0 shrink-0 text-[15px] font-semibold">{title}</h2>
-      <span className="min-w-0 truncate text-sm text-silkscreen-3" title={hint}>
+    <div className="relative -mx-2.5 -mt-1.5 flex items-center gap-3 self-stretch">
+      <h2 className="sr-only">{title}</h2>
+      <span className="min-w-0 truncate rounded-button bg-[rgb(18_19_21/0.78)] px-3 py-1.5 text-sm text-silkscreen-2" title={hint}>
         {hint}
       </span>
       <span className="grow" />
@@ -246,16 +246,17 @@ export function ModelButton({ block, label, selected, disabled, className }: { b
         useRig.getState().select(block.index);
         useRig.getState().openPicker({ block: block.index });
       }}
+      style={{ "--c": `var(--block-${block.code.toLowerCase()})` } as CSSProperties}
       className={cn(
         "flex h-8 w-full min-w-0 items-center justify-between gap-1.5 rounded-button px-3 text-sm font-medium text-silkscreen transition-shadow disabled:cursor-default",
         selected
-          ? "bg-white/15 shadow-[0_0_0_1.5px_rgb(255_255_255/0.9)]"
-          : "bg-[rgb(10_10_12/0.62)] shadow-[inset_0_0_0_1px_var(--edge)] enabled:hover:shadow-[inset_0_0_0_1px_var(--silkscreen-2)]",
+          ? "bg-[rgb(18_19_21/0.78)] shadow-[inset_0_0_0_1.5px_var(--c)]"
+          : "bg-[rgb(18_19_21/0.78)] shadow-[inset_0_0_0_1px_var(--edge)] enabled:hover:shadow-[inset_0_0_0_1px_var(--silkscreen-2)]",
         !block.enabled && !selected && "text-silkscreen-3",
         className,
       )}
     >
-      <span className="size-2 flex-none rounded-full" style={{ background: `var(--block-${block.code.toLowerCase()})` }} />
+      <span className="size-2 flex-none rounded-full" style={{ background: "var(--c)" }} />
       <span className="min-w-0 flex-1 truncate text-left">{label ?? modelTitle(block)}</span>
       <ChevronDownIcon className="size-3.5 text-silkscreen-3" aria-hidden />
     </button>
@@ -264,7 +265,7 @@ export function ModelButton({ block, label, selected, disabled, className }: { b
 
 function SlotFoot({ block, readOnly, text, more }: { block: BlockState; readOnly: boolean; text?: string; more?: { count: number; open: boolean; toggle(): void } }) {
   return (
-    <div className="flex items-center gap-2 rounded-button bg-[rgb(10_10_12/0.66)] py-[3px] pr-2.5 pl-1 text-xs text-silkscreen-2 has-[>:only-child]:pr-1">
+    <div className="flex items-center gap-2 rounded-button bg-[rgb(18_19_21/0.78)] py-[3px] pr-2.5 pl-1 text-xs text-silkscreen-2 has-[>:only-child]:pr-1">
       <Switch size="sm" checked={block.enabled} disabled={readOnly} onCheckedChange={(on) => editEnabled(block.index, on)} aria-label={`${block.code} on`} />
       {text && <span className="whitespace-nowrap">{text}</span>}
       {more && (
@@ -306,7 +307,7 @@ function MoreControls({ block, name, readOnly, onClose }: { block: BlockState; n
       <div className="flex min-w-0 flex-1 flex-wrap items-start gap-x-4 gap-y-2">
         {knobs.map((k) =>
           k.toggle ? (
-            <span key={k.id} className="flex w-[58px] flex-col items-center gap-1.5 text-xs font-medium tracking-wide text-silkscreen-3 uppercase">
+            <span key={k.id} className="flex w-[58px] flex-col items-center gap-1.5 text-xs font-medium text-silkscreen-3">
               {paramTitle(k.label)}
               <Switch size="sm" checked={k.value >= 0.5} disabled={readOnly} onCheckedChange={(on) => editParam(block.index, Number(k.id), on ? 1 : 0)} aria-label={`${name} ${paramTitle(k.label)}`} />
             </span>
@@ -453,7 +454,7 @@ function NsColumn({ block, readOnly, name, device }: { block: BlockState; readOn
             className="w-[clamp(104px,calc((100vh-490px-var(--rig-banner,0px))*0.38),140px)] flex-none drop-shadow-[0_18px_24px_rgb(0_0_0/0.6)]"
           />
           </Enlargeable>
-          <div className="flex min-w-0 flex-1 flex-col gap-3.5 rounded-lg bg-[rgb(10_10_12/0.66)] px-4 py-3.5 [@media(max-height:820px)]:gap-2.5 [@media(max-height:820px)]:px-3.5 [@media(max-height:820px)]:py-2.5">
+          <div className="flex min-w-0 flex-1 flex-col gap-3.5 rounded-lg bg-[rgb(18_19_21/0.78)] px-4 py-3.5 [@media(max-height:820px)]:gap-2.5 [@media(max-height:820px)]:px-3.5 [@media(max-height:820px)]:py-2.5">
             <div className="flex flex-col gap-1">
               <b className="text-[15px] leading-tight font-semibold text-silkscreen">{name}</b>
               <span className="text-xs text-silkscreen-3">

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { chainItems, gapLabel, groupOf, groupsOf, joinAnd, loopRange, moveBlock, moveLoopNode, moveToGroup, nudge, orderHint } from "./order";
+import { profileFor } from "@shared/devices";
+import { ampCab, chainGroups, chainItems, gapLabel, groupOf, groupsOf, joinAnd, loopRange, moveBlock, moveLoopNode, moveToGroup, nudge, orderHint } from "./order";
 import type { Gp200Edit } from "@/state/device-types";
 import { MERGE_MS, invert, pushEdit, type Edit } from "./history";
 
@@ -132,6 +133,27 @@ describe("nudge", () => {
     expect(nudge("gp5", DEFAULT, 0, -1)).toBeNull();
     expect(nudge("gp5", DEFAULT, 8, 1)).toBeNull();
     expect(nudge("gp5", DEFAULT, 3, 1)).toBeNull();
+  });
+});
+
+describe("chainGroups", () => {
+  const asBlocks = (order: readonly number[]) => order.map((block) => ({ block }));
+
+  it("cuts the GP-5 chain into its three groups", () => {
+    expect(chainGroups("gp5", DEFAULT, null)).toEqual({ before: asBlocks([0, 1, 2, 9]), amp: asBlocks([3, 4]), after: asBlocks([5, 6, 7, 8]) });
+  });
+  it("draws a GP-200 block that stands between AMP and CAB in the amp group", () => {
+    const { amp, cab } = ampCab("gp200");
+    const [first, between, ...rest] = profileFor("gp200").blocks.map((_, b) => b).filter((b) => b !== amp && b !== cab);
+    expect(chainGroups("gp200", [first, amp, between, cab, ...rest], null)).toEqual({ before: asBlocks([first]), amp: asBlocks([amp, between, cab]), after: asBlocks(rest) });
+  });
+  it("keeps every block and loop node when a group is empty", () => {
+    const { amp, cab } = ampCab("gp200");
+    const rest = profileFor("gp200").blocks.map((_, b) => b).filter((b) => b !== amp && b !== cab);
+    const groups = chainGroups("gp200", [amp, cab, ...rest], { sendPos: 1, returnPos: rest.length + 2 });
+    expect(groups.before).toEqual([]);
+    expect(groups.amp).toEqual([{ block: amp }, { node: "send" }, { block: cab }]);
+    expect(groups.after).toEqual([...asBlocks(rest), { node: "return" }]);
   });
 });
 
