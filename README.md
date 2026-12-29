@@ -23,7 +23,7 @@ Then play your set: stems, lyrics and chords, a generated band, and MIDI cues th
 
 <img src="assets/rig.png" alt="VLTN Tone Studio: the Rig screen" width="100%">
 
-<sub>The screenshots use the built-in pedal simulator, with made-up songs and tones.</sub>
+<sub>The screenshots use the built-in pedal simulator and made-up songs. The TONE3000 lists are real, with account names replaced; the other tones are made up.</sub>
 
 <br>
 <br>
