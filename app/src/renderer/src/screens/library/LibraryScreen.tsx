@@ -58,7 +58,7 @@ function Library() {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <LibraryHead />
-      <div className={`relative grid min-h-0 flex-1 gap-4 px-4 pb-4 ${wide ? "grid-cols-[280px_minmax(0,1fr)_312px]" : "grid-cols-[280px_minmax(0,1fr)]"}`}>
+      <div className={`relative grid min-h-0 flex-1 gap-4 px-7 pb-4 ${wide ? "grid-cols-[280px_minmax(0,1fr)_312px]" : "grid-cols-[280px_minmax(0,1fr)]"}`}>
         <LocalPane />
         <SlotList sheetMode={!wide} />
         {wide && (
@@ -76,7 +76,7 @@ function Library() {
             onInteractOutside={(e) => e.preventDefault()}
             onOpenAutoFocus={(e) => e.preventDefault()}
             className="h-auto w-[344px] rounded-xl border-0 px-5 pt-[18px] pb-4 sm:max-w-none"
-            style={{ top: 132, bottom: 46, right: 16 }}
+            style={{ top: 112, bottom: 46, right: 16 }}
           >
             <SheetTitle className="sr-only">Details</SheetTitle>
             <SheetDescription className="sr-only">The selected slot or preset</SheetDescription>
@@ -187,7 +187,7 @@ function LibraryHead() {
     const today = newest && formatDay(newest.createdAt) === formatDay(new Date().toISOString());
     right = (
       <>
-        <div className="flex flex-col items-end gap-0.5 text-sm text-silkscreen-3">
+        <div className="flex items-center gap-x-3 text-sm whitespace-nowrap text-silkscreen-3">
           {newest ? (
             <>
               <span className="flex items-center gap-1.5">
@@ -198,7 +198,7 @@ function LibraryHead() {
                   {formatDay(newest.createdAt)}
                 </b>
               </span>
-              <span>
+              <span className="max-[1420px]:sr-only">
                 {newest.count} slots in {host.kind === "web" ? "this browser" : `backups/${newest.id.slice(newest.id.indexOf("/") + 1)}`}
               </span>
             </>
@@ -220,8 +220,8 @@ function LibraryHead() {
   }
 
   return (
-    <div className="flex items-end gap-6 px-6 pt-5 pb-4">
-      <h1 className="text-[32px] leading-none font-bold tracking-[-0.02em] text-balance text-silkscreen">Library</h1>
+    <div className="flex h-14 shrink-0 items-center gap-6 px-7">
+      <h1 className="text-[22px] font-semibold tracking-[-0.015em]">Library</h1>
       <div className="ml-auto flex items-center gap-4">{right}</div>
     </div>
   );

@@ -183,7 +183,7 @@ export function BackupsPanel({ offline }: { offline: boolean }) {
             Open backups folder
           </Button>
         )}
-        <Button variant="destructive" size="sm" disabled={blocked} onClick={() => void openFolder()}>
+        <Button variant="outline" size="sm" disabled={blocked} onClick={() => void openFolder()}>
           <Import aria-hidden />
           Restore from another folder
         </Button>

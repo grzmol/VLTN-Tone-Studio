@@ -40,10 +40,10 @@ export function SettingsView() {
 
   return (
     <div className="h-full overflow-auto">
-      <div className="flex max-w-[920px] flex-col gap-6 px-7 pt-[22px] pb-8">
+      <div className="flex max-w-[960px] flex-col gap-6 px-7 pt-3.5 pb-8">
         <div>
-          <h1 className="text-[32px] leading-[1.1] font-bold tracking-[-0.02em] text-balance">Settings</h1>
-          <p className="mt-2 text-pretty text-silkscreen-3">
+          <h1 className="text-[22px] font-semibold tracking-[-0.015em]">Settings</h1>
+          <p className="mt-1 text-sm text-pretty text-silkscreen-3">
             How Tone Studio behaves on this computer. Settings stored on the pedal itself are on the{" "}
             <button type="button" className="text-silkscreen-2 underline underline-offset-2 hover:text-silkscreen" onClick={() => go("device")}>
               Device
@@ -176,7 +176,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 function Row({ label, description, children }: { label: ReactNode; description: ReactNode; children?: ReactNode }) {
   return (
-    <div className="grid grid-cols-[280px_minmax(0,1fr)] items-center gap-6 border-b px-5 py-3.5 last:border-b-0">
+    <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,380px)] items-center gap-10 border-b px-5 py-3.5 last:border-b-0">
       <div>
         <b className="block font-semibold">{label}</b>
         <span className="block text-sm text-pretty text-silkscreen-3">{description}</span>

@@ -70,11 +70,11 @@ export function Head({ onOpenFile }: { onOpenFile: () => void }) {
   const onShowFiles = () => host.capture.showFiles(loaded.key).catch((e) => notifyError("Couldn't show the files", e));
 
   return (
-    <div className="flex items-end gap-5 px-6 pt-3.5 pb-4">
+    <div className="flex items-center gap-4 px-7 pt-3 pb-3.5">
       {record ? (
-        <ToneImage url={record.image_url} gear={record.gear} format={record.format} alt={record.title} square className="w-[92px] max-[1420px]:w-20" />
+        <ToneImage url={record.image_url} gear={record.gear} format={record.format} alt={record.title} square className="w-[72px]" />
       ) : (
-        <ToneImage url={null} gear={String(loaded.file.metadata?.gear_type ?? "amp")} format="nam" alt="" square caption={false} className="w-[92px] max-[1420px]:w-20" />
+        <ToneImage url={null} gear={String(loaded.file.metadata?.gear_type ?? "amp")} format="nam" alt="" square caption={false} className="w-[72px]" />
       )}
       <div className="flex min-w-0 flex-col gap-1.5">
         <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-[12px] text-silkscreen-3">
@@ -96,7 +96,7 @@ export function Head({ onOpenFile }: { onOpenFile: () => void }) {
           )}
         </nav>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-          <h1 className="truncate text-[32px] leading-[1.05] font-bold tracking-[-0.02em]">{title}</h1>
+          <h1 className="truncate text-[22px] font-semibold tracking-[-0.015em]">{title}</h1>
           <HoverCard openDelay={300}>
             <HoverCardTrigger asChild>
               <span tabIndex={0} className="inline-flex h-6 items-center rounded-button text-[12px] font-semibold text-silkscreen-2 shadow-[inset_0_0_0_1px_var(--seam-strong)]">

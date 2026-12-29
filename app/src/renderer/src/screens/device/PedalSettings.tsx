@@ -30,7 +30,7 @@ export function PedalSettings({ offline }: { offline: boolean }) {
       className="relative grid grid-cols-1 min-[1100px]:grid-cols-[220px_minmax(0,1fr)] items-start gap-y-4 overflow-hidden rounded-xl bg-faceplate px-7 py-6 shadow-[inset_0_0_0_1px_var(--seam)] min-[1360px]:grid-cols-[280px_minmax(0,1fr)_236px]"
     >
       <div className="min-w-0">
-        <h2 className="mb-1.5 text-xl leading-[1.1] font-bold tracking-[-0.01em] text-balance">Pedal settings</h2>
+        <h2 className="mb-1.5 text-[15px] font-semibold">Pedal settings</h2>
         <p className="max-w-[240px] text-sm text-pretty text-silkscreen-3">Global: stored on the {pedal} and shared by every preset. Saving a preset doesn't change them.</p>
       </div>
 

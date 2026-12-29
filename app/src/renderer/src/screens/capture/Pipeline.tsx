@@ -109,7 +109,7 @@ export function Pipeline() {
     >
       <div className="px-5 pt-4 pb-2">
         <p className="m-0 mb-1 text-[12px] text-silkscreen-2">{model} version · user SnapTone</p>
-        <h2 className="m-0 mb-1.5 text-[24px] leading-[1.1] font-bold tracking-[-0.01em]">Make it {model} ready</h2>
+        <h2 className="m-0 mb-1.5 text-[15px] font-semibold">Make it {model} ready</h2>
         <p className="m-0 text-[12px] text-pretty text-silkscreen-3">Tone Studio turns this capture into a SnapTone the way Valeton Suite does and writes it to the pedal.</p>
       </div>
 

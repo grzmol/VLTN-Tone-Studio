@@ -192,7 +192,7 @@ export function CaptureEditorScreen() {
     <div className="flex h-full min-h-0 flex-col">
       {picker}
       <Head onOpenFile={pick} />
-      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_392px] grid-rows-[auto_minmax(0,1fr)] gap-4 px-6 pb-4 min-[1421px]:grid-cols-[minmax(0,1fr)_220px_392px]">
+      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_392px] grid-rows-[auto_minmax(0,1fr)] gap-4 px-7 pb-4 min-[1421px]:grid-cols-[minmax(0,1fr)_220px_392px]">
         <AuditionStrip play={play} setPlay={setPlay} />
         <EditPanel versionsButton={<VersionsButton />} />
         <VersionsPanel />

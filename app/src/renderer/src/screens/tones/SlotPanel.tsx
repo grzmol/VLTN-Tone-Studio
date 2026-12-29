@@ -123,9 +123,9 @@ export function SlotPanel({ onAddNam }: { onAddNam: (file: OpenFile) => void }) 
   const driverProblem = !connected && error?.code === "not-found" && host.platform === "win32";
 
   return (
-    <aside aria-label={`On your ${pedal}`} className="panel mt-5 flex min-h-0 flex-col gap-3.5 overflow-auto rounded-xl px-4 pt-3.5 pb-4">
+    <aside aria-label={`On your ${pedal}`} className="panel mt-3 flex min-h-0 flex-col gap-3.5 overflow-auto rounded-xl px-4 pt-3.5 pb-4">
       <div className="-mb-1 flex items-center gap-2">
-        <h2 className="text-[12px] font-semibold text-silkscreen-2">On your {pedal}</h2>
+        <h2 className="text-[15px] font-semibold text-silkscreen">On your {pedal}</h2>
         <span className="grow" />
         {readAt && <span className="text-[12px] text-silkscreen-3">{ago(readAt, now)}</span>}
         <Tooltip>
@@ -205,7 +205,7 @@ export function SlotPanel({ onAddNam }: { onAddNam: (file: OpenFile) => void }) 
 function SlotsHead({ title, count }: { title: string; count: string }) {
   return (
     <div className="flex items-baseline justify-between gap-3 text-[12px]">
-      <h3 className="text-[12px] font-[650] text-silkscreen">{title}</h3>
+      <h3 className="text-sm font-semibold text-silkscreen">{title}</h3>
       <span className="text-silkscreen-3">{count}</span>
     </div>
   );
@@ -228,11 +228,20 @@ function SlotGrid({
   note: string;
   readOnly?: boolean;
 }) {
+  const cell = (s: SlotName) => (
+    <SlotCell key={s.slot} kind={kind} slot={s} usedIn={index.get(s.slot) ?? []} link={links.get(s.slot)} target={targets.has(s.slot)} note={note} readOnly={readOnly} />
+  );
+  const filled = slots.filter((s) => !isEmptySlot(s));
+  const empty = slots.filter(isEmptySlot);
   return (
-    <div className="grid grid-cols-4 gap-1.5">
-      {slots.map((s) => (
-        <SlotCell key={s.slot} kind={kind} slot={s} usedIn={index.get(s.slot) ?? []} link={links.get(s.slot)} target={targets.has(s.slot)} note={note} readOnly={readOnly} />
-      ))}
+    <div className="flex flex-col gap-1.5">
+      {filled.length > 0 && <div className="grid grid-cols-4 gap-1.5">{filled.map(cell)}</div>}
+      {empty.length > 0 && (
+        <div role="group" aria-label="Empty slots" className="flex flex-wrap items-center gap-1">
+          <span className="mr-1 text-[12px] text-silkscreen-3">Empty</span>
+          {empty.map(cell)}
+        </div>
+      )}
     </div>
   );
 }
@@ -300,17 +309,17 @@ function SlotCell({
               onClick={onClick}
               aria-label={`${label}, ${empty ? (target ? "proposed" : "empty") : slot.name}`}
               className={cn(
-                "relative flex min-w-0 flex-col items-center justify-end gap-1 rounded-lg px-1.5 pb-1.5 text-[12px] shadow-[inset_0_0_0_1px_var(--seam)] hover:bg-accent",
-                empty ? "h-9 justify-center bg-transparent pb-0" : "h-[92px] bg-faceplate-raised",
+                "relative flex min-w-0 flex-col items-center gap-1 text-[12px] shadow-[inset_0_0_0_1px_var(--seam)] hover:bg-accent",
+                empty ? "h-7 min-w-8 justify-center rounded-sm px-1.5" : "h-[92px] justify-end rounded-lg bg-faceplate-raised px-1.5 pb-1.5",
                 target && "shadow-[inset_0_0_0_1.5px_var(--lamp)]",
               )}
             >
               {!empty && (kind === "ir" ? <Cab name="IR" ir className="w-[54px] flex-none" /> : <Capture name="" className="w-[38px] flex-none" />)}
               <span className="flex max-w-full items-baseline gap-1">
                 <span className="flex-none font-semibold text-silkscreen-3 tabular-nums">{kind === "ir" ? slot.slot + 1 : slot.slot}</span>
-                <span className={cn("truncate", target ? "font-semibold text-lamp" : empty ? "font-medium text-silkscreen-3" : "font-semibold text-silkscreen")}>
-                  {target && empty ? "Proposed" : empty ? "Empty" : slot.name}
-                </span>
+                {(target || !empty) && (
+                  <span className={cn("truncate font-semibold", target ? "text-lamp" : "text-silkscreen")}>{empty ? "Proposed" : slot.name}</span>
+                )}
               </span>
               {link && (
                 <ToneImage url={link.image_url} gear={link.gear} format={link.format} alt="" caption={false} className="!absolute top-1.5 right-1.5 size-5 rounded-xs [&_svg]:size-3" />

@@ -54,7 +54,7 @@ function NothingSelected() {
 function Head({ title, meta, children }: { title: ReactNode; meta: ReactNode; children?: ReactNode }) {
   return (
     <div className="flex flex-col gap-1 pr-10">
-      {children ?? <h2 className="truncate text-[32px] leading-[1.1] font-bold tracking-[-0.02em] text-balance text-silkscreen">{title}</h2>}
+      {children ?? <h2 className="truncate text-[20px] leading-tight font-semibold tracking-[-0.01em] text-balance text-silkscreen">{title}</h2>}
       <p className="text-sm text-silkscreen-3">{meta}</p>
     </div>
   );
@@ -107,7 +107,7 @@ function SlotInspector({ slot }: { slot: number }) {
           <RenameField slot={slot} name={name} />
         ) : (
           <div className="flex min-w-0 items-center gap-2">
-            <h2 className="truncate text-[32px] leading-[1.1] font-bold tracking-[-0.02em] text-silkscreen">{empty ? "Empty slot" : name}</h2>
+            <h2 className="truncate text-[20px] leading-tight font-semibold tracking-[-0.01em] text-silkscreen">{empty ? "Empty slot" : name}</h2>
             {!empty && (
               <Button variant="ghost" size="icon-sm" aria-label="Rename" title={connected ? "Rename (F2)" : `Rename needs the ${pedal}`} disabled={!connected} onClick={() => useLibrary.setState({ renaming: slot })}>
                 <PencilIcon />

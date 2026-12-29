@@ -39,8 +39,8 @@ export function SetlistScreen() {
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex items-center gap-3 px-7 pt-4 pb-3">
-        <h1 className="m-0 mr-auto text-[32px] leading-[1.05] font-bold tracking-[-0.02em]">Setlists</h1>
+      <div className="flex h-14 shrink-0 items-center gap-3 px-7">
+        <h1 className="mr-auto text-[22px] font-semibold tracking-[-0.015em]">Setlists</h1>
         <input
           ref={fileInput}
           type="file"
@@ -56,7 +56,7 @@ export function SetlistScreen() {
           <ImportIcon data-icon="inline-start" />
           Import
         </Button>
-        <Button onClick={() => useSetlists.getState().create("New setlist", device)}>
+        <Button variant={current ? "outline" : "default"} onClick={() => useSetlists.getState().create("New setlist", device)}>
           <PlusIcon data-icon="inline-start" />
           New setlist
         </Button>
@@ -71,7 +71,7 @@ export function SetlistScreen() {
                 onClick={() => useSetlists.getState().select(l.id)}
                 className={cn("block w-full overflow-hidden rounded-xl bg-faceplate text-left shadow-[inset_0_0_0_1px_var(--seam)] hover:bg-faceplate-raised", l.id === current?.id && "bg-faceplate-raised shadow-[0_0_0_2px_var(--silkscreen)]")}
               >
-                <ItemCover item={l.items[0]} note={l.items.length ? "Not read yet" : "Empty"} className="h-[116px]" />
+                <ItemCover item={l.items[0]} note={l.items.length ? "Not read yet" : "Empty"} className="h-[104px]" />
                 <span className="flex items-baseline gap-3 px-3 py-2">
                   <span className="flex-1 truncate font-[650] text-silkscreen">{l.name}</span>
                   <span className="text-xs whitespace-nowrap text-silkscreen-3">{l.items.length === 1 ? "1 preset" : `${l.items.length} presets`}</span>
@@ -125,7 +125,7 @@ function Detail({ list }: { list: Setlist }) {
   return (
     <section aria-label={list.name} className="flex min-h-0 flex-col gap-3">
       <div className="flex items-center gap-2">
-        <Input aria-label="Setlist name" className="h-9 max-w-xs text-base font-[650]" value={title} onChange={(e) => setTitle(e.target.value)} onBlur={rename} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} />
+        <Input aria-label="Setlist name" className="h-9 max-w-xs text-[15px] font-semibold" value={title} onChange={(e) => setTitle(e.target.value)} onBlur={rename} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} />
         <span className="flex-1" />
         <Button variant="outline" onClick={() => setPicker(true)}>
           <PlusIcon data-icon="inline-start" />
@@ -230,11 +230,11 @@ function Row({ item, index, last, slotLabel, playing, names, listId, onDragStart
       onDragEnd={onDragEnd}
       className={cn("flex shrink-0 cursor-grab items-center gap-3 overflow-hidden rounded-xl bg-faceplate pr-3 shadow-[inset_0_0_0_1px_var(--seam)]", playing && "shadow-[0_0_0_2px_var(--lamp)]")}
     >
-      <span className="w-9 text-right text-lg font-semibold text-silkscreen-3 tabular-nums">{index + 1}</span>
-      <ItemCover item={item} className="h-[92px] w-[168px] shrink-0" />
+      <span className="w-9 text-right text-[15px] font-semibold text-silkscreen-3 tabular-nums">{index + 1}</span>
+      <ItemCover item={item} className="h-[72px] w-[132px] shrink-0" />
       <span className="min-w-8 text-xs font-semibold text-silkscreen-3 tabular-nums">{slotLabel(item.slot)}</span>
       <div className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-lg font-[650] text-silkscreen">{item.name || "Unnamed"}</span>
+        <span className="truncate text-[15px] font-semibold text-silkscreen">{item.name || "Unnamed"}</span>
         {d.kind !== "ok" && (
           <span className="flex items-center gap-1.5 text-xs text-led-warn">
             <TriangleAlertIcon className="size-3 shrink-0" aria-hidden />
