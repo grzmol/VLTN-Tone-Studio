@@ -6,7 +6,6 @@ All notable changes to VLTN Tone Studio. Versions match `app/package.json` and t
 
 ### Added
 - **Tone Studio keeps a copy of every User IR and SnapTone it writes** (idea by [@donpark2000](https://github.com/donpark2000)). A pedal can't send these back, so until now a factory reset lost them unless you still had the files. Each copy is saved with its slot, name, pedal model and source. This covers tones from TONE3000, your own WAV and NAM files and the capture editor. In *Tones › On your pedal* a small box icon marks the slots that have a copy, and the tooltip says where it came from. Backups don't include the copies yet. See [Devices](docs/DEVICES.md#copies-of-user-irs-and-snaptones).
-- **GP-200 preset writes that work on Linux** (experimental, off by default). On Linux 6.12 and newer the desktop app's built-in browser engine can send a long message in pieces that reach the pedal in several USB packets, and the GP-200 ignores such a message, so preset writes end with "not verified". *Settings › GP-200: send each message in one piece* hands each message to Linux's MIDI service whole instead, as Firefox does; replies still come the usual way. Desktop app on Linux only ([GP-200 presets that don't save on Linux](docs/DEVICES.md#gp-200-presets-that-dont-save-on-linux)).
 - **New app icon and README banner.**
 - **Faster start.** The app loads each screen on its own instead of all of them at launch, so the script it reads first is less than half the size.
 - **Realistic gear.** Amps, cabs, pedals and SnapTones are rendered 3D models with leather, metal, glass and shadows. Each one is rendered on your computer the first time you see it and saved, so the next time it shows at once. Without WebGL the drawings stay.
@@ -22,14 +21,25 @@ All notable changes to VLTN Tone Studio. Versions match `app/package.json` and t
 ### Fixed
 - **Stage mode follows the song again.** The lyrics in Performance stayed at the first line after stage mode opened, until the text size changed.
 - **The app no longer freezes while the lyrics model downloads.** The download reported every piece it received and redrew the screen each time; it now reports each whole percent once.
+- **GP-5 presets that use an empty user SnapTone can be saved.** The GP-5 stores such a preset with the first SnapTone and the NS block off, so every write ended with "The read-back differs from what was sent". Tone Studio now saves the preset as the pedal stored it and says which SnapTone had no capture ([GP-5 SnapTone numbers and empty slots](docs/DEVICES.md#gp-5-snaptone-numbers-and-empty-slots)).
+- **GP-5 and GP-50 SnapTones are numbered from 1**, as in Valeton Suite: factory captures 1–50, your own 51–80.
+- **A failed preset write goes into the session log.** Before, only the write dialog showed it. On a GP-5 or GP-50, a write that reads back different now names the `.prst` offsets that differ, with the byte sent and the byte read back.
+
+## [1.1.0] - 2026-12-11
+
+### Added
+- **GP-200 preset writes that work on Linux** (experimental, off by default). On Linux 6.12 and newer the desktop app's built-in browser engine can send a long message in pieces that reach the pedal in several USB packets, and the GP-200 ignores such a message, so preset writes end with "not verified". *Settings › GP-200: send each message in one piece* hands each message to Linux's MIDI service whole instead, as Firefox does; replies still come the usual way. Desktop app on Linux only ([GP-200 presets that don't save on Linux](docs/DEVICES.md#gp-200-presets-that-dont-save-on-linux)).
+
+### Fixed
 - **GP-200JR: SnapTone uploads time out** (#136, reported by [@ilygomzzz](https://github.com/ilygomzzz)). The JR drops frames sent 10 ms apart, so a SnapTone upload got no reply. The app now waits 50 ms between the frames of a multi-frame message on a JR and an LT; single-frame reads and the GP-200 keep 10 ms or less. The JR owner confirmed 50 ms by replaying the same frames. On Linux, Chromium also cuts every SysEx above 256 bytes into two writes, and a pedal can lose a message it gets in two pieces (seen on a GP-5 with a split read request), so a SnapTone or User IR upload to a JR or LT now sends 254-byte frames (120 data bytes) instead of 380-byte ones. The editor's frame size is the other choice and the JR with the smaller frames is not checked on a real pedal yet.
 - **No made-up firmware version on the GP-200 family** (#136). The first bytes of the settings record, shown as "firmware 1.6.0", are the same on a GP-200 and a JR on 1.8.0, so they are not a version. The app no longer shows one.
 - **The session log shows every frame of a multi-frame reply** (#136), as "Pedal: frame 1 of 5", not only the last one.
 - **GP-150 preset numbers after overwriting presets** (#140). The Library and the preset bar showed the right names under the wrong slot numbers, so the arrows in the Rig jumped to other presets. Slots now follow the order of the pedal's list.
-- **GP-5 presets that use an empty user SnapTone can be saved.** The GP-5 stores such a preset with the first SnapTone and the NS block off, so every write ended with "The read-back differs from what was sent". Tone Studio now saves the preset as the pedal stored it and says which SnapTone had no capture ([GP-5 SnapTone numbers and empty slots](docs/DEVICES.md#gp-5-snaptone-numbers-and-empty-slots)).
-- **GP-5 and GP-50 SnapTones are numbered from 1**, as in Valeton Suite: factory captures 1–50, your own 51–80.
-- **A failed preset write goes into the session log.** Before, only the write dialog showed it. On a GP-5 or GP-50, a write that reads back different now names the `.prst` offsets that differ, with the byte sent and the byte read back.
 - **GP-200 read-backs after a preset write are no longer sent twice.** The wait for the pedal's reply started before the one-second pause that follows a write, so it ran out just as the read-back went out. Each write then asked again, and the session log showed "No reply to read slot … (try 2)" every time, even when the pedal was fine.
+
+### Security
+- **Library backup restore uses node-tar 8.1.7.** Every published node-tar advisory up to 8.0.1 is fixed, among them the decompression limits and the unbounded memory use on a crafted archive. Restoring and inspecting a backup read the archive entry by entry and still check each file against the manifest before it is written.
+- **cross-spawn 7.1.2** replaces 7.0.6 in the build toolchain (a critical advisory in 7.0.0 to 7.1.0). It is not part of the app that ships.
 
 ## [1.0.0] - 2026-11-20
 
@@ -355,6 +365,7 @@ All notable changes to VLTN Tone Studio. Versions match `app/package.json` and t
 - TONE3000 sign-in, tone lists and downloads.
 - Release builds for macOS (`.dmg`), Windows (NSIS) and Linux (AppImage, `.deb`).
 
+[1.1.0]: https://github.com/grzmol/VLTN-Tone-Studio/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/grzmol/VLTN-Tone-Studio/compare/v0.9.0...v1.0.0
 [0.9.0]: https://github.com/grzmol/VLTN-Tone-Studio/compare/v0.8.1...v0.9.0
 [0.8.1]: https://github.com/grzmol/VLTN-Tone-Studio/compare/v0.8.0...v0.8.1
