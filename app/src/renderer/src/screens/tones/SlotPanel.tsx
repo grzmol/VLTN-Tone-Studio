@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ChevronRight, FilePlus, RefreshCw } from "lucide-react";
+import { Archive, ChevronRight, FilePlus, RefreshCw } from "lucide-react";
 import { snapToneLabel, snapToneNumber } from "@shared/devices";
 import type { ToneRecord } from "@shared/host/tones";
 import { isEmptySlot, slotLinkOn } from "@shared/tone3000";
@@ -27,7 +27,8 @@ import type { SlotName } from "@/state/device-types";
 import type { OpenFile } from "@/state/ui";
 import { requestPresetSwitch } from "@/app/preset-switch";
 import { notifyError, showToast } from "@/app/notify";
-import { irSlotLabel, openLinkChoice, openRename, openSheet, readSlots, unlink, useTones } from "./store";
+import { describeCopy, slotCopy, type SlotCopy } from "./copies";
+import { irSlotLabel, loadCopies, openLinkChoice, openRename, openSheet, readSlots, unlink, useTones } from "./store";
 import { buildUsage, type PresetRef } from "./usage";
 import { ToneImage } from "./ToneImage";
 
@@ -66,6 +67,9 @@ export function SlotPanel({ onAddNam }: { onAddNam: (file: OpenFile) => void }) 
   const usage = useTones((s) => s.usage);
   const records = useTones((s) => s.records);
   const send = useTones((s) => s.send);
+  const savedCopies = useTones((s) => s.copies);
+  const archiveVersion = useDevice((s) => s.archiveVersion);
+  const simulated = useDevice((s) => s.mode === "mock");
   const now = useNow(30_000);
   const device = useDevice((s) => s.device);
   const pedal = usePedalName();
@@ -98,6 +102,13 @@ export function SlotPanel({ onAddNam }: { onAddNam: (file: OpenFile) => void }) 
     return t;
   }, [send]);
 
+  useEffect(() => void loadCopies(), [archiveVersion]);
+  const copies = useMemo(() => {
+    const of = (kind: Kind, slots: SlotName[] | null) =>
+      new Map((savedCopies && !simulated ? (slots ?? []) : []).map((s) => [s.slot, slotCopy(savedCopies!, device, kind, s)] as const));
+    return { snaptone: of("snaptone", snapTones), ir: of("ir", userIRs) };
+  }, [savedCopies, simulated, device, snapTones, userIRs]);
+
   const read = async () => {
     setReading(true);
     await readSlots();
@@ -111,8 +122,11 @@ export function SlotPanel({ onAddNam }: { onAddNam: (file: OpenFile) => void }) 
   // The block each SnapTone plays in: NS on the GP-5 family, AMP (0-4) or DST (5-9) on the GP-200 family.
   const byBlock = [...new Set(snapUser.map((s) => profile.captureBlock(s.slot)))].map((block) => ({ block, slots: snapUser.filter((s) => profile.captureBlock(s.slot) === block) }));
   // A table the pedal didn't list (GP-200LT without 0x1009 replies) has no count: its slots may or may not be used.
-  const usedOf = (list: SlotName[], of: string) =>
-    list.some((s) => s.kind === "unknown") ? "Contents unknown: the pedal didn't list them" : `${list.filter((s) => !isEmptySlot(s)).length} of ${of} used`;
+  const usedOf = (list: SlotName[], of: string, kept: Map<number, SlotCopy | null>) => {
+    if (list.some((s) => s.kind === "unknown")) return "Contents unknown: the pedal didn't list them";
+    const saved = list.filter((s) => kept.get(s.slot)?.state === "kept").length;
+    return `${list.filter((s) => !isEmptySlot(s)).length} of ${of} used${saved ? `, ${saved} with a copy` : ""}`;
+  };
   const sourceNote = usage ? `From ${usage.source}` : "Back up the pedal in Library to see which presets use each slot";
 
   let notice: string | null = null;
@@ -165,16 +179,16 @@ export function SlotPanel({ onAddNam }: { onAddNam: (file: OpenFile) => void }) 
 
       {snapTones && (
         <section aria-label="SnapTone slots" className="flex flex-col gap-1.5">
-          <SlotsHead title="SnapTone captures" count={usedOf(snapUser, `${userSlots} ${userFirst > 0 ? "user slots" : "slots"}`)} />
+          <SlotsHead title="SnapTone captures" count={usedOf(snapUser, `${userSlots} ${userFirst > 0 ? "user slots" : "slots"}`, copies.snaptone)} />
           {byBlock.length > 1 ? (
             byBlock.map(({ block, slots }) => (
               <div key={block} role="group" aria-label={`SnapTones in the ${block} block`} className="flex flex-col gap-1">
                 <h4 className="text-[12px] font-semibold text-silkscreen-3">{`${block} ${slots[0].slot}–${slots[slots.length - 1].slot}`}</h4>
-                <SlotGrid kind="snaptone" slots={slots} index={index.snaptone} links={links.snaptone} targets={targets.snaptone} note={sourceNote} />
+                <SlotGrid kind="snaptone" slots={slots} index={index.snaptone} copies={copies.snaptone} links={links.snaptone} targets={targets.snaptone} note={sourceNote} />
               </div>
             ))
           ) : (
-            <SlotGrid kind="snaptone" slots={snapUser} index={index.snaptone} links={links.snaptone} targets={targets.snaptone} note={sourceNote} />
+            <SlotGrid kind="snaptone" slots={snapUser} index={index.snaptone} copies={copies.snaptone} links={links.snaptone} targets={targets.snaptone} note={sourceNote} />
           )}
           {userFirst > 0 && (
             <Collapsible>
@@ -194,8 +208,8 @@ export function SlotPanel({ onAddNam }: { onAddNam: (file: OpenFile) => void }) 
 
       {userIRs && (
         <section aria-label="User IR slots" className="flex flex-col gap-1.5">
-          <SlotsHead title="User IRs" count={usedOf(userIRs, `${profile.userIr.slots} slots`)} />
-          <SlotGrid kind="ir" slots={userIRs} index={index.ir} links={links.ir} targets={targets.ir} note={sourceNote} />
+          <SlotsHead title="User IRs" count={usedOf(userIRs, `${profile.userIr.slots} slots`, copies.ir)} />
+          <SlotGrid kind="ir" slots={userIRs} index={index.ir} links={links.ir} copies={copies.ir} targets={targets.ir} note={sourceNote} />
         </section>
       )}
     </aside>
@@ -216,6 +230,7 @@ function SlotGrid({
   slots,
   index,
   links,
+  copies,
   targets,
   note,
   readOnly,
@@ -224,12 +239,13 @@ function SlotGrid({
   slots: SlotName[];
   index: Map<number, PresetRef[]>;
   links: Map<number, ToneRecord>;
+  copies?: Map<number, SlotCopy | null>;
   targets: Set<number>;
   note: string;
   readOnly?: boolean;
 }) {
   const cell = (s: SlotName) => (
-    <SlotCell key={s.slot} kind={kind} slot={s} usedIn={index.get(s.slot) ?? []} link={links.get(s.slot)} target={targets.has(s.slot)} note={note} readOnly={readOnly} />
+    <SlotCell key={s.slot} kind={kind} slot={s} usedIn={index.get(s.slot) ?? []} link={links.get(s.slot)} copy={copies?.get(s.slot) ?? null} target={targets.has(s.slot)} note={note} readOnly={readOnly} />
   );
   const filled = slots.filter((s) => !isEmptySlot(s));
   const empty = slots.filter(isEmptySlot);
@@ -251,6 +267,7 @@ function SlotCell({
   slot,
   usedIn,
   link,
+  copy,
   target,
   note,
   readOnly,
@@ -259,6 +276,7 @@ function SlotCell({
   slot: SlotName;
   usedIn: PresetRef[];
   link?: ToneRecord;
+  copy: SlotCopy | null;
   target: boolean;
   note: string;
   readOnly?: boolean;
@@ -295,6 +313,7 @@ function SlotCell({
           link ? `Linked to ${link.title} on TONE3000${stale ? ` (the pedal now calls it ${slot.name})` : ""}` : null,
           usedIn.length ? `Used in ${usedIn.map((p) => `${profile.slotLabel(p.slot)} ${p.name}`).join(", ")}` : "Not used by any preset",
           note,
+          copy ? describeCopy(copy) : null,
         ]
           .filter(Boolean)
           .join(". ");
@@ -307,7 +326,7 @@ function SlotCell({
             <button
               type="button"
               onClick={onClick}
-              aria-label={`${label}, ${empty ? (target ? "proposed" : "empty") : slot.name}`}
+              aria-label={`${label}, ${empty ? (target ? "proposed" : "empty") : slot.name}${copy?.state === "kept" ? ", copy kept" : ""}`}
               className={cn(
                 "relative flex min-w-0 flex-col items-center gap-1 text-[12px] shadow-[inset_0_0_0_1px_var(--seam)] hover:bg-accent",
                 empty ? "h-7 min-w-8 justify-center rounded-sm px-1.5" : "h-[92px] justify-end rounded-lg bg-faceplate-raised px-1.5 pb-1.5",
@@ -321,6 +340,7 @@ function SlotCell({
                   <span className={cn("truncate font-semibold", target ? "text-lamp" : "text-silkscreen")}>{empty ? "Proposed" : slot.name}</span>
                 )}
               </span>
+              {copy?.state === "kept" && <Archive className="absolute top-1.5 left-1.5 size-3.5 text-silkscreen-3" aria-hidden />}
               {link && (
                 <ToneImage url={link.image_url} gear={link.gear} format={link.format} alt="" caption={false} className="!absolute top-1.5 right-1.5 size-5 rounded-xs [&_svg]:size-3" />
               )}

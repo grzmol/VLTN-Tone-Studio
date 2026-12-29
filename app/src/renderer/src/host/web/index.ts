@@ -11,6 +11,7 @@ import { webGp200Catalog } from "./gp200-catalog";
 import { webLog } from "./log";
 import { webAudience } from "./audience";
 import { webClickSamples } from "./click-samples";
+import { webArchive } from "./archive";
 
 export const webHost: HostApi = {
   kind: "web",
@@ -27,4 +28,5 @@ export const webHost: HostApi = {
   log: webLog,
   audience: webAudience,
   clickSamples: webClickSamples,
+  archive: webArchive,
 };

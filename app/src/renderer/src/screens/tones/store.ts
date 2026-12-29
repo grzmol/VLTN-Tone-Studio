@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import type { AccountState, FlowRequest, NamCheck, SendStep, T3kGear, T3kTone, T3kArchitecture, ToneListKind, ToneRecord, ToneSort } from "@shared/host/tones";
 import { HostError } from "@shared/ipc";
+import type { ArchiveEntry, ArchiveSource } from "@shared/host/archive";
 import { firstEmptySlot, linkedSlotOn } from "@shared/tone3000";
 import { host } from "@/host";
 import { useDevice } from "@/state/device";
@@ -100,6 +101,7 @@ interface TonesState {
   slotsReadAt: number | null;
   slotsError: string | null;
   usage: UsageInfo | null;
+  copies: ArchiveEntry[] | null;
   send: Record<number, SendState>;
   linkChoice: LinkChoice | null;
   /** Slot context menu: the SnapTone / User IR being renamed */
@@ -126,6 +128,7 @@ export const useTones = create<TonesState>(() => ({
   slotsReadAt: null,
   slotsError: null,
   usage: null,
+  copies: null,
   send: {},
   linkChoice: null,
   renameChoice: null,
@@ -313,6 +316,11 @@ export function closeSheet(): void {
 
 // ---------------------------------------------------------------------------------- pedal slots
 
+export async function loadCopies(): Promise<void> {
+  const copies = await host.archive.listUploads().catch(() => null);
+  set({ copies });
+}
+
 export async function readSlots(): Promise<void> {
   const d = useDevice.getState();
   if (d.status !== "connected") return;
@@ -480,6 +488,8 @@ export async function runSend(toneId: number): Promise<void> {
   if (useDevice.getState().status === "connected" && get().send[toneId]?.proposedSlot != null) await writeSnapTone(toneId);
 }
 
+const toneSource = (toneId: number, name: string): ArchiveSource => ({ kind: "tone3000", label: get().records[toneId]?.title ?? name, toneId });
+
 /** SnapTone step 4: write the converted file to the chosen slot, then link the slot to the tone. */
 export async function writeSnapTone(toneId: number): Promise<void> {
   const s = get().send[toneId];
@@ -487,7 +497,7 @@ export async function writeSnapTone(toneId: number): Promise<void> {
   const slot = s.proposedSlot;
   patchSend(toneId, { phase: "writing", step: 4, error: null, progress: 0 });
   try {
-    const stored = await useDevice.getState().uploadSnapTone(slot, s.name, snapToneFile(s.file, linkDevice()), { onProgress: (progress) => patchSend(toneId, { progress }) });
+    const stored = await useDevice.getState().uploadSnapTone(slot, s.name, snapToneFile(s.file, linkDevice()), { onProgress: (progress) => patchSend(toneId, { progress }), source: toneSource(toneId, s.name) });
     const rec = await host.tones.link(toneId, { kind: "snaptone", slot, slotName: stored, device: linkDevice() });
     storeRecord(rec);
     patchSend(toneId, { phase: "linked", step: 5, linkedSlot: slot });
@@ -504,7 +514,7 @@ export async function writeUserIr(toneId: number): Promise<void> {
   const slot = s.proposedSlot;
   patchSend(toneId, { phase: "writing", step: 4, error: null, progress: 0 });
   try {
-    const stored = await useDevice.getState().uploadUserIr(slot, s.name, s.ir.data, { onProgress: (progress) => patchSend(toneId, { progress }) });
+    const stored = await useDevice.getState().uploadUserIr(slot, s.name, s.ir.data, { onProgress: (progress) => patchSend(toneId, { progress }), source: toneSource(toneId, s.name) });
     const rec = await host.tones.link(toneId, { kind: "ir", slot, slotName: stored, device: linkDevice() });
     storeRecord(rec);
     patchSend(toneId, { phase: "linked", step: 5, linkedSlot: slot });

@@ -17,6 +17,7 @@ import type { AudienceHostApi } from "./host/audience";
 import type { BandSyncHostApi } from "./host/band-sync";
 import type { ClickSamplesApi } from "./host/click-samples";
 import type { AlsaSeqHostApi } from "./host/alsa-seq";
+import type { ArchiveApi } from "./host/archive";
 
 export interface HostApi {
   kind: "electron" | "web";
@@ -34,6 +35,7 @@ export interface HostApi {
   audience: AudienceHostApi;
   /** The metronome's own sample files (spec 103). */
   clickSamples: ClickSamplesApi;
+  archive: ArchiveApi;
   /** Band sync (spec 44) is in the desktop app only. The browser build has no server to start. */
   bandSync?: BandSyncHostApi;
   /** Native macOS pairing uses CoreMIDI ports and keeps discovery outside the app process. */

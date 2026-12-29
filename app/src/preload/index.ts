@@ -15,6 +15,7 @@ import { bandSyncApi } from "./band-sync";
 import { invoke } from "./invoke";
 import { clickSamplesApi } from "./click-samples";
 import { alsaSeqApi } from "./alsa-seq";
+import { archiveApi } from "./archive";
 
 const host: HostApi = {
   kind: "electron",
@@ -31,6 +32,7 @@ const host: HostApi = {
   log: logApi,
   audience: audienceApi,
   clickSamples: clickSamplesApi,
+  archive: archiveApi,
   bandSync: bandSyncApi,
   ...(process.platform === "darwin"
     ? {

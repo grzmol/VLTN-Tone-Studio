@@ -36,6 +36,18 @@ Tone Studio numbers GP-5 and GP-50 SnapTones from 1, as Valeton Suite does: fact
 
 A GP-5 doesn't keep a preset whose NS block uses an empty user SnapTone. It stores SnapTone 1 instead and turns the NS block off. Tone Studio then saves the preset as the pedal stored it, and a notice names the SnapTone the pedal had no capture for. Send a capture to that slot in *Tones*, pick it again in the NS block and save. This was seen on one GP-5 after a firmware reinstall, and not yet on a GP-50.
 
+## Copies of User IRs and SnapTones
+
+A pedal lists the names of its User IR and SnapTone slots but can't send their contents back, and a `.prst` file doesn't hold them. So when Tone Studio writes one to a pedal, it also keeps a copy on your computer: the converted data, the slot, the name the pedal shows, the pedal model, the date and where the sound came from.
+
+- The desktop app saves the copies in `pedal-archive/` in its data folder. `files/` holds the data, and equal contents are stored once. `uploads/` holds one small JSON file per write. The browser build keeps them in the browser's storage.
+- Only writes from this version on are kept. Tone Studio can't copy what is already on the pedal, or what you write with Valeton's software.
+- Keep your original WAV and NAM files. The copy is already converted for one pedal model.
+- If a copy can't be saved, the write to the pedal still counts and Tone Studio tells you.
+- Copies are never deleted automatically. Backup and restore don't use them yet.
+- The slot lists in *Tones* mark every slot that has a copy. Tone Studio goes by the slot, the name and the pedal model, because the pedal can't send the contents back to check. If you change a slot in Valeton's software and keep the name, the mark is wrong. Two pedals of the same model aren't told apart either.
+- Writes to the simulated pedal are not kept.
+
 ## GP-200 presets that don't save on Linux
 
 On Linux 6.12 and newer (seen on 6.12, 6.18 and 7.3, now and then on 6.6), a GP-200 can read presets and follow live edits but ignore preset writes, which end with "not verified". Chromium's MIDI code, which the desktop app is built on, hands a long message to Linux's MIDI service (the ALSA sequencer) in pieces, and on these kernels the pieces reach the pedal in several USB packets. The pedal ignores a message that arrives that way. Reads and live edits are short enough to arrive in one piece most of the time. Firefox hands a message over whole, so the browser build works in Firefox; Chrome and Edge have the same problem as the desktop app.

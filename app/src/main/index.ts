@@ -18,6 +18,7 @@ import { registerUpdateIpc } from "./ipc/update";
 import { registerGp200CatalogIpc } from "./ipc/gp200-catalog";
 import { registerLogIpc } from "./ipc/log";
 import { registerClickSamplesIpc } from "./ipc/click-samples";
+import { registerArchiveIpc } from "./ipc/archive";
 import type { AppEvent } from "@shared/ipc";
 import { registerBluetoothSetupIpc } from "./bluetooth-setup";
 import { registerAlsaSeqIpc } from "./ipc/alsa-seq";
@@ -311,6 +312,7 @@ app.whenReady().then(async () => {
   const alsaSeq = process.platform === "linux" ? registerAlsaSeqIpc(getWindow) : null;
   registerLogIpc(getWindow);
   registerClickSamplesIpc();
+  registerArchiveIpc();
   registerAppIpc(getWindow);
   registerFilesIpc(getWindow);
   registerTonesIpc(getWindow);
