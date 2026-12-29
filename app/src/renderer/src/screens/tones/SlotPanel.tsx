@@ -335,7 +335,7 @@ function SlotCell({
             >
               {!empty && (kind === "ir" ? <Cab name="IR" ir className="w-[54px] flex-none" /> : <Capture name="" className="w-[38px] flex-none" />)}
               <span className="flex max-w-full items-baseline gap-1">
-                <span className="flex-none font-semibold text-silkscreen-3 tabular-nums">{kind === "ir" ? slot.slot + 1 : slot.slot}</span>
+                <span className="flex-none font-semibold text-silkscreen-3 tabular-nums">{kind === "ir" ? slot.slot + 1 : snapToneNumber(profile.key, slot.slot)}</span>
                 {(target || !empty) && (
                   <span className={cn("truncate font-semibold", target ? "text-lamp" : "text-silkscreen")}>{empty ? "Proposed" : slot.name}</span>
                 )}
