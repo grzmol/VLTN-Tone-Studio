@@ -64,6 +64,7 @@ Bugs and ideas are welcome in [Issues](https://github.com/grzmol/VLTN-Tone-Studi
 ## Every knob. Live.
 
 Turn a knob on screen and you hear it on the pedal right away, with a loupe that shows the knob you are turning.<br>
+The chain at the top names every block and groups them: before the amp, amp and cab, after the amp. Click one to go to it.<br>
 Nothing is saved until you say so. Compare with the saved preset, undo, and drag pedals into a new order.<br>
 Every effect is a 3D model of the real pedal, with its own colour, size and lettering, and patch cables join them. The gear stands in a studio, a room or on a stage: pick one at the top right.
 
@@ -320,18 +321,18 @@ The next song loads while the current one plays, so songs join without a gap, or
 
 <br>
 
-<img src="assets/perform-library.png" alt="Saved songs and the Friday set playlist" width="100%">
+<img src="assets/perform-library.png" alt="Saved songs with key, BPM and length, beside the Friday set playlist" width="100%">
 
 <br>
 <br>
 
-The Play view shows the gear of the preset your pedal plays, next to the lyrics and chords.<br>
+The Play view shows the gear of the preset your pedal plays, the lyrics with chords, and the mix. Play, tempo and the song's sections stay in a bar at the bottom.<br>
 Play at 50 to 150% speed, shift the pitch, set a capo, and send the click to its own output for in-ear monitors.<br>
 The metronome and the one-bar count-in can be a click, sticks, a hi-hat, a rock beat or your own drum samples, or go out as MIDI notes to a drum plugin.
 
 <br>
 
-<img src="assets/perform-play.png" alt="The Play view: sections, the gear of the preset on the pedal, and the lyrics with chords" width="100%">
+<img src="assets/perform-play.png" alt="The Play view: the gear of the preset on the pedal, the lyrics with chords, the mix, and the sections on a timeline" width="100%">
 
 <br>
 <br>
