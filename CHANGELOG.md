@@ -4,6 +4,8 @@ All notable changes to VLTN Tone Studio. Versions match `app/package.json` and t
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-11
+
 ### Added
 - **Tone Studio keeps a copy of every User IR and SnapTone it writes** (idea by [@donpark2000](https://github.com/donpark2000)). A pedal can't send these back, so until now a factory reset lost them unless you still had the files. Each copy is saved with its slot, name, pedal model and source. This covers tones from TONE3000, your own WAV and NAM files and the capture editor. In *Tones › On your pedal* a small box icon marks the slots that have a copy, and the tooltip says where it came from. Backups don't include the copies yet. See [Devices](docs/DEVICES.md#copies-of-user-irs-and-snaptones).
 - **GP-200 preset writes that work on Linux** (experimental, off by default). On Linux 6.12 and newer the desktop app's built-in browser engine can send a long message in pieces that reach the pedal in several USB packets, and the GP-200 ignores such a message, so preset writes end with "not verified". *Settings › GP-200: send each message in one piece* hands each message to Linux's MIDI service whole instead, as Firefox does; replies still come the usual way. Desktop app on Linux only ([GP-200 presets that don't save on Linux](docs/DEVICES.md#gp-200-presets-that-dont-save-on-linux)).
@@ -14,6 +16,10 @@ All notable changes to VLTN Tone Studio. Versions match `app/package.json` and t
 - **The session log shows every frame of a multi-frame reply** (#136), as "Pedal: frame 1 of 5", not only the last one.
 - **GP-150 preset numbers after overwriting presets** (#140). The Library and the preset bar showed the right names under the wrong slot numbers, so the arrows in the Rig jumped to other presets. Slots now follow the order of the pedal's list.
 - **GP-200 read-backs after a preset write are no longer sent twice.** The wait for the pedal's reply started before the one-second pause that follows a write, so it ran out just as the read-back went out. Each write then asked again, and the session log showed "No reply to read slot … (try 2)" every time, even when the pedal was fine.
+
+### Security
+- **Library backup restore uses node-tar 8.1.7.** Every published node-tar advisory up to 8.0.1 is fixed, among them the decompression limits and the unbounded memory use on a crafted archive. Restoring and inspecting a backup read the archive entry by entry and still check each file against the manifest before it is written.
+- **cross-spawn 7.1.2** replaces 7.0.6 in the build toolchain (a critical advisory in 7.0.0 to 7.1.0). It is not part of the app that ships.
 
 ## [1.0.0] - 2026-11-20
 
@@ -339,6 +345,7 @@ All notable changes to VLTN Tone Studio. Versions match `app/package.json` and t
 - TONE3000 sign-in, tone lists and downloads.
 - Release builds for macOS (`.dmg`), Windows (NSIS) and Linux (AppImage, `.deb`).
 
+[1.1.0]: https://github.com/grzmol/VLTN-Tone-Studio/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/grzmol/VLTN-Tone-Studio/compare/v0.9.0...v1.0.0
 [0.9.0]: https://github.com/grzmol/VLTN-Tone-Studio/compare/v0.8.1...v0.9.0
 [0.8.1]: https://github.com/grzmol/VLTN-Tone-Studio/compare/v0.8.0...v0.8.1
