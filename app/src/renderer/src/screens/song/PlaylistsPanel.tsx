@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { MoreActions } from "@/components/ui/more-actions";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -108,34 +109,38 @@ export function PlaylistsPanel() {
         }
       }}
     >
-      <h2 className="font-semibold">Playlists / live sets</h2>
-      <div className="flex flex-wrap gap-2">
-        <input
-          aria-label="New playlist name"
-          placeholder="New playlist name"
-          className={field}
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") create();
-          }}
-        />
-        <select aria-label="New playlist kind" className={field} value={kind} onChange={(e) => setKind(e.target.value as "static" | "smart")}>
-          <option value="static">Playlist</option>
-          <option value="smart">Smart playlist (by rules)</option>
+      <h2 className="text-[15px] font-semibold">Playlists / live sets</h2>
+      <div className="flex flex-wrap items-center gap-2">
+        <select aria-label="Playlist" className={field + " min-w-0 flex-1"} value={selected} onChange={(e) => choose(e.target.value)}>
+          <option value="">Select a playlist…</option>
+          {library.index.playlists.map((p) => (
+            <option value={p.id} key={p.id}>
+              {p.name} ({p.smart ? "smart" : p.songs.length})
+            </option>
+          ))}
         </select>
-        <Button disabled={!name.trim() || library.busy} onClick={create}>
-          Create playlist
-        </Button>
+        <MoreActions label="New playlist">
+          <div className="flex flex-wrap gap-2">
+            <input
+              aria-label="New playlist name"
+              placeholder="New playlist name"
+              className={field}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") create();
+              }}
+            />
+            <select aria-label="New playlist kind" className={field} value={kind} onChange={(e) => setKind(e.target.value as "static" | "smart")}>
+              <option value="static">Playlist</option>
+              <option value="smart">Smart playlist (by rules)</option>
+            </select>
+            <Button size="sm" variant="secondary" disabled={!name.trim() || library.busy} onClick={create}>
+              Create playlist
+            </Button>
+          </div>
+        </MoreActions>
       </div>
-      <select aria-label="Playlist" className={field + " w-full"} value={selected} onChange={(e) => choose(e.target.value)}>
-        <option value="">Select a playlist…</option>
-        {library.index.playlists.map((p) => (
-          <option value={p.id} key={p.id}>
-            {p.name} ({p.smart ? "smart" : p.songs.length})
-          </option>
-        ))}
-      </select>
       {playlist && (
         <>
           <div className="flex flex-wrap gap-2">
@@ -162,7 +167,7 @@ export function PlaylistsPanel() {
                 />
               )
             )}
-            <Button variant="outline" disabled={library.busy} onClick={() => setConfirm("playlist:" + playlist.id)}>
+            <Button size="sm" variant="ghost" disabled={library.busy} onClick={() => setConfirm("playlist:" + playlist.id)}>
               Delete playlist…
             </Button>
           </div>
@@ -180,7 +185,7 @@ export function PlaylistsPanel() {
               >
                 Confirm delete playlist
               </Button>
-              <Button variant="outline" onClick={() => setConfirm("")}>
+              <Button size="sm" variant="ghost" onClick={() => setConfirm("")}>
                 Keep playlist
               </Button>
             </div>
@@ -191,10 +196,10 @@ export function PlaylistsPanel() {
             draft && (
               <>
                 <div className="flex flex-wrap items-center gap-2">
-                  <Button disabled={!dirty || library.busy} onClick={() => void save()}>
+                  <Button size="sm" variant="secondary" disabled={!dirty || library.busy} onClick={() => void save()}>
                     Save playlist
                   </Button>
-                  <Button variant="outline" disabled={!dirty} onClick={() => setEdits(null)}>
+                  <Button size="sm" variant="ghost" disabled={!dirty} onClick={() => setEdits(null)}>
                     Discard changes
                   </Button>
                   <span className="text-sm">{dirty ? "Unsaved changes" : "Saved"}</span>

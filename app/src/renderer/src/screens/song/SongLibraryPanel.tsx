@@ -4,6 +4,7 @@ import { useSong } from "@/song/store";
 import { useSongLibrary } from "@/song/library";
 import { isRunning, jobLine, useAnalysisJob, useJobClock } from "@/song/analysis/analysis-job";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { HelpNote } from "@/components/ui/help-note";
 import { host } from "@/host";
 import { LibraryBrowser } from "./LibraryBrowser";
 import { QueuePanel } from "./QueuePanel";
@@ -30,26 +31,28 @@ export function SongLibraryPanel({ onPick }: { onPick(): void }) {
   }, [source, saved?.title, saved?.artist]);
   if (!host.song.library) return <p>Use the desktop app to save songs and audio for offline performances.</p>;
   return (
-    <section aria-label="Saved songs and playlists" className="flex min-h-0 flex-1 flex-col gap-4 overflow-auto p-2">
-      <div className="panel rounded-xl p-4">
-        <h2 className="font-semibold">Save the current song</h2>
-        <p className="text-sm text-silkscreen-3">
-          Stores a local copy of the audio and stems, lyrics, chord chart, MIDI cues and performance settings. Save again after making changes. Load song starts
-          paused; Play playlist runs the whole set in order.
-        </p>
-        <div className="mt-3 flex flex-wrap gap-3">
+    <section aria-label="Saved songs and playlists" className="flex min-h-0 flex-1 flex-col gap-4 overflow-auto pb-4">
+      <div className="panel flex flex-wrap items-center gap-3 rounded-xl px-4 py-3">
+        <h2 className="text-[15px] font-semibold">Save the current song</h2>
+        <div className="ml-auto flex flex-wrap items-center gap-2">
           <input aria-label="Song title" placeholder="Song title" className={field} value={title} onChange={(e) => setTitle(e.target.value)} />
           <input aria-label="Song artist" placeholder="Artist" className={field} value={artist} onChange={(e) => setArtist(e.target.value)} />
-          <Button
+          <Button variant="secondary"
             disabled={!source || !title.trim() || library.busy || ["splitting", "model", "decoding"].includes(status.kind)}
             onClick={() => void library.save(title, artist)}
           >
             {saved ? "Save song changes" : "Save song to library"}
           </Button>
-          <Button variant="outline" disabled={library.busy} onClick={onPick}>
+          <Button variant="ghost" disabled={library.busy} onClick={onPick}>
             Import audio…
           </Button>
         </div>
+        <HelpNote label="What is saved">
+          <p>
+            Stores a local copy of the audio and stems, lyrics, chord chart, MIDI cues and performance settings. Save again after making changes. Load song starts
+            paused; Play playlist runs the whole set in order.
+          </p>
+        </HelpNote>
       </div>
       <Dialog open={!!library.backupPreview} onOpenChange={(open) => !open && void library.finishRestore(null)}>
         <DialogContent>
@@ -88,16 +91,16 @@ export function SongLibraryPanel({ onPick }: { onPick(): void }) {
           {library.error}
         </p>
       )}
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid gap-6 min-[1100px]:grid-cols-[minmax(0,1fr)_380px]">
         <LibraryBrowser />
-        <div className="space-y-5">
-          <QueuePanel />
+        <div className="space-y-3">
           <PlaylistsPanel />
+          <QueuePanel />
           <PlayHistory />
         </div>
       </div>
       <section aria-label="Portable library backup" className="space-y-3 panel rounded-xl p-4">
-        <h2 className="font-semibold">Portable library backup</h2>
+        <h2 className="text-[15px] font-semibold">Portable library backup</h2>
         <p className="text-sm text-silkscreen-3">
           Export all saved songs, source audio, stems, charts, lyrics, key/mix settings and playlists into one compressed archive. Save the current song first
           to include new audio or stems. Current edits to an already-saved song are included automatically.

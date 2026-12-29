@@ -15,6 +15,7 @@ All notable changes to VLTN Tone Studio. Versions match `app/package.json` and t
 - **Song matches the new look.** Stems has a coloured lane and a mixer channel with a fader for each stem, Tone match shows the proposed amp, cab and pedals, Performance shows the preset the pedal plays, and saved songs have a tile in their own colour. The song list now comes before the library backup.
 - **A calmer, sharper interface.** Flat graphite surfaces replace the glass panels and coloured glow, so the gear stands out. Text uses one typeface (Geist, shipped with the app), and buttons, lists, checkboxes and fields look the same on every screen.
 - **The Rig names every block.** The chain bar shows **Before the amp**, **Amp & cab** and **After the amp** as three framed groups on every pedal, with the type, model and picture of each block; a click selects a block, one on a group's name opens it. The header takes one row, the pedals are larger, and the metronome volume moved into the tempo menu.
+- **Song keeps its transport in view.** Play, rewind, tempo and metronome stay at the bottom of Songs & playlists and Performance, with the song's sections laid out on a timeline. Songs are a table with key, BPM and length beside the playlist, and Performance shows the gear, the lyrics and the mix side by side. Actions used less often moved into the **⋯** menus.
 
 ### Fixed
 - **Stage mode follows the song again.** The lyrics in Performance stayed at the first line after stage mode opened, until the text size changed.

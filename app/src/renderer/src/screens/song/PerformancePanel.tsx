@@ -57,8 +57,9 @@ import { effectiveMute, noTrackNote, practiceSet, readCountsAs, usePracticeMute,
 import { PracticeMuteBanner, PracticeMuteMenu } from "./PracticeMute";
 import { useDevice } from "@/state/device";
 import { PedalScene } from "./PedalScene";
+import { cn } from "@/lib/utils";
+import { createPortal } from "react-dom";
 import { StageView } from "./StageView";
-import { SectionStrip } from "./SectionStrip";
 import { SectionEditor } from "./SectionEditor";
 import type { ChartView } from "@shared/song-library";
 import { RemoteControlSettings } from "./RemoteControlSettings";
@@ -103,7 +104,7 @@ function readGlobalMetronome(): MetronomeMode {
 const NO_TRACKS: Record<string, TrackInfo> = {};
 
 /** `shown` is false while another Song tab is up: the session keeps playing, but its view keys do nothing (see `PerformanceSession.shown`). */
-export function PerformancePanel({ shown = true }: { shown?: boolean }) {
+export function PerformancePanel({ shown = true, transportSlot }: { shown?: boolean; transportSlot?: HTMLElement | null }) {
   const source = useSong((s) => s.source);
   const generation = useMemo(() => ++sessionId, [source]);
   const [stage, setStage] = useState(false);
@@ -117,11 +118,22 @@ export function PerformancePanel({ shown = true }: { shown?: boolean }) {
     },
     [],
   );
-  return <PerformanceView key={generation} stage={stage} setStage={setStage} shown={shown} />;
+  return <PerformanceView key={generation} stage={stage} setStage={setStage} shown={shown} transportSlot={transportSlot} />;
 }
 
 /** Composes the performance screen. The MIDI session, scheduler and transport live in `PerformanceSession`. */
-function PerformanceView({ stage, setStage, shown }: { stage: boolean; setStage: (value: boolean) => void; shown: boolean }) {
+function PerformanceView({
+  stage,
+  setStage,
+  shown,
+  transportSlot,
+}: {
+  stage: boolean;
+  setStage: (value: boolean) => void;
+  shown: boolean;
+  /** Where the Song screen shows the transport, so that it stays in place on every view. Without one it is part of the panel. */
+  transportSlot?: HTMLElement | null;
+}) {
   const bluetooth = useBluetooth((s) => s.connection);
   const midiConfig = useMidiConfiguration();
   const source = useSong((s) => s.source),
@@ -639,11 +651,61 @@ function PerformanceView({ stage, setStage, shown }: { stage: boolean; setStage:
   /** A view's wrapper shows only when it is selected and stage mode is off. Stage mode hides every view except the reader. */
   const shownView = (name: ViewName) => (!stage && view === name ? "contents" : "none");
 
+  const transport = (
+    <div style={{ display: stage ? "none" : "contents" }}>
+      <PerformanceTransport
+        session={session}
+        stage={stage}
+        bpm={bpm}
+        onBpm={(value) => changeTempo(value, "manual")}
+        onDetect={() => detectTempo(false)}
+        detectDisabled={!source || playing || library.playlistPlaying || !!library.busy || analysis.step !== null}
+        detecting={analysis.detecting}
+        beatHint={typedTempo ? { bpm, onFind: findBeat } : undefined}
+        metronome={{
+          metronome,
+          onMetronome: setMetronome,
+          firstBeat,
+          onFirstBeat: setFirstBeat,
+          beats,
+          onBeats: (value) => changeBeats(value),
+          volume,
+          onVolume: setVolume,
+          lead,
+          onLead: setLeadOwn,
+          leadDefaults,
+          onLeadDefault: setLeadDefault,
+          soundOwn,
+          onSoundOwn: setSoundOwn,
+          soundDefaults,
+          onSoundDefaults: setSoundDefault,
+        }}
+        onTap={tap}
+        onSaveSections={saveSectionDefaults}
+      />
+    </div>
+  );
+
   return (
-    <section className="panel flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto rounded-xl p-5" aria-label="Performance">
+    <section className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pb-3" aria-label="Performance">
+      {transportSlot ? createPortal(transport, transportSlot) : transport}
       <div style={{ display: stage ? "none" : "contents" }}>
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex shrink-0 items-center justify-between gap-3">
           <PerformanceViewSwitcher view={view} onView={chooseView} />
+          {source || analysis.step || analysis.detecting || analysis.message ? (
+            <p className="flex min-w-0 flex-1 items-center justify-end gap-2 text-sm text-silkscreen-3" role="status">
+              <span className="truncate">{analysis.detecting ? "Detecting…" : analysis.step ? `Analysing the song: ${analysis.step}…` : analysis.message}</span>
+              {analysis.step || analysis.detecting ? (
+                <Button variant="outline" size="sm" onClick={analysis.cancel}>
+                  Cancel
+                </Button>
+              ) : (
+                <Button variant="outline" size="sm" disabled={!source || playing || library.playlistPlaying || !!library.busy} onClick={() => detectTempo(true)}>
+                  Analyse again
+                </Button>
+              )}
+            </p>
+          ) : null}
           <Button variant="outline" onClick={() => setStage(true)}>
             Enter stage mode
           </Button>
@@ -671,59 +733,15 @@ function PerformanceView({ stage, setStage, shown }: { stage: boolean; setStage:
             ))}
           </p>
         ))}
-        {source || analysis.step || analysis.detecting || analysis.message ? (
-          <p className="flex flex-wrap items-center gap-2 text-xs" role="status">
-            <span>{analysis.detecting ? "Detecting…" : analysis.step ? `Analysing the song: ${analysis.step}…` : analysis.message}</span>
-            {analysis.step || analysis.detecting ? (
-              <Button variant="outline" size="sm" onClick={analysis.cancel}>
-                Cancel
-              </Button>
-            ) : (
-              <Button variant="outline" size="sm" disabled={!source || playing || library.playlistPlaying || !!library.busy} onClick={() => detectTempo(true)}>
-                Analyse again
-              </Button>
-            )}
-          </p>
-        ) : null}
-        <PerformanceTransport
-          session={session}
-          stage={stage}
-          bpm={bpm}
-          onBpm={(value) => changeTempo(value, "manual")}
-          onDetect={() => detectTempo(false)}
-          detectDisabled={!source || playing || library.playlistPlaying || !!library.busy || analysis.step !== null}
-          detecting={analysis.detecting}
-          beatHint={typedTempo ? { bpm, onFind: findBeat } : undefined}
-          metronome={{
-            metronome,
-            onMetronome: setMetronome,
-            firstBeat,
-            onFirstBeat: setFirstBeat,
-            beats,
-            onBeats: (value) => changeBeats(value),
-            volume,
-            onVolume: setVolume,
-            lead,
-            onLead: setLeadOwn,
-            leadDefaults,
-            onLeadDefault: setLeadDefault,
-            soundOwn,
-            onSoundOwn: setSoundOwn,
-            soundDefaults,
-            onSoundDefaults: setSoundDefault,
-          }}
-          onTap={tap}
-        />
-      </div>
-      <div style={{ display: shownView("play") }}>
-        <SectionStrip session={session} onSaveDefaults={saveSectionDefaults} />
-        <div className="flex justify-end">
-          <PracticeMuteMenu />
-        </div>
       </div>
       <div
-        className={!stage && hasPreset ? "grid-cols-1 gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]" : undefined}
-        style={{ display: stage ? "contents" : view !== "play" ? "none" : hasPreset ? "grid" : "contents" }}
+        className={cn(
+          "min-h-[26rem] flex-1 gap-3 *:min-h-0",
+          hasPreset
+            ? "grid-cols-[minmax(0,2fr)_minmax(0,3fr)_320px] max-[1320px]:grid-cols-[220px_minmax(0,1fr)_300px]"
+            : "grid-cols-[minmax(0,1fr)_320px]",
+        )}
+        style={{ display: stage ? "contents" : view !== "play" ? "none" : "grid" }}
       >
         {!stage && hasPreset && view === "play" && <PedalScene />}
         <StageView
@@ -742,26 +760,30 @@ function PerformanceView({ stage, setStage, shown }: { stage: boolean; setStage:
           pdf={pdfState}
           soloScale={{ storageKey: key, capo, onChange: () => setSoloVersion((v) => v + 1) }}
         />
-      </div>
-      <div style={{ display: shownView("play") }}>
-        <PerformanceMix
-          session={session}
-          stems={stems}
-          tracks={tracks}
-          mix={mix}
-          onMix={setMix}
-          trackBuses={trackBuses}
-          onTrackBus={(name, bus) => setTrackBuses((routes) => ({ ...routes, [name]: bus }))}
-          onTrackInfo={setTrackInfo}
-          partChoices={partChoice}
-          countsAs={countsAs}
-          onCountsAs={(trackKey, value) =>
-            setCountsAs((current) => {
-              const { [trackKey]: _dropped, ...rest } = current;
-              return value === undefined ? rest : { ...rest, [trackKey]: value };
-            })
-          }
-        />
+        <section aria-label="Mix" className={cn("panel flex-col gap-3 overflow-y-auto rounded-xl p-4", stage ? "hidden" : "flex")}>
+          <div className="flex items-center justify-between">
+            <h3 className="text-[15px] font-semibold">Mix</h3>
+            <PracticeMuteMenu />
+          </div>
+          <PerformanceMix
+            session={session}
+            stems={stems}
+            tracks={tracks}
+            mix={mix}
+            onMix={setMix}
+            trackBuses={trackBuses}
+            onTrackBus={(name, bus) => setTrackBuses((routes) => ({ ...routes, [name]: bus }))}
+            onTrackInfo={setTrackInfo}
+            partChoices={partChoice}
+            countsAs={countsAs}
+            onCountsAs={(trackKey, value) =>
+              setCountsAs((current) => {
+                const { [trackKey]: _dropped, ...rest } = current;
+                return value === undefined ? rest : { ...rest, [trackKey]: value };
+              })
+            }
+          />
+        </section>
       </div>
       <div style={{ display: shownView("song") }}>
         <p className="text-xs text-silkscreen-3">Saved with this song.</p>

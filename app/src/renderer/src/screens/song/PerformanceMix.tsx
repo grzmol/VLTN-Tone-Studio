@@ -1,3 +1,4 @@
+import { MoreActions } from "@/components/ui/more-actions";
 import { defaultStemMix, type Mix, type StemMix } from "@/song/stems/mix";
 import type { TrackBuses } from "@/song/stems/player";
 import type { Stems } from "@/song/types";
@@ -22,8 +23,6 @@ function rowName(name: string, stems: Stems | null, info: TrackInfo | undefined)
 }
 
 // One grid for every row, so the columns line up: name, solo, volume, pan, follows pitch, bus and mute groups.
-const ROW_GRID = "grid grid-cols-[minmax(9rem,1.2fr)_auto_minmax(8rem,1fr)_minmax(7rem,0.8fr)_auto_minmax(7rem,auto)_minmax(10rem,auto)] gap-x-3";
-
 /** The mute groups a track belongs to, by key, as the exclusive rule reads them. */
 function groupsOf(tracks: Record<string, TrackInfo>): Record<string, number[]> {
   return Object.fromEntries(Object.entries(tracks).map(([key, info]) => [key, info.muteGroups ?? []]));
@@ -113,7 +112,7 @@ export function PerformanceMix({
           {warning}
         </p>
       )}
-      <div aria-label="Mixer rows" className={`${ROW_GRID} items-center gap-y-2`}>
+      <div aria-label="Mixer rows" className="flex flex-col divide-y divide-seam">
         {player.names.map((name) => {
           const entry: StemMix = mix[name] ?? defaultStemMix();
           const info = tracks[name];
@@ -124,9 +123,9 @@ export function PerformanceMix({
               key={name}
               role="group"
               aria-label={label(name)}
-              className="col-span-full grid grid-cols-subgrid items-center rounded-lg border border-seam px-3 py-2 text-sm"
+              className="flex flex-wrap items-center gap-x-2 gap-y-1 py-2 text-sm"
             >
-              <div className={`flex min-w-0 items-center gap-2 ${off ? "opacity-60" : ""}`}>
+              <div className={`flex min-w-0 flex-1 items-center gap-2 ${off ? "opacity-60" : ""}`}>
                 <span aria-hidden className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: info?.color ?? "#94a3b8" }} />
                 <label className="flex min-w-0 items-center gap-1.5">
                   <input
@@ -148,22 +147,6 @@ export function PerformanceMix({
                   <span className="truncate">{label(name)}</span>
                 </label>
                 {byPractice && <span className="shrink-0 rounded-md border border-led-warn px-1.5 py-0.5 text-xs text-led-warn">Practice</span>}
-                {info?.kind === "user" && onCountsAs && (
-                  <select
-                    aria-label={`${label(name)} counts as`}
-                    className="shrink-0 rounded-md border border-seam bg-transparent px-1 py-0.5 text-xs"
-                    value={countsAs[name] ?? "name"}
-                    onChange={(e) => onCountsAs(name, e.target.value === "name" ? undefined : (e.target.value as CountsAs))}
-                  >
-                    <option value="name">Counts as: by name</option>
-                    {PRACTICE_KINDS.map((kind) => (
-                      <option key={kind} value={kind}>
-                        Counts as: {PRACTICE_LABEL[kind]}
-                      </option>
-                    ))}
-                    <option value="none">Counts as: none</option>
-                  </select>
-                )}
                 {off && <span className="shrink-0 rounded-md border border-seam px-1.5 py-0.5 text-xs text-silkscreen-3">{off}</span>}
               </div>
               <label className="flex items-center gap-1">
@@ -178,25 +161,12 @@ export function PerformanceMix({
                 />
                 Solo
               </label>
-              <div className="flex items-center gap-2">
+              <MoreActions label={`More controls for ${label(name)}`} className="pb-1">
+              <label className="flex basis-full items-center gap-2">
+                Pan
                 <input
-                  aria-label={`${label(name)} volume`}
-                  className="min-w-0 flex-1"
-                  type="range"
-                  min="0"
-                  max="1"
-                  step="0.01"
-                  value={entry.volume}
-                  onChange={(e) => {
-                    const volume = Number(e.target.value);
-                    onMix((m) => ({ ...m, [name]: { ...(m[name] ?? defaultStemMix()), volume } }));
-                  }}
-                />
-                <span className="w-10 shrink-0 text-right tabular-nums">{Math.round(entry.volume * 100)}%</span>
-              </div>
-              <input
                 aria-label={`${label(name)} pan`}
-                className="w-full"
+                className="min-w-0 flex-1"
                 type="range"
                 min="-1"
                 max="1"
@@ -207,6 +177,7 @@ export function PerformanceMix({
                   onMix((m) => ({ ...m, [name]: { ...(m[name] ?? defaultStemMix()), pan } }));
                 }}
               />
+              </label>
               <label className="flex items-center gap-1">
                 <input
                   type="checkbox"
@@ -218,7 +189,7 @@ export function PerformanceMix({
               </label>
               <select
                 aria-label={`${label(name)} bus`}
-                className="w-full field"
+                className="field"
                 value={busOf(name)}
                 onChange={(e) => onTrackBus(name, e.target.value as BusName)}
               >
@@ -249,9 +220,40 @@ export function PerformanceMix({
                     );
                   })}
                 </fieldset>
-              ) : (
-                <span aria-hidden />
-              )}
+              ) : null}
+                {info?.kind === "user" && onCountsAs && (
+                  <select
+                    aria-label={`${label(name)} counts as`}
+                    className="shrink-0 rounded-md border border-seam bg-transparent px-1 py-0.5 text-xs"
+                    value={countsAs[name] ?? "name"}
+                    onChange={(e) => onCountsAs(name, e.target.value === "name" ? undefined : (e.target.value as CountsAs))}
+                  >
+                    <option value="name">Counts as: by name</option>
+                    {PRACTICE_KINDS.map((kind) => (
+                      <option key={kind} value={kind}>
+                        Counts as: {PRACTICE_LABEL[kind]}
+                      </option>
+                    ))}
+                    <option value="none">Counts as: none</option>
+                  </select>
+                )}
+              </MoreActions>
+              <div className="order-last flex basis-full items-center gap-2">
+                <input
+                  aria-label={`${label(name)} volume`}
+                  className="min-w-0 flex-1"
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.01"
+                  value={entry.volume}
+                  onChange={(e) => {
+                    const volume = Number(e.target.value);
+                    onMix((m) => ({ ...m, [name]: { ...(m[name] ?? defaultStemMix()), volume } }));
+                  }}
+                />
+                <span className="w-10 shrink-0 text-right tabular-nums">{Math.round(entry.volume * 100)}%</span>
+              </div>
             </div>
           );
         })}

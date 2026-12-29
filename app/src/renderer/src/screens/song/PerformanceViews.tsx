@@ -53,7 +53,7 @@ export function PerformanceViewSwitcher({ view, onView }: { view: PerformanceVie
     <div
       role="tablist"
       aria-label="Performance view"
-      className="inline-flex w-fit items-center justify-center gap-0.5 rounded-button bg-white/7 p-[3px] text-silkscreen-2"
+      className="inline-flex w-fit items-center justify-center gap-0.5 rounded-button bg-well p-0.5 text-silkscreen-2 shadow-[inset_0_0_0_1px_var(--seam)]"
     >
       {PERFORMANCE_VIEWS.map((item, index) => {
         const selected = item.value === view;
@@ -70,8 +70,8 @@ export function PerformanceViewSwitcher({ view, onView }: { view: PerformanceVie
             onClick={() => onView(item.value)}
             onKeyDown={(event) => onKeyDown(event, index)}
             className={cn(
-              "relative inline-flex h-[30px] items-center justify-center rounded-button border border-transparent px-3.5 text-[12.5px] font-medium whitespace-nowrap text-foreground/60 transition-all hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 focus-visible:outline-ring",
-              selected && "bg-white/17 text-silkscreen shadow-[0_2px_8px_rgb(0_0_0/0.3)]",
+              "relative inline-flex h-7 items-center justify-center rounded-sm border border-transparent px-3.5 text-[13px] font-medium whitespace-nowrap text-foreground/60 transition-all hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 focus-visible:outline-ring",
+              selected && "bg-secondary text-silkscreen",
             )}
           >
             {item.label}

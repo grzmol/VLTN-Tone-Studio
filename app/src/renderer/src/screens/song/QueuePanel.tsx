@@ -1,12 +1,13 @@
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { MoreActions } from "@/components/ui/more-actions";
 import { useSongLibrary } from "@/song/library";
 import { QUEUE_MAX, isEditable, upcoming } from "@/song/queue";
 import { formatTime } from "@/song/stems/mix";
 import { EntryOverrideControls } from "./EntryOverrideControls";
 import { runningSeconds } from "@/song/performance/running-time";
 
-const row = "flex flex-wrap items-center gap-2 rounded border border-seam p-2";
+const row = "flex flex-wrap items-center gap-1 rounded-md py-0.5 pl-2 hover:bg-faceplate-raised";
 
 /** The number of songs in the queue. The limit is named only when the queue is full, since it is not a position. */
 export function queueCount(songs: number): string {
@@ -37,7 +38,7 @@ export function QueuePanel() {
   return (
     <section aria-label="Queue" className="space-y-3 panel rounded-xl p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="font-semibold">Queue</h2>
+        <h2 className="text-[15px] font-semibold">Queue</h2>
         <p className="text-sm text-silkscreen-3">
           {queueCount(library.queue.length)} · {rest.length} to come · {formatTime(remaining)}
         </p>
@@ -70,47 +71,53 @@ export function QueuePanel() {
               <span className="flex-1">
                 {i + 1}. {title(id)}
               </span>
-              <EntryOverrideControls
-                label={`Queue entry ${i + 1}`}
-                value={library.queueOverrides[index] ?? null}
-                disabled={busy}
-                onChange={(next) => edit(library.setQueueOverride(index, next))}
-              />
-              <Button
-                variant="outline"
-                aria-label={`Move queue entry ${i + 1} up`}
-                disabled={busy || !isEditable(state, index - 1)}
-                onClick={() => edit(library.moveInQueue(index, index - 1))}
-              >
-                ↑
-              </Button>
-              <Button
-                variant="outline"
-                aria-label={`Move queue entry ${i + 1} down`}
-                disabled={busy || index + 1 >= library.queue.length}
-                onClick={() => edit(library.moveInQueue(index, index + 1))}
-              >
-                ↓
-              </Button>
-              <Button
-                variant="outline"
-                aria-label={`Move queue entry ${i + 1} to top`}
-                disabled={busy || i === 0}
-                onClick={() => edit(library.moveInQueue(index, library.position + 1))}
-              >
-                To top
-              </Button>
-              <Button
-                variant="outline"
-                aria-label={`Move queue entry ${i + 1} to bottom`}
-                disabled={busy || index === library.queue.length - 1}
-                onClick={() => edit(library.moveInQueue(index, library.queue.length - 1))}
-              >
-                To bottom
-              </Button>
-              <Button variant="outline" aria-label={`Remove queue entry ${i + 1}`} disabled={busy} onClick={() => edit(library.removeFromQueue(index))}>
-                Remove
-              </Button>
+              <MoreActions label={`More actions for queue entry ${i + 1}`} className="pb-2">
+                <EntryOverrideControls
+                  label={`Queue entry ${i + 1}`}
+                  value={library.queueOverrides[index] ?? null}
+                  disabled={busy}
+                  onChange={(next) => edit(library.setQueueOverride(index, next))}
+                />
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  aria-label={`Move queue entry ${i + 1} up`}
+                  disabled={busy || !isEditable(state, index - 1)}
+                  onClick={() => edit(library.moveInQueue(index, index - 1))}
+                >
+                  ↑
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  aria-label={`Move queue entry ${i + 1} down`}
+                  disabled={busy || index + 1 >= library.queue.length}
+                  onClick={() => edit(library.moveInQueue(index, index + 1))}
+                >
+                  ↓
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  aria-label={`Move queue entry ${i + 1} to top`}
+                  disabled={busy || i === 0}
+                  onClick={() => edit(library.moveInQueue(index, library.position + 1))}
+                >
+                  To top
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  aria-label={`Move queue entry ${i + 1} to bottom`}
+                  disabled={busy || index === library.queue.length - 1}
+                  onClick={() => edit(library.moveInQueue(index, library.queue.length - 1))}
+                >
+                  To bottom
+                </Button>
+                <Button size="sm" variant="ghost" aria-label={`Remove queue entry ${i + 1}`} disabled={busy} onClick={() => edit(library.removeFromQueue(index))}>
+                  Remove
+                </Button>
+              </MoreActions>
             </li>
           );
         })}
