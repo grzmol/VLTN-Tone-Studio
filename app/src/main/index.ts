@@ -259,6 +259,7 @@ app.on("open-file", (e, path) => {
 });
 
 app.whenReady().then(async () => {
+  if (!app.isPackaged) app.dock?.setIcon(join(app.getAppPath(), "build/icon.png"));
   // WebMIDI with SysEx in the renderer (src/renderer/src/gp5/), plus audio-only capture for the capture editor's
   // NAM audition (audio interface input). Nothing else is granted; video is always denied.
   // Only our own pages get them (isOwnRenderer): the default session is shared with anything else that loads there.
