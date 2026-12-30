@@ -62,28 +62,30 @@ export function SetlistScreen() {
         </Button>
       </div>
       <div className="grid min-h-0 flex-1 grid-cols-[250px_minmax(0,1fr)] gap-4 px-7 pb-4">
-        <ul aria-label={`${pedalName(device)} setlists`} className="flex min-h-0 flex-col gap-2.5 overflow-auto p-0.5">
-          {lists.map((l) => (
-            <li key={l.id}>
-              <button
-                type="button"
-                aria-current={l.id === current?.id || undefined}
-                onClick={() => useSetlists.getState().select(l.id)}
-                className={cn("block w-full overflow-hidden rounded-xl bg-faceplate text-left shadow-[inset_0_0_0_1px_var(--seam)] hover:bg-faceplate-raised", l.id === current?.id && "bg-faceplate-raised shadow-[0_0_0_2px_var(--silkscreen)]")}
-              >
-                <ItemCover item={l.items[0]} note={l.items.length ? "Not read yet" : "Empty"} className="h-[104px]" />
-                <span className="flex items-baseline gap-3 px-3 py-2">
-                  <span className="flex-1 truncate font-[650] text-silkscreen">{l.name}</span>
-                  <span className="text-xs whitespace-nowrap text-silkscreen-3">{l.items.length === 1 ? "1 preset" : `${l.items.length} presets`}</span>
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
+        {current && (
+          <ul aria-label={`${pedalName(device)} setlists`} className="flex min-h-0 flex-col gap-2.5 overflow-auto p-0.5">
+            {lists.map((l) => (
+              <li key={l.id}>
+                <button
+                  type="button"
+                  aria-current={l.id === current?.id || undefined}
+                  onClick={() => useSetlists.getState().select(l.id)}
+                  className={cn("block w-full overflow-hidden rounded-xl bg-faceplate text-left shadow-[inset_0_0_0_1px_var(--seam)] hover:bg-faceplate-raised", l.id === current?.id && "bg-faceplate-raised shadow-[0_0_0_2px_var(--silkscreen)]")}
+                >
+                  <ItemCover item={l.items[0]} note={l.items.length ? "Not read yet" : "Empty"} className="h-[104px]" />
+                  <span className="flex items-baseline gap-3 px-3 py-2">
+                    <span className="flex-1 truncate font-[650] text-silkscreen">{l.name}</span>
+                    <span className="text-xs whitespace-nowrap text-silkscreen-3">{l.items.length === 1 ? "1 preset" : `${l.items.length} presets`}</span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
         {current ? (
           <Detail key={current.id} list={current} />
         ) : (
-          <Empty className="self-start">
+          <Empty className="col-span-full">
             <EmptyHeader>
               <EmptyTitle>No setlists for the {pedalName(device)} yet</EmptyTitle>
               <EmptyDescription>Make one for a gig, add the presets you need in the order you play them, then step through them in Stage mode.</EmptyDescription>

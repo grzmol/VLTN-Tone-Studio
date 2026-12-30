@@ -19,6 +19,7 @@ All notable changes to VLTN Tone Studio. Versions match `app/package.json` and t
 - **More of your pedal on one screen.** Every screen has the same compact header. Library shows unread and empty slots as short tiles and offers slot actions once something is selected, Tones lists empty SnapTone and IR slots as small numbers under the pictures, and Device and Settings take less scrolling.
 
 ### Fixed
+- **The message on an empty Setlist screen is centred.** It stood to the right, next to an empty list column.
 - **The pedal pictures match the real units.** Each GP model has its own shape, colour, screen, knobs, buttons, footswitches and expression pedal. Before, all of them shared one drawing, and the GP-5 and GP-50 had too many footswitches.
 - **Stage mode follows the song again.** The lyrics in Performance stayed at the first line after stage mode opened, until the text size changed.
 - **The app no longer freezes while the lyrics model downloads.** The download reported every piece it received and redrew the screen each time; it now reports each whole percent once.
