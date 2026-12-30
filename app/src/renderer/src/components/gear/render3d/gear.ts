@@ -306,62 +306,78 @@ function strip({ name, caption, w, h, look, knobs, toggles, foot }: Spec<"strip"
   return g;
 }
 
-function unit({ name, blocks, footswitches, columns, w, h }: Spec<"unit">): T.Group {
-  const g = new T.Group();
-  g.add(box(w, h, 44, 10, 4, physical({ color: "#1b1c20", metalness: 0.4, roughness: 0.45, clearcoat: 0.3 })));
-  put(g, box(w - 1, h - 1, 2.4, 9, 0.6, rubber), 0, 0, -44.2);
-  const isFloorboard = columns > 2;
-  const screenW = isFloorboard ? w * 0.42 : w - 18;
-  const screenY = h / 2 - 48;
-  put(g, box(screenW + 8, 72, 2.4, 5, 1, black), 0, screenY, 1.8);
-  const glass = decal(
-    screenW,
-    62,
+const glow = (color: string, power: number) => physical({ color: "#000", emissive: new T.Color(color), emissiveIntensity: power, roughness: 0.4, envMapIntensity: 0.4 });
+
+function unitScreen({ name, slot, blocks, screen: { w, h } }: Spec<"unit">) {
+  const print = decal(
+    w,
+    h,
     12,
     (c) => {
-      c.fillStyle = "#0b1320";
-      c.fillRect(0, 0, screenW, 62);
-      text(c, name, screenW / 2, 27, 19, screenW - 16, { weight: 700 });
-      const step = (screenW - 14) / blocks.length;
+      c.fillStyle = "#0a1230";
+      c.fillRect(0, 0, w, h);
+      text(c, slot, w * 0.27, h * 0.23, h * 0.36, w * 0.44);
+      c.fillStyle = "#2f9fd0";
+      c.fillRect(0, h * 0.42, w, h * 0.3);
+      text(c, name, w / 2, h * 0.58, h * 0.24, w * 0.9);
+      const step = (w - 6) / blocks.length;
       blocks.forEach((code, i) => {
         c.fillStyle = BLOCK_HEX[code as keyof typeof BLOCK_HEX] ?? "#8e8e93";
-        c.fillRect(7 + i * step, 46, step - 1.8, 6);
+        c.fillRect(3 + i * step, h * 0.82, step - 1.2, h * 0.09);
       });
     },
-    { clearcoat: 1, roughness: 0.12 },
+    { color: "#000", clearcoat: 0.4, roughness: 0.3, envMapIntensity: 0.3 },
   );
-  const lit = glass.material as T.MeshPhysicalMaterial;
+  const lit = print.material as T.MeshPhysicalMaterial;
   lit.emissive = new T.Color("#fff");
   lit.emissiveMap = lit.map;
-  lit.emissiveIntensity = 0.85;
-  put(g, glass, 0, screenY, 2.1);
+  lit.emissiveIntensity = 0.95;
+  return print;
+}
 
-  const dials = isFloorboard ? [-1, 1].flatMap((side) => [0.33, 0.43].map((at) => side * w * at)) : [0];
-  const dialY = isFloorboard ? screenY + 4 : -18;
-  const dialR = isFloorboard ? 9 : 13;
-  const rows = Math.ceil(footswitches / columns);
-  const feet = Array.from({ length: footswitches }, (_, i) => ({
-    x: (((i % columns) + 0.5) / columns - 0.5) * (w - (isFloorboard ? 34 : 30)),
-    y: -h / 2 + 24 + (rows - 1 - Math.floor(i / columns)) * 44,
-  }));
+function expressionPedal(w: number, h: number, grip: "ribs" | "grain") {
+  const g = new T.Group();
+  g.add(box(w, h, 12, 9, 2, physical({ color: "#141416", roughness: 0.6 })));
+  put(g, box(w - 8, h - 8, 3, 6, 1, grip === "grain" ? leather("#101012") : rubber), 0, 0, 2);
+  if (grip === "ribs") for (let y = h / 2 - 16; y > -h / 2 + 12; y -= 9) put(g, box(w - 26, 3, 2, 1.4, 0.6, rubber), 0, y, 3.6);
+  g.rotation.x = -0.05;
+  return g;
+}
+
+function unit(spec: Spec<"unit">): T.Group {
+  const { w, h, body, panel, screen, knobs, buttons, feet, treadle: pedalArea, prints } = spec;
+  const g = new T.Group();
+  const X = (x: number) => x - w / 2;
+  const Y = (y: number) => h / 2 - y;
+  g.add(box(w, h, 40, 7, 3, physical({ color: body, metalness: 0.35, roughness: 0.55, clearcoat: 0.2 })));
+  put(g, box(w - 1, h - 1, 2.4, 6, 0.6, rubber), 0, 0, -40.2);
+  if (panel) put(g, box(panel.w, panel.h, 1.6, 5, 0.5, physical({ color: panel.color, roughness: 0.6, envMapIntensity: 0.45 })), X(panel.x), Y(panel.y), 0.6);
+  const surface = panel ? 0.6 : 0;
+
+  put(g, box(screen.w + 6, screen.h + 6, 2, 3, 0.6, black), X(screen.x), Y(screen.y), surface + 0.8);
+  put(g, unitScreen(spec), X(screen.x), Y(screen.y), surface + 1);
   put(
     g,
-    decal(w - 8, h - 8, 8, (c) => {
-      c.translate(w / 2 - 4, h / 2 - 4);
-      for (const x of dials) contactShadow(c, x, -dialY, dialR);
-      for (const f of feet) contactShadow(c, f.x, -f.y, 11);
+    decal(w - 4, h - 4, 8, (c) => {
+      c.translate(-2, -2);
+      for (const k of knobs) contactShadow(c, k.x, k.y, k.r);
+      for (const f of feet) contactShadow(c, f.x, f.y, f.r);
+      for (const p of prints) text(c, p.text, p.x, p.y, p.size, w, { color: p.color ?? "#d9dade", spacing: p.size * 0.06 });
     }),
     0,
     0,
-    0.12,
+    surface + 0.15,
   );
-  for (const x of dials) put(g, knob(dialR, "chrome"), x, dialY);
-  for (const f of feet) {
-    put(g, footswitch(8), f.x, f.y);
-    placeLed(g, LED_SPOT, f.x, f.y + 17, 0, 1.8);
+  for (const k of knobs) {
+    const dial = put(g, knob(k.r, "black", "#17181b"), X(k.x), Y(k.y), surface);
+    put(dial, box(k.r * 0.12, k.r * 0.5, 0.4, 0.1, 0, physical({ color: "#f2f2f2" })), 0, k.r * 0.55, (dial.userData.top as number) + 0.2);
   }
-  sideJacks(g, w, 14, -22);
-  for (const x of [-1, 1]) for (const y of [-1, 1]) put(g, screw(1.8), x * (w / 2 - 8), y * (h / 2 - 8));
+  for (const b of buttons) put(g, box(b.w, b.h, 4, Math.min(b.w, b.h) / 2, 0.8, b.lit ? glow(b.lit, 0.9) : black), X(b.x), Y(b.y), surface + 3);
+  for (const f of feet) {
+    put(g, turned([[f.r * 0.62, 1.6], [f.r * 0.94, 1.6], [f.r, 0.8], [f.r, 0]], glow(f.ring, 0.9)), X(f.x), Y(f.y));
+    put(g, footswitch(f.r * 0.52), X(f.x), Y(f.y), 1.2);
+  }
+  if (pedalArea) put(g, expressionPedal(pedalArea.w, pedalArea.h, pedalArea.grip), X(pedalArea.x), Y(pedalArea.y), 13);
   return g;
 }
 
