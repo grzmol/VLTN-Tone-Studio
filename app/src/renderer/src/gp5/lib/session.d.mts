@@ -159,8 +159,6 @@ export interface WriteResult {
   acked: number;
   attempts: number;
   verified: boolean;
-  snapToneDropped?: number;
-  stored?: Uint8Array;
 }
 export interface SnapToneUploadResult {
   frames: number;

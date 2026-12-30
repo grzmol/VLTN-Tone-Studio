@@ -2,7 +2,7 @@
 // (state/device.ts) talks only to this interface. Gp5Driver adapts Gp5Session; the GP-200 family gets its own driver.
 import { DEVICE_KEYS, profileFor, type DeviceFamily, type DeviceKey } from "@shared/devices";
 import type { AlsaSeqHostApi } from "@shared/host/alsa-seq";
-import type { BackupEntry, DeviceFeature, ExpEdit, ExpSettings, GlobalEq, GlobalName, GlobalRecord, Globals, PresetWritten, SlotName } from "../device-types";
+import type { BackupEntry, DeviceFeature, ExpEdit, ExpSettings, GlobalEq, GlobalName, GlobalRecord, Globals, SlotName } from "../device-types";
 
 export type { DeviceFeature };
 
@@ -87,7 +87,7 @@ export interface DeviceDriver {
   /** Stored preset of `slot`; may leave another slot active (callers select back). */
   readPreset(slot: number, names: readonly SlotName[]): Promise<Uint8Array>;
   /** Full write, verified by reading it back; `slot` is active afterwards. */
-  writePreset(slot: number, prst: Uint8Array, opts?: ProgressOptions & { attempts?: number }): Promise<PresetWritten | void>;
+  writePreset(slot: number, prst: Uint8Array, opts?: ProgressOptions & { attempts?: number }): Promise<void>;
   rename(slot: number, name: string): Promise<void>;
   backupAll(opts?: ProgressOptions): Promise<BackupEntry[]>;
 

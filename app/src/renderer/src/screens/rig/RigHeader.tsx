@@ -262,9 +262,9 @@ export function RigHeader({ preset, connected }: Props) {
           action={`Write to slot ${profile.slotLabel(target)}`}
           onConfirm={async ({ backupFirst }) => {
             const slot = target;
-            const { snapToneDropped } = await useDevice.getState().saveToSlot(slot);
+            await useDevice.getState().saveToSlot(slot);
             useHistory.getState().clear();
-            notifyWriteDone({ name: preset.name, slot, backedUp: backupFirst, snapToneDropped });
+            notifyWriteDone({ name: preset.name, slot, backedUp: backupFirst });
           }}
         />
       )}

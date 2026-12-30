@@ -58,7 +58,7 @@ test("live edits change the active buffer; savePreset needs confirm", async () =
 });
 
 test("writePreset streams 26 ACKed frames and verifies by read-back", async () => {
-  const { dev, s } = setup({ snapTones: Object.assign(Array(80).fill(""), { 52: "FF CC" }) });
+  const { dev, s } = setup();
   const edited = applyEdits(presets[2], { name: "Written", blocks: { RVB: { params: { 0: 12 } } } });
   const r = await s.writePreset(42, edited, { confirm: true });
   assert.deepEqual(r, { frames: 26, acked: 26, attempts: 1, verified: true });
@@ -95,24 +95,21 @@ test("writePreset names the .prst offsets that read back different", async () =>
   await s.close();
 });
 
-test("writePreset accepts a GP-5 that stores SnapTone 0 for an empty user SnapTone, and says so", async () => {
+test("a GP-5 keeps a preset that uses an empty user SnapTone", async () => {
   const { dev, s } = setup();
   const edited = applyEdits(presets[2], { name: "Capture", blocks: { NS: { fxid: 0x0f000000 + 60, enabled: true } } });
-  const r = await s.writePreset(42, edited, { confirm: true });
-  assert.equal(r.verified, true);
-  assert.equal(r.snapToneDropped, 60);
-  const ns = parsePrst(r.stored).blocks[9];
-  assert.deepEqual([ns.fxid, ns.enabled], [0x0f000000, false]);
-  assert.deepEqual(bodyOf(r.stored), dev.slots[42].body);
+  assert.deepEqual(await s.writePreset(42, edited, { confirm: true }), { frames: 26, acked: 26, attempts: 1, verified: true });
+  assert.deepEqual(dev.slots[42].body, bodyOf(edited));
   await s.close();
 });
 
-test("writePreset keeps a user SnapTone that holds a capture", async () => {
-  const { s } = setup({ snapTones: Object.assign(Array(80).fill(""), { 60: "Mine" }) });
-  const edited = applyEdits(presets[2], { name: "Capture", blocks: { NS: { fxid: 0x0f000000 + 60, enabled: true } } });
-  const r = await s.writePreset(42, edited, { confirm: true });
-  assert.equal(r.snapToneDropped, undefined);
-  assert.equal(r.verified, true);
+test("writePreset fails when the pedal acknowledges the frames but keeps the old preset", async () => {
+  const { s } = setup();
+  const old = applyEdits(presets[2], { blocks: { NS: { fxid: 0x0f000000, enabled: false } } });
+  const edited = applyEdits(old, { blocks: { NS: { fxid: 0x0f000000 + 60, enabled: true } } });
+  await s.identify();
+  s.readCurrentBody = async () => bodyOf(old);
+  await assert.rejects(s.writePreset(42, edited, { confirm: true, attempts: 1 }), (e) => e.code === "verify");
   await s.close();
 });
 

@@ -664,7 +664,7 @@ export const useDevice = create<DeviceState>((set, get) => {
       const prst = name !== undefined && name !== p.name ? editPrst(p.prst, { name }) : p.prst;
       // A full write keeps everything (order, footswitches, tempo and EXP may have been edited without a live command).
       // Saving to another slot carries the unsaved edits along, so the store's guard is told to let it through.
-      return get().writePreset(slot, prst, { discardUnsaved: slot !== p.slot });
+      await get().writePreset(slot, prst, { discardUnsaved: slot !== p.slot });
     },
 
     async rename(slot, name) {
@@ -692,22 +692,19 @@ export const useDevice = create<DeviceState>((set, get) => {
       const label = `Writing slot ${slotLabel(get().device, slot)}`;
       set({ busy: { kind: "write", progress: 0, label } });
       try {
-        const result = await d.writePreset(slot, prst, {
+        await d.writePreset(slot, prst, {
           onProgress: (done, total) => {
             const f = done / total;
             set({ busy: { kind: "write", progress: f, label } });
             opts?.onProgress?.(f);
           },
         });
-        const stored = result?.stored ?? prst;
-        const written = stateOf(slot, stored);
-        await rememberSlots([{ slot, prst: stored }]);
+        const written = stateOf(slot, prst);
+        await rememberSlots([{ slot, prst }]);
         setNames(get().names.map((n) => (n.slot === slot ? { ...n, name: written.name } : n)));
         // writePreset verifies by selecting `slot`, so it is now the active preset.
         set({ slot });
         setPreset(written, written);
-        if (result?.snapToneDropped !== undefined) sessionLog("Warning", `Slot ${slotLabel(get().device, slot)}: the ${pedalName(get().device)} has no capture in ${snapToneLabel(get().device, result.snapToneDropped)} and stored ${snapToneLabel(get().device, 0)}`);
-        return { snapToneDropped: result?.snapToneDropped, stored };
       } catch (e) {
         noteError(e);
         throw e;

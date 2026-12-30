@@ -30,11 +30,15 @@ What Tone Studio does on each pedal. The short list is in the [README](../README
 ² **The Global EQ write** is known only from Valeton's GP-200 editor, so it's behind *Settings › Experimental pedal commands*.<br>
 ³ **Some GP-50 commands sit behind Settings › Experimental pedal commands**: live footswitch, order and tempo changes, expression pedal settings, reading a slot without selecting it, and the pedal's own delete, copy and move. With the switch off, footswitches, order and tempo reach the pedal when you save. The simulator always has them.
 
-## GP-5 SnapTone numbers and empty slots
+## GP-5 SnapTone numbers
 
 Tone Studio numbers GP-5 and GP-50 SnapTones from 1, as Valeton Suite does: factory captures are SnapTone 1–50 and your own are SnapTone 51–80.
 
-A GP-5 doesn't keep a preset whose NS block uses an empty user SnapTone. It stores SnapTone 1 instead and turns the NS block off. Tone Studio then saves the preset as the pedal stored it, and a notice names the SnapTone the pedal had no capture for. Send a capture to that slot in *Tones*, pick it again in the NS block and save. This was seen on one GP-5 after a firmware reinstall, and not yet on a GP-50.
+A GP-5 keeps a preset whose NS block uses an empty user SnapTone exactly as it was sent (checked on one GP-5 on 30 December 2026).
+
+## A GP-5 that stops storing presets
+
+One GP-5 with firmware 1.0.6 acknowledged every preset write and rename but stored none of them, while SnapTone uploads still worked. Tone Studio then reports that the slot didn't match after writing. Turning the pedal off and on didn't help; a factory reset did. On the pedal, press the PARA knob on the main screen and choose *Reset*. The reset erases your presets, settings, SnapTones and User IRs, so make a backup in *Library* first and keep the original SnapTone and IR files.
 
 ## Copies of User IRs and SnapTones
 

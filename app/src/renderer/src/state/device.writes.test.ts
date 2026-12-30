@@ -108,18 +108,6 @@ describe("unsaved edits and other slots (mock gp5)", () => {
     expect(store().lastError).toMatchObject({ code: "verify", message: failure.message });
   });
 
-  it("a write the pedal stored without its SnapTone reports it and keeps the pedal's version", async () => {
-    const sent = store().preset!.prst;
-    const stored = sent.slice();
-    stored[stored.length - 1] ^= 0x01;
-    const spy = vi.spyOn(getDriver()!, "writePreset").mockResolvedValue({ snapToneDropped: 60, stored });
-    const result = await store().writePreset(slotB, sent, { discardUnsaved: true });
-    spy.mockRestore();
-    expect(result.snapToneDropped).toBe(60);
-    expect(store().preset!.prst).toEqual(stored);
-    expect(store().slotHashes.get(slotB)).toBe(await sha256Hex(stored));
-  });
-
   it("writePreset with discardUnsaved writes to another slot with edits pending", async () => {
     await store().selectSlot(slotA);
     editVolume();

@@ -15,7 +15,6 @@
 // Gp5Error("unsafe").
 
 import {
-  BLOCK,
   EXP_FIELDS,
   KIND,
   PATCH_SETTINGS,
@@ -36,8 +35,8 @@ import {
   parseSysex,
   patchSettingByRecord,
 } from "./protocol.mjs";
-import { BODY_OFF, DEVICES, applyEdits, bodyOf, detectDevice, deviceByBodyLength, parsePrst, readName, rebuildPrst, validateFootswitches, validateOrder } from "./prst.mjs";
-import { SNAPTONE, encodeImportSnapTone, isUserSnapToneSlot, sanitizeSnapToneName, sanitizeUserIrName } from "./snaptone.mjs";
+import { BODY_OFF, DEVICES, bodyOf, detectDevice, deviceByBodyLength, rebuildPrst, validateFootswitches, validateOrder } from "./prst.mjs";
+import { encodeImportSnapTone, isUserSnapToneSlot, sanitizeSnapToneName, sanitizeUserIrName } from "./snaptone.mjs";
 import { USER_IR, encodeImportUserIr, isUserIrSlot } from "./userir.mjs";
 
 export const DEFAULT_TIMING = Object.freeze({
@@ -72,18 +71,6 @@ function describeBodyDifferences(sent, got) {
   const listed = offsets.slice(0, LISTED_DIFFERENCES).map((i) => `0x${(BODY_OFF + i).toString(16)} sent ${hexByte(sent[i])} got ${hexByte(got[i])}`);
   const more = offsets.length > LISTED_DIFFERENCES ? `, ${offsets.length - LISTED_DIFFERENCES} more` : "";
   return `${offsets.length} bytes at .prst offsets ${listed.join(", ")}${more}`;
-}
-
-// GP-5 hardware (2026-12-19): a preset whose NS block names an empty user SnapTone is stored with SnapTone 0, and the
-// NS block may be switched off. That read-back is the pedal's own correction, not a failed transfer.
-function snapToneFallback(prst, body) {
-  const slot = parsePrst(prst).blocks[BLOCK.NS].fxid - SNAPTONE.FXID_BASE;
-  if (!isUserSnapToneSlot(slot)) return null;
-  for (const edit of [{ fxid: SNAPTONE.FXID_BASE }, { fxid: SNAPTONE.FXID_BASE, enabled: false }]) {
-    const expected = bodyOf(applyEdits(prst, { blocks: { NS: edit } }));
-    if (!describeBodyDifferences(expected, body)) return slot;
-  }
-  return null;
 }
 
 /**
@@ -541,8 +528,6 @@ export class Gp5Session extends EventTarget {
       const body = await this.readCurrentBody();
       const differences = describeBodyDifferences(want, body);
       if (!differences) return { frames: frames.length, acked, attempts: attempt, verified: true };
-      const dropped = device === "gp5" ? snapToneFallback(prst, body) : null;
-      if (dropped !== null) return { frames: frames.length, acked, attempts: attempt, verified: true, snapToneDropped: dropped, stored: rebuildPrst(readName(prst), body, device) };
       if (attempt >= attempts) throw new Gp5Error("verify", `read-back of slot ${slot} differs from the written preset: ${differences}`);
     }
   }

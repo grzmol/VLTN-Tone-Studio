@@ -21,7 +21,6 @@ All notable changes to VLTN Tone Studio. Versions match `app/package.json` and t
 ### Fixed
 - **Stage mode follows the song again.** The lyrics in Performance stayed at the first line after stage mode opened, until the text size changed.
 - **The app no longer freezes while the lyrics model downloads.** The download reported every piece it received and redrew the screen each time; it now reports each whole percent once.
-- **GP-5 presets that use an empty user SnapTone can be saved.** The GP-5 stores such a preset with the first SnapTone and the NS block off, so every write ended with "The read-back differs from what was sent". Tone Studio now saves the preset as the pedal stored it and says which SnapTone had no capture ([GP-5 SnapTone numbers and empty slots](docs/DEVICES.md#gp-5-snaptone-numbers-and-empty-slots)).
 - **GP-5 and GP-50 SnapTones are numbered from 1**, as in Valeton Suite: factory captures 1–50, your own 51–80.
 - **A failed preset write goes into the session log.** Before, only the write dialog showed it. On a GP-5 or GP-50, a write that reads back different now names the `.prst` offsets that differ, with the byte sent and the byte read back.
 
