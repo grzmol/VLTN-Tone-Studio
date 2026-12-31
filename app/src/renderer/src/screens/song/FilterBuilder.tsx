@@ -4,7 +4,7 @@ import { FILTER_FIELDS, SORT_KEYS, SORT_LABELS, ruleProblem, type FilterField, t
 import type { LibraryFolder } from "@shared/song-library";
 import { readRecentFilters, withRecentFilter, writeRecentFilters } from "@/song/recent-filters";
 
-const field = "rounded border border-seam bg-transparent p-2";
+const field = "field";
 
 const FIELD_LABELS: Record<FilterField, string> = {
   title: "Title",

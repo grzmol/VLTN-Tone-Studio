@@ -67,7 +67,7 @@ export function MidiCueBuilder({
     [editText, setEditText] = useState(""),
     [removed, setRemoved] = useState<{ label: string; undo: () => boolean } | null>(null);
   const macros = useMidiConfiguration((s) => s.macros);
-  const field = "ml-2 rounded border border-seam bg-background p-2";
+  const field = "ml-2 field";
   // On a section, the pickers' lines are written for the section instead of a time.
   const add = (line: string) => {
     if (locked) {

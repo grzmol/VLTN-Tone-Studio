@@ -82,7 +82,7 @@ export function SplitOptions({ className }: { className?: string }) {
                   <span className="text-[12px] font-normal text-silkscreen-3">{m.stems.length} stems</span>
                 </span>
                 <span className="text-[12px] text-pretty text-silkscreen-3">{m.description}</span>
-                <span className="text-[11px] text-silkscreen-2 tabular-nums">{downloadLabel(m, downloaded)}</span>
+                <span className="text-[12px] text-silkscreen-2 tabular-nums">{downloadLabel(m, downloaded)}</span>
               </label>
               {stored && (
                 <Tooltip>

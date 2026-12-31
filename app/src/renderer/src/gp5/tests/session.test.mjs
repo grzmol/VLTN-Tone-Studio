@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { MockGp5 } from "../lib/mock-device.mjs";
-import { applyEdits, convertPrst, parsePrst } from "../lib/prst.mjs";
+import { applyEdits, bodyOf, convertPrst, parsePrst } from "../lib/prst.mjs";
 import { Gp5Session } from "../lib/session.mjs";
 
 const load = (n) => new Uint8Array(readFileSync(new URL(`../fixtures/${n}`, import.meta.url)));
@@ -73,6 +73,52 @@ test("writePreset restarts the stream when a frame is not acknowledged", async (
   assert.equal(r.attempts, 2);
   assert.ok(r.verified);
   assert.equal(dev.slots[7].name, "Retry");
+  await s.close();
+});
+
+test("writePreset names the .prst offsets that read back different", async () => {
+  const { s } = setup();
+  const edited = applyEdits(presets[2], { name: "Differs" });
+  const stored = bodyOf(edited);
+  stored[0x10] ^= 0xff;
+  stored[0x40] ^= 0x01;
+  await s.identify();
+  s.readCurrentBody = async () => stored;
+  await assert.rejects(s.writePreset(42, edited, { confirm: true, attempts: 1 }), (e) => {
+    assert.equal(e.code, "verify");
+    const hex = (v) => v.toString(16).padStart(2, "0");
+    assert.match(e.message, /read-back of slot 42 differs from the written preset: 2 bytes/);
+    assert.ok(e.message.includes(`0x${(0x29 + 0x10).toString(16)} sent ${hex(bodyOf(edited)[0x10])} got ${hex(stored[0x10])}`), e.message);
+    assert.ok(e.message.includes(`0x${(0x29 + 0x40).toString(16)}`), e.message);
+    return true;
+  });
+  await s.close();
+});
+
+test("a GP-5 keeps a preset that uses an empty user SnapTone", async () => {
+  const { dev, s } = setup();
+  const edited = applyEdits(presets[2], { name: "Capture", blocks: { NS: { fxid: 0x0f000000 + 60, enabled: true } } });
+  assert.deepEqual(await s.writePreset(42, edited, { confirm: true }), { frames: 26, acked: 26, attempts: 1, verified: true });
+  assert.deepEqual(dev.slots[42].body, bodyOf(edited));
+  await s.close();
+});
+
+test("writePreset fails when the pedal acknowledges the frames but keeps the old preset", async () => {
+  const { s } = setup();
+  const old = applyEdits(presets[2], { blocks: { NS: { fxid: 0x0f000000, enabled: false } } });
+  const edited = applyEdits(old, { blocks: { NS: { fxid: 0x0f000000 + 60, enabled: true } } });
+  await s.identify();
+  s.readCurrentBody = async () => bodyOf(old);
+  await assert.rejects(s.writePreset(42, edited, { confirm: true, attempts: 1 }), (e) => e.code === "verify");
+  await s.close();
+});
+
+test("writePreset reports a read-back of the wrong length", async () => {
+  const { s } = setup();
+  const edited = applyEdits(presets[2], { name: "Short" });
+  await s.identify();
+  s.readCurrentBody = async () => bodyOf(edited).slice(0, 100);
+  await assert.rejects(s.writePreset(42, edited, { confirm: true, attempts: 1 }), /read back 100 bytes, sent 466/);
   await s.close();
 });
 

@@ -213,7 +213,7 @@ export const PROFILES: Readonly<Record<DeviceKey, DeviceProfile>> = Object.freez
     name: "GP-5",
     usbPids: [0x0184],
     portPattern: /GP-5(?!\d)/i,
-    footswitches: 2,
+    footswitches: 1,
     emptyName: "GP-5",
     prst: gp5Prst("GP-5", 507),
   },
@@ -223,7 +223,7 @@ export const PROFILES: Readonly<Record<DeviceKey, DeviceProfile>> = Object.freez
     name: "GP-50",
     usbPids: [0x018a],
     portPattern: /GP-50(?!\d)/i,
-    footswitches: 4,
+    footswitches: 2,
     emptyName: "GP-50",
     prst: gp5Prst("GP-50", 552),
   },
@@ -241,12 +241,12 @@ export function isDeviceKey(v: unknown): v is DeviceKey {
   return typeof v === "string" && (DEVICE_KEYS as readonly string[]).includes(v);
 }
 
-/**
- * How the app shows a SnapTone slot: the 0-based slot number the pedal protocol uses ("SnapTone 52").
- * The pedal's own on-screen numbering is not confirmed, so this matches the Tones screen.
- */
-export function snapToneLabel(_device: DeviceKey, slot: number): string {
-  return `SnapTone ${slot}`;
+export function snapToneNumber(device: DeviceKey | null, slot: number): number {
+  return device && PROFILES[device].family === "gp5" ? slot + 1 : slot;
+}
+
+export function snapToneLabel(device: DeviceKey | null, slot: number): string {
+  return `SnapTone ${snapToneNumber(device, slot)}`;
 }
 
 export function profileFor(key: DeviceKey): DeviceProfile {

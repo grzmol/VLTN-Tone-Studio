@@ -13,7 +13,7 @@ export function App() {
         expand
         offset={{ bottom: 42, right: 20 }}
         gap={12}
-        toastOptions={{ classNames: { toast: "glass-float !rounded-lg !border-0 !text-[13px]", description: "!text-silkscreen-2 !text-xs" } }}
+        toastOptions={{ classNames: { toast: "panel-float !rounded-lg !border-0 !text-[13px]", description: "!text-silkscreen-2 !text-xs" } }}
       />
     </TooltipProvider>
   );

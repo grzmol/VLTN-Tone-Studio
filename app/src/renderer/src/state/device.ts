@@ -3,7 +3,7 @@
 import { create } from "zustand";
 import { useGp200Catalog } from "@/gp200/app/catalog-store";
 import { host } from "@/host";
-import { deviceForPortName, profileFor, type DeviceProfile } from "@shared/devices";
+import { deviceForPortName, profileFor, snapToneLabel, type DeviceProfile } from "@shared/devices";
 import { pedalOnUsb } from "@shared/host/device";
 import { sha256Hex } from "@shared/host/song";
 import { refineConnectionError, toConnectionError } from "./connection-error";
@@ -705,6 +705,9 @@ export const useDevice = create<DeviceState>((set, get) => {
         // writePreset verifies by selecting `slot`, so it is now the active preset.
         set({ slot });
         setPreset(written, written);
+      } catch (e) {
+        noteError(e);
+        throw e;
       } finally {
         set({ busy: null });
       }
@@ -829,7 +832,7 @@ export const useDevice = create<DeviceState>((set, get) => {
     async renameToneSlot(kind, slot, name) {
       const d = requireDriver();
       if (!get().features.includes("renameToneSlots") || !d.renameToneSlot) throw new Error("This pedal can't rename SnapTones or User IRs from Tone Studio.");
-      const label = kind === "snaptone" ? `Renaming SnapTone ${slot}` : `Renaming User IR ${slot + 1}`;
+      const label = kind === "snaptone" ? `Renaming ${snapToneLabel(get().device, slot)}` : `Renaming User IR ${slot + 1}`;
       const from = (kind === "snaptone" ? get().snapTones : get().userIRs)?.find((s) => s.slot === slot)?.name;
       const send = async () => {
         const stored = await d.renameToneSlot!(kind, slot, name);

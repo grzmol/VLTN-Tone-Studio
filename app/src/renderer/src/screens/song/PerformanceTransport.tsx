@@ -1,6 +1,7 @@
 import { PreparePedalsButton } from "./PreparePedalsButton";
 import { SongPreparationStatus } from "./SongPreparationStatus";
 import { useState } from "react";
+import { PauseIcon, PlayIcon, SkipBackIcon, SlidersHorizontalIcon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useSong } from "@/song/store";
@@ -16,9 +17,10 @@ import { ClickSampleSettings, useClickSampleSync } from "./ClickSampleSettings";
 import { MidiClickSettingsView, useMidiClick } from "./MidiClickSettings";
 import { ClockOverDuration, PositionSlider } from "./PlaybackDisplay";
 import { BeatIndicator } from "./BeatIndicator";
+import { SectionStrip } from "./SectionStrip";
 import { HelpNote } from "@/components/ui/help-note";
 
-const field = "rounded border border-seam bg-transparent p-2";
+const field = "field";
 
 /** A typed value kept within the key's range. Count-in and pre-roll are whole beats or bars. */
 const limit = (key: LeadInKey, text: string): number => {
@@ -43,7 +45,7 @@ export function BpmField({ bpm, disabled, onBpm }: { bpm: number; disabled: bool
   };
   return (
     <input
-      className={field + " w-20"}
+      className={field + " w-[72px]"}
       aria-label="BPM"
       title="Set the recording’s BPM while stopped. Audio speed and cue timestamps stay unchanged."
       type="number"
@@ -102,6 +104,7 @@ export function PerformanceTransport({
   detecting = false,
   beatHint,
   onTap,
+  onSaveSections,
   metronome,
 }: {
   session: PerformanceSession;
@@ -115,6 +118,8 @@ export function PerformanceTransport({
   /** Finds the beat again from the typed tempo. `lock` keeps that tempo exactly. Not shown when not given. */
   beatHint?: { bpm: number; onFind(lock: boolean): void };
   onTap: () => void;
+  /** Saves the live loop choices into the song's sections. */
+  onSaveSections?: () => void;
   metronome: MetronomeSettings;
 }) {
   const library = useSongLibrary();
@@ -135,18 +140,19 @@ export function PerformanceTransport({
   const { firstBeat, onFirstBeat } = metronome;
   // The set is playing, but this song's entry asks to wait for Play, so nothing has started it yet.
   const waitingForPlay = library.playlistPlaying && !playing && library.queueOverrides[library.position]?.autoplay === false;
+  const playLabel = playing ? "Pause" : starting ? "Cancel start" : queued && (library.queue.length > 1 || !!library.playingSet) ? "Play playlist" : "Play song";
   return (
     <>
       {queued && (
-        <div aria-label="Playlist transport" className="flex flex-wrap items-center gap-3 rounded border border-seam p-3">
+        <div aria-label="Playlist transport" className="flex flex-wrap items-center gap-2 border-b border-seam py-2 text-sm">
           <strong>{library.index.songs.find((s) => s.id === source?.libraryId)?.title}</strong>
           <span>
             {library.position + 1} / {library.queue.length}
           </span>
-          <Button variant="outline" disabled={library.busy || library.position <= 0} onClick={() => session.skip(-1)}>
+          <Button size="sm" variant="ghost" disabled={library.busy || library.position <= 0} onClick={() => session.skip(-1)}>
             Previous song
           </Button>
-          <Button variant="outline" disabled={library.busy || library.position + 1 >= library.queue.length} onClick={() => session.skip(1)}>
+          <Button size="sm" variant="ghost" disabled={library.busy || library.position + 1 >= library.queue.length} onClick={() => session.skip(1)}>
             Next song
           </Button>
           <label className="flex items-center gap-2">
@@ -166,7 +172,8 @@ export function PerformanceTransport({
             />
           </label>
           <Button
-            variant="outline"
+            size="sm"
+            variant="ghost"
             disabled={!playing || !library.preparedNext()}
             title="Starts the next song now and fades this one out over the crossfade length. Needs the next song loaded."
             onClick={() => session.crossfadeNext()}
@@ -174,7 +181,8 @@ export function PerformanceTransport({
             Crossfade to next
           </Button>
           <Button
-            variant="outline"
+            size="sm"
+            variant="ghost"
             onClick={() => {
               session.pause();
               library.pausePlaylist();
@@ -192,7 +200,7 @@ export function PerformanceTransport({
                   : "Playlist playing"}{" "}
             · Next: {library.index.songs.find((s) => s.id === library.queue[library.position + 1])?.title ?? "End of set"}
           </span>
-          <div className="w-full">
+          <div className="ml-auto">
             <HelpNote>
               <p>Songs advance automatically while the playlist is playing. MIDI output stays armed for this set while the same device remains connected.</p>
             </HelpNote>
@@ -206,49 +214,44 @@ export function PerformanceTransport({
       )}
       {queued && library.notice === "Playlist finished." && <p role="status">Playlist finished.</p>}
       <SongPreparationStatus session={session} />
-      <div className="flex flex-wrap items-center gap-3">
-        <PreparePedalsButton session={session} />
-        <Button
-          disabled={!player || !!parseError || library.busy}
-          onClick={() => (playing ? session.pause() : starting ? session.cancelStart() : session.startPlayback())}
-        >
-          {playing ? "Pause" : starting ? "Cancel start" : queued && (library.queue.length > 1 || !!library.playingSet) ? "Play playlist" : "Play song"}
-        </Button>
-        <Button variant="outline" disabled={!player || stage} onClick={() => void session.seek(0)}>
-          Rewind
-        </Button>
-        <ClockOverDuration duration={duration} />
-        <PositionSlider label="Song position" duration={duration} onSeek={(value) => void session.seek(value)} />
-        {!source && <span>Open a song in Stems to perform.</span>}
-        <div className="ml-auto flex flex-wrap items-center gap-3 text-sm">
+      <div className="flex items-center gap-6 py-3 max-[1320px]:gap-4">
+        <div className="flex shrink-0 items-center gap-2">
+          <Button variant="ghost" size="icon" title="Rewind" disabled={!player || stage} onClick={() => void session.seek(0)}>
+            <SkipBackIcon aria-hidden />
+            <span className="sr-only">Rewind</span>
+          </Button>
+          <Button
+            size="icon"
+            className="size-11 rounded-full [&_svg]:size-5"
+            title={playLabel}
+            disabled={!player || !!parseError || library.busy}
+            onClick={() => (playing ? session.pause() : starting ? session.cancelStart() : session.startPlayback())}
+          >
+            {playing ? <PauseIcon aria-hidden /> : starting ? <XIcon aria-hidden /> : <PlayIcon aria-hidden />}
+            <span className="sr-only">{playLabel}</span>
+          </Button>
+          <ClockOverDuration duration={duration} className="ml-2 w-[86px] text-sm leading-5 text-silkscreen-2 tabular-nums" />
+        </div>
+        <div className="min-w-0 flex-1">
+          {source ? (
+            <SectionStrip session={session} duration={duration} onSaveDefaults={onSaveSections}>
+              <PositionSlider label="Song position" className="block w-full" duration={duration} onSeek={(value) => void session.seek(value)} />
+            </SectionStrip>
+          ) : (
+            <span className="text-sm text-silkscreen-3">Open a song in Stems to perform.</span>
+          )}
+        </div>
+        <div className="flex shrink-0 flex-col gap-1.5 text-sm text-silkscreen-2 [&>div]:flex [&>div]:items-center [&>div]:gap-2">
+          <div>
           <label>
             Song BPM <BpmField bpm={bpm} disabled={playing} onBpm={onBpm} />
           </label>
-          {onDetect && (
-            <Button variant="outline" disabled={detectDisabled} title="Detect the tempo from the audio" onClick={onDetect}>
-              {detecting ? "Detecting…" : "Detect"}
-            </Button>
-          )}
-          {beatHint && (
-            <>
-              <Button
-                variant="outline"
-                disabled={detectDisabled || playing}
-                title={`Find the beat again from ${beatHint.bpm} BPM, so the click lines up with the recording`}
-                onClick={() => beatHint.onFind(keepExact)}
-              >
-                Find the beat at {beatHint.bpm} BPM
-              </Button>
-              <label className="flex items-center gap-1.5 text-xs">
-                <Checkbox checked={keepExact} onCheckedChange={(value) => setKeepExact(value === true)} />
-                Keep exactly {beatHint.bpm}
-              </label>
-            </>
-          )}
           <Button variant="outline" disabled={playing} title="Tap the tempo (T). Sets the song BPM while stopped." onClick={onTap}>
             Tap tempo
           </Button>
           <BeatIndicator bpm={bpm} beats={metronome.beats} firstBeat={metronome.firstBeat} />
+          </div>
+          <div>
           <label>
             Metronome{" "}
             <select
@@ -266,25 +269,8 @@ export function PerformanceTransport({
               ))}
             </select>
           </label>
-          <label>
-            Sound{" "}
-            <select
-              aria-label="Metronome sound"
-              className={field}
-              value={metronome.soundOwn.sound}
-              onChange={(e) => {
-                if (e.target.value === "" || isClickSound(e.target.value)) metronome.onSoundOwn({ ...metronome.soundOwn, sound: e.target.value });
-              }}
-            >
-              <option value="">Default ({soundLabel(metronome.soundDefaults.sound)})</option>
-              <ClickSoundOptions />
-            </select>
-          </label>
-          <Button type="button" size="sm" variant="outline" aria-label="Listen to the metronome sound" disabled={playing || !player} onClick={() => void player?.previewClicks("metronome")}>
-            Listen
-          </Button>
           <span>
-            Count-in{" "}
+            <span className="sr-only">Count-in</span>
             <select
               aria-label="Count-in bars"
               className={field}
@@ -292,34 +278,91 @@ export function PerformanceTransport({
               value={metronome.lead.countInBars}
               onChange={(e) => metronome.onLead("countInBars", e.target.value === "" ? "" : limit("countInBars", e.target.value))}
             >
-              <option value="">Default ({bars(metronome.leadDefaults.countInBars)})</option>
+              <option value="">Count-in: {bars(metronome.leadDefaults.countInBars)}</option>
               <option value={0}>Off</option>
               <option value={1}>1 bar</option>
               <option value={2}>2 bars</option>
             </select>
           </span>
-          <label>
-            <span className="sr-only">Count-in sound</span>
-            <select
-              aria-label="Count-in sound"
-              className={field}
-              value={metronome.soundOwn.countInSound}
-              onChange={(e) => {
-                if (e.target.value === "" || isCountInSound(e.target.value)) metronome.onSoundOwn({ ...metronome.soundOwn, countInSound: e.target.value });
-              }}
-            >
-              <option value="">Default ({metronome.soundDefaults.countInSound === "same" ? "same as metronome" : soundLabel(metronome.soundDefaults.countInSound)})</option>
-              <option value="same">Same as metronome</option>
-              <ClickSoundOptions />
-            </select>
-          </label>
-          <Button type="button" size="sm" variant="outline" aria-label="Listen to the count-in sound" disabled={playing || !player} onClick={() => void player?.previewClicks("countIn")}>
-            Listen
-          </Button>
-          <details className="relative">
-            <summary className="cursor-pointer">Metronome settings</summary>
-            <div className="absolute right-0 z-20 mt-2 w-72 space-y-3 rounded-xl border border-seam bg-background p-4 shadow-xl">
-              <p>Follows song playback. The count-in, pre-roll and start delay are saved for each song.</p>
+          <details className="group/settings relative">
+            <summary title="Metronome settings" className="grid size-8 cursor-pointer list-none place-items-center rounded-button hover:bg-secondary group-open/settings:bg-secondary [&::-webkit-details-marker]:hidden">
+              <SlidersHorizontalIcon aria-hidden className="size-4" />
+              <span className="sr-only">Metronome settings</span>
+            </summary>
+            <div className="panel-float absolute right-0 bottom-full z-30 mb-3 max-h-[65vh] w-[440px] space-y-3 overflow-y-auto rounded-xl p-4">
+              <div className="flex flex-wrap items-center gap-2">
+              {onDetect && (
+                <Button variant="outline" disabled={detectDisabled} title="Detect the tempo from the audio" onClick={onDetect}>
+                  {detecting ? "Detecting…" : "Detect"}
+                </Button>
+              )}
+              {beatHint && (
+                <>
+                  <Button
+                    variant="outline"
+                    disabled={detectDisabled || playing}
+                    title={`Find the beat again from ${beatHint.bpm} BPM, so the click lines up with the recording`}
+                    onClick={() => beatHint.onFind(keepExact)}
+                  >
+                    Find the beat at {beatHint.bpm} BPM
+                  </Button>
+                  <label className="flex items-center gap-1.5 text-xs">
+                    <Checkbox checked={keepExact} onCheckedChange={(value) => setKeepExact(value === true)} />
+                    Keep exactly {beatHint.bpm}
+                  </label>
+                </>
+              )}
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+              <label>
+                Sound{" "}
+                <select
+                  aria-label="Metronome sound"
+                  className={field}
+                  value={metronome.soundOwn.sound}
+                  onChange={(e) => {
+                    if (e.target.value === "" || isClickSound(e.target.value)) metronome.onSoundOwn({ ...metronome.soundOwn, sound: e.target.value });
+                  }}
+                >
+                  <option value="">Default ({soundLabel(metronome.soundDefaults.sound)})</option>
+                  <ClickSoundOptions />
+                </select>
+              </label>
+              <Button type="button" size="sm" variant="outline" aria-label="Listen to the metronome sound" disabled={playing || !player} onClick={() => void player?.previewClicks("metronome")}>
+                Listen
+              </Button>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+              <label>
+                Count-in sound{" "}
+                <select
+                  aria-label="Count-in sound"
+                  className={field}
+                  value={metronome.soundOwn.countInSound}
+                  onChange={(e) => {
+                    if (e.target.value === "" || isCountInSound(e.target.value)) metronome.onSoundOwn({ ...metronome.soundOwn, countInSound: e.target.value });
+                  }}
+                >
+                  <option value="">Default ({metronome.soundDefaults.countInSound === "same" ? "same as metronome" : soundLabel(metronome.soundDefaults.countInSound)})</option>
+                  <option value="same">Same as metronome</option>
+                  <ClickSoundOptions />
+                </select>
+              </label>
+              <Button type="button" size="sm" variant="outline" aria-label="Listen to the count-in sound" disabled={playing || !player} onClick={() => void player?.previewClicks("countIn")}>
+                Listen
+              </Button>
+              </div>
+              <label>
+                <input
+                  type="checkbox"
+                  aria-label="MIDI Clock (24 PPQN)"
+                  disabled={tempoOnStart || timecodeOn}
+                  checked={clock}
+                  onChange={(e) => session.setClock(e.target.checked)}
+                />{" "}
+                Send MIDI Clock
+              </label>
+              <p className="text-silkscreen-3">The metronome follows song playback. The count-in, pre-roll and start delay are saved for each song.</p>
               <label className="block">
                 First beat (seconds){" "}
                 <input
@@ -488,16 +531,8 @@ export function PerformanceTransport({
               </HelpNote>
             </div>
           </details>
-          <label>
-            <input
-              type="checkbox"
-              aria-label="MIDI Clock (24 PPQN)"
-              disabled={tempoOnStart || timecodeOn}
-              checked={clock}
-              onChange={(e) => session.setClock(e.target.checked)}
-            />{" "}
-            Send MIDI Clock
-          </label>
+            <PreparePedalsButton session={session} />
+          </div>
         </div>
       </div>
     </>

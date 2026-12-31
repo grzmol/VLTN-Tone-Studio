@@ -8,6 +8,7 @@ import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "@/
 import { Progress } from "@/components/ui/progress";
 import { Spinner } from "@/components/ui/spinner";
 import { Capture } from "@/components/gear";
+import { SCENES } from "@/components/gear/scenes";
 import { notifySuccess } from "@/app/notify";
 import { cn } from "@/lib/utils";
 import { convertToSnapTone } from "@/snaptone/convert";
@@ -15,6 +16,7 @@ import { useTestSignal } from "@/snaptone/signal";
 import { useDevice, usePedalName, usePedalNameOrBoth } from "@/state/device";
 import { DEFAULT_DEVICE, pedalName } from "@/state/device-model";
 import { useNav } from "@/state/nav";
+import { useAppSettings } from "@/screens/device/settings-store";
 import { UseOnGp5 } from "@/screens/tones/SendSteps";
 import { SnapToneSlotPicker, TestSignalNotice } from "@/screens/tones/SnapToneSteps";
 import { CabIrPicker, noCabIrReason } from "@/screens/tones/CabIrPicker";
@@ -34,7 +36,7 @@ function Step({ n, status, title, children }: { n: number; status: StepStatus; t
       <span
         aria-hidden
         className={cn(
-          "grid size-[21px] flex-none place-items-center rounded-full text-[11px] font-bold",
+          "grid size-[21px] flex-none place-items-center rounded-full text-[12px] font-bold",
           status === "done" && "bg-muted text-led-on",
           status === "current" && "text-silkscreen shadow-[inset_0_0_0_1.5px_var(--silkscreen)]",
           status === "pending" && "text-silkscreen-3 shadow-[inset_0_0_0_1px_var(--seam-strong)]",
@@ -59,16 +61,16 @@ const Sub = ({ children }: { children: ReactNode }) => <span className="text-pre
 function Stop({ name, title, sub, lit, caption, image }: { name: string; title: string; sub: string; lit: boolean; caption?: string; image?: string }) {
   return (
     <div className="flex min-w-0 flex-col items-center gap-1 text-center">
-      <Capture name={name} on={lit} caption={caption} image={image} className={cn("w-[34px]", !lit && "brightness-70 saturate-40")} />
-      <b className="text-[11px] font-semibold text-silkscreen">{title}</b>
-      <span className="text-[11px] leading-tight text-balance text-silkscreen-3">{sub}</span>
+      <Capture name={name} on={lit} caption={caption} image={image} className={cn("w-[84px] drop-shadow-[0_6px_6px_rgb(0_0_0/0.5)]", !lit && "brightness-70 saturate-40")} />
+      <b className="text-[12px] font-semibold text-silkscreen">{title}</b>
+      <span className="text-[12px] leading-tight text-balance text-silkscreen-3">{sub}</span>
     </div>
   );
 }
 
 function Hop({ top, bottom, note }: { top: string; bottom: string; note?: string }) {
   return (
-    <div className="flex flex-col items-center gap-0.5 pt-3 text-[11px] whitespace-nowrap text-silkscreen-3">
+    <div className="flex flex-col items-center gap-0.5 pt-3 text-[12px] whitespace-nowrap text-silkscreen-3">
       <ArrowRight className="size-3.5" aria-hidden />
       {top}
       <b className="font-semibold text-silkscreen-2">{bottom}</b>
@@ -101,13 +103,13 @@ export function Pipeline() {
       aria-label={`Make it ${model} ready`}
       className={cn(
         PANEL,
-        "relative col-start-2 row-span-2 row-start-1 flex flex-col overflow-hidden shadow-[var(--glass-shine),0_0_0_1px_rgb(255_255_255/0.2)] min-[1421px]:col-start-3",
+        "relative col-start-2 row-span-2 row-start-1 flex flex-col overflow-hidden shadow-[inset_0_0_0_1px_var(--edge)] min-[1421px]:col-start-3",
         "before:absolute before:inset-x-0 before:top-0 before:h-0.5 before:bg-block-ns",
       )}
     >
       <div className="px-5 pt-4 pb-2">
         <p className="m-0 mb-1 text-[12px] text-silkscreen-2">{model} version · user SnapTone</p>
-        <h2 className="m-0 mb-1.5 text-[24px] leading-[1.1] font-bold tracking-[-0.01em]">Make it {model} ready</h2>
+        <h2 className="m-0 mb-1.5 text-[15px] font-semibold">Make it {model} ready</h2>
         <p className="m-0 text-[12px] text-pretty text-silkscreen-3">Tone Studio turns this capture into a SnapTone the way Valeton Suite does and writes it to the pedal.</p>
       </div>
 
@@ -149,6 +151,7 @@ function Gp5Pipeline({ title, image, versionLabel, info, liteOnly, shaped, expor
   const loaded = useCapture((s) => s.loaded)!;
   const record = useToneRecord();
   const go = useNav((s) => s.go);
+  const background = useAppSettings((s) => s.settings.rigBackground);
   const toneId = loaded.source.kind === "tone" ? Number(loaded.source.ref) : null;
   const device = useDevice((s) => s.device);
   const pedal = usePedalName();
@@ -172,7 +175,11 @@ function Gp5Pipeline({ title, image, versionLabel, info, liteOnly, shaped, expor
 
   return (
     <>
-      <div className="mx-5 grid grid-cols-[1fr_auto_1fr] items-start gap-1 rounded-lg bg-well px-1.5 py-2.5" aria-label="Chain of approximations">
+      <div
+        className="mx-5 grid grid-cols-[1fr_auto_1fr] items-center gap-1 rounded-xl bg-cover bg-bottom px-1.5 pt-4 pb-2.5 [&_b]:text-white [&_span]:text-white/85 [&_b]:[text-shadow:0_1px_4px_#000] [&_span]:[text-shadow:0_1px_4px_#000]"
+        style={{ backgroundImage: `linear-gradient(transparent 45%, rgb(0 0 0 / 0.75)), url(${SCENES[background].url})` }}
+        aria-label="Chain of approximations"
+      >
         <Stop name={title} title={stopTitle} sub={versionLabel} lit caption={isA2 ? "NAM A2" : "NAM A1"} image={image} />
         <Hop top="Tone Studio" bottom="converts" note={cabIr ? `with ${cabIr.name}` : undefined} />
         <Stop name={linkedText ?? "SnapTone"} title="SnapTone" sub={linkedText !== null ? `On your ${pedal}` : "Can't be measured here"} lit={linkedText !== null} />

@@ -35,7 +35,7 @@ import {
   parseSysex,
   patchSettingByRecord,
 } from "./protocol.mjs";
-import { DEVICES, bodyOf, detectDevice, deviceByBodyLength, rebuildPrst, validateFootswitches, validateOrder } from "./prst.mjs";
+import { BODY_OFF, DEVICES, bodyOf, detectDevice, deviceByBodyLength, rebuildPrst, validateFootswitches, validateOrder } from "./prst.mjs";
 import { encodeImportSnapTone, isUserSnapToneSlot, sanitizeSnapToneName, sanitizeUserIrName } from "./snaptone.mjs";
 import { USER_IR, encodeImportUserIr, isUserIrSlot } from "./userir.mjs";
 
@@ -58,6 +58,19 @@ export class Gp5Error extends Error {
     super(message);
     this.code = code; // "timeout" | "length" | "verify" | "unsafe" | "closed"
   }
+}
+
+const LISTED_DIFFERENCES = 16;
+const hexByte = (v) => v.toString(16).padStart(2, "0");
+
+function describeBodyDifferences(sent, got) {
+  if (got.length !== sent.length) return `read back ${got.length} bytes, sent ${sent.length}`;
+  const offsets = [];
+  for (let i = 0; i < sent.length; i++) if (got[i] !== sent[i]) offsets.push(i);
+  if (!offsets.length) return null;
+  const listed = offsets.slice(0, LISTED_DIFFERENCES).map((i) => `0x${(BODY_OFF + i).toString(16)} sent ${hexByte(sent[i])} got ${hexByte(got[i])}`);
+  const more = offsets.length > LISTED_DIFFERENCES ? `, ${offsets.length - LISTED_DIFFERENCES} more` : "";
+  return `${offsets.length} bytes at .prst offsets ${listed.join(", ")}${more}`;
 }
 
 /**
@@ -513,8 +526,9 @@ export class Gp5Session extends EventTarget {
       await this.selectPreset((slot + 1) % 100);
       await this.selectPreset(slot);
       const body = await this.readCurrentBody();
-      if (body.length === want.length && body.every((v, i) => v === want[i])) return { frames: frames.length, acked, attempts: attempt, verified: true };
-      if (attempt >= attempts) throw new Gp5Error("verify", `read-back of slot ${slot} differs from the written preset`);
+      const differences = describeBodyDifferences(want, body);
+      if (!differences) return { frames: frames.length, acked, attempts: attempt, verified: true };
+      if (attempt >= attempts) throw new Gp5Error("verify", `read-back of slot ${slot} differs from the written preset: ${differences}`);
     }
   }
 

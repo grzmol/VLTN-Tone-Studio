@@ -5,6 +5,8 @@ import { HEAD_TEMPLATES, HEAD_VIEW } from "./amp-heads";
 import { GearFrame, type Control } from "./controls";
 import { formatValue } from "./knob-math";
 import { Defs, T } from "./parts";
+import type { GearSpec } from "./render3d/spec";
+import { spotsOf } from "./render3d/spots-of";
 import { paramTitle, type GearBaseProps } from "./types";
 
 export interface AmpProps extends GearBaseProps {
@@ -29,11 +31,14 @@ export function AmpHead({ name, type, origin, on = true, knobs = [], interactive
       disabled={disabled}
       className={className}
       style={style}
+      isOn={on}
+      focus={focus}
       render={(id, active) => {
         const f = look;
         const voice = voiceFor(type);
         const ks = knobs.filter((k) => !k.toggle).slice(0, 7);
-        if (f.template !== "classic") return HEAD_TEMPLATES[f.template]({ id, name, f, voice, on, ks, focusId: active ?? focus, onKnobChange });
+        const spec: GearSpec = { kind: "amp", name, look: f, knobs: ks.map((k) => ({ id: k.id, label: paramTitle(k.label) })) };
+        if (f.template !== "classic") return { ...HEAD_TEMPLATES[f.template]({ id, name, f, voice, on, ks, focusId: active ?? focus, onKnobChange }), spec };
         const top = f.layout === "top";
         const plateY = top ? 12 : 63;
         const clothY = top ? 64 : 17;
@@ -83,7 +88,7 @@ export function AmpHead({ name, type, origin, on = true, knobs = [], interactive
             <CornerCaps id={id} x={2} y={8} w={236} h={106} s={0.62} />
           </>
         );
-        return { art, controls };
+        return { art, controls, spec };
       }}
     />
   );
@@ -95,10 +100,12 @@ export interface CabProps extends Pick<GearBaseProps, "name" | "className" | "st
   origin?: string;
   /** The amp it stands under: a stack is dressed alike (tolex, cloth, piping) */
   match?: { name: string; origin?: string; type?: string };
+  /** The cab on the stage, not a thumbnail */
+  large?: boolean;
 }
 
 /** Speaker cabinet. A 4x12 (also the default for a cab that names no speakers) is a tall quad with a handle and casters; 1x and 2x cabs are lower. Dressed like its amp. */
-export function Cab({ name, ir, origin, match, className, style }: CabProps) {
+export function Cab({ name, ir, origin, match, large, className, style }: CabProps) {
   const m = /(\d)x(\d+)/i.exec(name);
   const isIR = ir ?? /User IR|IR\b/i.test(name);
   const n = m ? Number(m[1]) : isIR ? 0 : 4;
@@ -108,6 +115,7 @@ export function Cab({ name, ir, origin, match, className, style }: CabProps) {
     <GearFrame
       view={[240, H]}
       label={`${name} speaker cabinet`}
+      large={large}
       className={className}
       style={style}
       render={(id) => {
@@ -184,7 +192,7 @@ export function Cab({ name, ir, origin, match, className, style }: CabProps) {
             <CornerCaps id={id} x={2} y={2} w={236} h={H - 9} s={0.62} />
           </>
         );
-        return { art, controls: [] };
+        return { art, controls: [], spec: { kind: "cab", name: isIR ? "" : name, look: f, speakers: n === 1 ? 1 : quad ? 4 : 2, ir: isIR } };
       }}
     />
   );
@@ -200,6 +208,9 @@ export function AmpPanel({ name, type, origin, on = true, knobs = [], interactiv
       disabled={disabled}
       className={className}
       style={style}
+      isOn={on}
+      showValues
+      focus={focus}
       render={(id, active) => {
         const f = ampStyle(name, origin, type);
         const voice = voiceFor(type);
@@ -277,7 +288,8 @@ export function AmpPanel({ name, type, origin, on = true, knobs = [], interactiv
             </T>
           </>
         );
-        return { art, controls };
+        const { sliders, switches, foot } = spotsOf(controls, knobs.map((k) => ({ ...k, label: paramTitle(k.label) })));
+        return { art, controls, spec: { kind: "strip", name, caption: typeLabel, w: W, h: H, look: f, knobs: sliders, toggles: switches, foot } };
       }}
     />
   );

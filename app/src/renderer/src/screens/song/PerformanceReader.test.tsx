@@ -150,6 +150,23 @@ describe("autoscroll styles", () => {
     expect(scroll).toHaveBeenLastCalledWith({ top: 100, behavior: "instant" });
     delete (HTMLElement.prototype as unknown as Record<string, unknown>).offsetTop;
   });
+  it("follows playback after stage mode opens", () => {
+    Object.defineProperty(HTMLElement.prototype, "offsetTop", {
+      configurable: true,
+      get() {
+        return this.textContent?.startsWith("Second") ? 100 : 0;
+      },
+    });
+    const scroll = vi.fn();
+    HTMLElement.prototype.scrollTo = scroll;
+    const props = { title: "Song", chart: "[00:01] First\n[00:03] Second", lyrics: "", chords: [], shift: 0 };
+    const { rerender } = render(<PerformanceReader {...props} />);
+    rerender(<PerformanceReader {...props} stage />);
+    scroll.mockClear();
+    at(4);
+    expect(scroll).toHaveBeenLastCalledWith({ top: 100, behavior: "instant" });
+    delete (HTMLElement.prototype as unknown as Record<string, unknown>).offsetTop;
+  });
   it("offers the fit to the song length when the song's length is known", () => {
     useSongLibrary.setState({ index: { songs: [{ id: "s1", key: null, duration: 60 }] } } as never);
     useSong.setState({ source: { libraryId: "s1" } } as never);

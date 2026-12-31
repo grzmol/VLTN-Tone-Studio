@@ -45,5 +45,5 @@ it("keeps the footer visible at the bottom of a scrolling dialog", () => {
   const footer = document.querySelector('[data-slot="dialog-footer"]') as HTMLElement;
   expect(footer.className).toContain("sticky");
   expect(footer.className).toContain("-bottom-6");
-  expect(footer.className).toContain("bg-background/95");
+  expect(footer.className).toContain("bg-surface-solid-raised");
 });

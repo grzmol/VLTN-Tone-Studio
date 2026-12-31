@@ -1,21 +1,20 @@
 import type { ReactNode } from "react";
-import { LayersIcon, PowerIcon } from "lucide-react";
+import { PowerIcon } from "lucide-react";
 import { profileFor } from "@shared/devices";
-import stageUrl from "@/assets/backdrops/stage.webp";
-import floorUrl from "@/assets/textures/floor.webp";
 import { AmpHead, AmpPanel, Cab, Capture, Dial, artFor, isUserIrFxid, knobsForBlock, modelTitle, paramTitle, voicingOf } from "@/components/gear";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { cn } from "@/lib/utils";
 import { useDevice } from "@/state/device";
 import { snapToneReplacesAmpCab } from "@/state/device-model";
 import type { PresetState } from "@/state/device-types";
 import { editEnabled, editParam } from "./edits";
+import { ChangeButton, Enlargeable } from "./GearZoom";
 import { ampCab } from "./order";
 import { BoardHead, ModelButton } from "./Pedalboard";
 import { useRig } from "./rig-store";
+import { Scene } from "./Scene";
 import { snapToneName } from "./snaptone";
 
 /** Stands the gear on the stage floor: bottom-aligned in the space above the strip, with a contact shadow. */
@@ -43,13 +42,11 @@ export function AmpCabView({ preset, readOnly }: { preset: PresetState; readOnly
   const amp = preset.blocks[a];
   const cab = preset.blocks[c];
   const selected = useRig((s) => s.selected);
-  const userIRs = useDevice((s) => s.userIRs);
   const snapTones = useDevice((s) => s.snapTones);
   // GP-200 family: a SnapTone in slots 0-4 plays in AMP
   const capture = artFor(amp) === "capture";
   const ampName = capture ? snapToneName(amp, snapTones, preset.device) : modelTitle(amp);
   const isIR = isUserIrFxid(cab.fxid);
-  const usedIRs = userIRs?.filter((s) => s.name.trim() !== "").length;
   const cabKnobs = knobsForBlock(cab);
   const cabVol = cabKnobs.find((k) => /^vol/i.test(k.label));
   // The cab's other params (GP-200: low and high cut) stand beside it
@@ -57,19 +54,12 @@ export function AmpCabView({ preset, readOnly }: { preset: PresetState; readOnly
   const voicing = voicingOf(amp.model?.type);
   const { nsOn } = nsOf(preset);
   const cabArt = (
-    <Cab name={modelTitle(cab)} ir={isIR} origin={cab.model?.origin} match={{ name: ampName, origin: amp.model?.origin, type: amp.model?.type }} className={cn("relative", cabMore.length ? "w-[min(calc(100cqw-170px),calc(100cqh*1.05),520px)]" : "w-[min(100cqw,calc(100cqh*1.05),520px)]", "drop-shadow-[0_20px_28px_rgb(0_0_0/0.65)]", !cab.enabled && "saturate-[.2] brightness-50")} />
+    <Enlargeable block={c} name={modelTitle(cab)}>
+    <Cab large name={modelTitle(cab)} ir={isIR} origin={cab.model?.origin} match={{ name: ampName, origin: amp.model?.origin, type: amp.model?.type }} className={cn("relative", cabMore.length ? "w-[min(calc(100cqw-170px),calc(100cqh*1.05),520px)]" : "w-[min(100cqw,calc(100cqh*1.05),520px)]", "drop-shadow-[0_20px_28px_rgb(0_0_0/0.65)]", !cab.enabled && "saturate-[.2] brightness-50")} />
+    </Enlargeable>
   );
   return (
-    <section
-      aria-label="Amp and cab"
-      className="relative mx-7 my-3.5 flex min-h-0 flex-1 flex-col gap-3.5 overflow-hidden rounded-xl bg-[#0a090c] bg-cover bg-center bg-no-repeat px-6 pt-[18px] pb-5 shadow-[inset_0_0_0_1px_var(--glass-edge),inset_0_1px_0_rgb(255_255_255/0.07)] [@media(max-height:820px)]:my-2.5 [@media(max-height:820px)]:gap-2.5 [@media(max-height:820px)]:py-3"
-      style={{ backgroundImage: `url(${stageUrl})` }}
-    >
-      <span
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-[39%] bg-[length:560px] opacity-80 mix-blend-soft-light [mask-image:linear-gradient(to_bottom,transparent,#000_35%)]"
-        style={{ backgroundImage: `url(${floorUrl})` }}
-      />
+    <Scene label="Amp and cab">
       <BoardHead
         title="Amp & cab"
         hint={
@@ -78,13 +68,13 @@ export function AmpCabView({ preset, readOnly }: { preset: PresetState; readOnly
             : `The amp's controls stay in the strip below. Pick a cab or one of your ${profileFor(preset.device).userIr.slots} User IR slots.`
         }
       />
-      <div className={cn("relative grid min-h-0 flex-1 grid-cols-2", readOnly && "opacity-70", nsOn && "saturate-[.4]")}>
+      <div className={cn("relative grid min-h-0 flex-1 grid-cols-2", readOnly && "opacity-70", nsOn && "saturate-[.3] brightness-[.55]")}>
         <div className="flex min-h-0 flex-col items-center gap-3.5 px-6 py-1 [@media(max-height:820px)]:gap-2.5" onPointerDownCapture={() => useRig.getState().select(a)}>
           <div className="flex w-full max-w-[420px] items-center gap-3.5">
-            <span className="text-sm font-semibold text-silkscreen-2">Amp</span>
             <ModelButton block={amp} label={ampName} selected={selected === a} disabled={readOnly} className="flex-1" />
           </div>
           <Floor>
+          <Enlargeable block={a} name={ampName}>
           {capture ? (
             <Capture
               name={ampName}
@@ -108,8 +98,9 @@ export function AmpCabView({ preset, readOnly }: { preset: PresetState; readOnly
               className={cn("relative w-[min(100cqw,calc(100cqh*2.05),820px)] drop-shadow-[0_20px_28px_rgb(0_0_0/0.65)]", !amp.enabled && "saturate-[.2] brightness-50")}
             />
           )}
+          </Enlargeable>
           </Floor>
-          <div className="mt-auto flex w-full max-w-[440px] items-center gap-3 rounded-pill bg-[rgb(10_10_12/0.66)] px-2.5 py-1.5 text-xs">
+          <div className="mt-auto flex w-full max-w-[440px] items-center gap-3 rounded-button bg-[rgb(18_19_21/0.78)] px-2.5 py-1.5 text-xs">
             {voicing && <Badge variant="outline">{sentence(voicing)}</Badge>}
             <span className="min-w-0 truncate text-silkscreen-3">{amp.model?.origin ? `Modeled on ${amp.model.origin}` : ampName}</span>
             <span className="grow" />
@@ -118,7 +109,6 @@ export function AmpCabView({ preset, readOnly }: { preset: PresetState; readOnly
         </div>
         <div className="flex min-h-0 flex-col items-center gap-3.5 px-6 py-1 [@media(max-height:820px)]:gap-2.5" onPointerDownCapture={() => useRig.getState().select(c)}>
           <div className="flex w-full max-w-[420px] items-center gap-3.5">
-            <span className="text-sm font-semibold text-silkscreen-2">Cab</span>
             <ModelButton block={cab} selected={selected === c} disabled={readOnly} className="flex-1" />
           </div>
           <Floor>
@@ -146,21 +136,8 @@ export function AmpCabView({ preset, readOnly }: { preset: PresetState; readOnly
             cabArt
           )}
           </Floor>
-          <div className="mt-auto flex w-full max-w-[440px] items-center gap-3 rounded-pill bg-[rgb(10_10_12/0.66)] px-2.5 py-1.5 text-xs">
-            <ToggleGroup
-              type="single"
-              value={isIR ? "ir" : "factory"}
-              disabled={readOnly}
-              aria-label="Cab source"
-              onValueChange={(v) => {
-                if (!v || (v === "ir") === isIR) return;
-                useRig.getState().select(c);
-                useRig.getState().openPicker({ block: c, tab: v === "ir" ? "User IR" : "factory" });
-              }}
-            >
-              <ToggleGroupItem value="factory">Factory cabs</ToggleGroupItem>
-              <ToggleGroupItem value="ir">{usedIRs ? `User IRs (${usedIRs})` : "User IRs"}</ToggleGroupItem>
-            </ToggleGroup>
+          <div className="mt-auto flex w-full max-w-[440px] items-center gap-3 rounded-button bg-[rgb(18_19_21/0.78)] px-2.5 py-1.5 text-xs">
+            <ChangeButton block={cab} disabled={readOnly} />
             <span className="grow" />
             {cabVol && (
               <Dial
@@ -179,7 +156,7 @@ export function AmpCabView({ preset, readOnly }: { preset: PresetState; readOnly
           </div>
         </div>
       </div>
-    </section>
+    </Scene>
   );
 }
 
@@ -197,26 +174,15 @@ export function AmpStrip({ preset, readOnly }: { preset: PresetState; readOnly: 
         {nsOn ? (
           <Button variant="secondary" size="sm" disabled={readOnly} onClick={() => editEnabled(ns, false)}>
             <PowerIcon className="size-3.5" aria-hidden />
-            Turn NS off
+            Turn SnapTone off
           </Button>
         ) : (
-          <Button
-            variant="secondary"
-            size="sm"
-            disabled={readOnly}
-            onClick={() => {
-              useRig.getState().select(a);
-              useRig.getState().openPicker({ block: a });
-            }}
-          >
-            <LayersIcon className="size-3.5" aria-hidden />
-            Change amp
-          </Button>
+          <ChangeButton block={amp} disabled={readOnly} />
         )}
       </div>
       {nsOn && (
-        <span className="absolute top-1/2 left-1/2 z-[1] -translate-x-1/2 -translate-y-1/2 rounded-pill bg-well px-3.5 py-1.5 text-sm font-semibold whitespace-nowrap text-block-ns shadow-[inset_0_0_0_1px_var(--block-ns)]">
-          The SnapTone replaces the amp and cab while NS is on
+        <span className="absolute top-1/2 left-1/2 z-[1] -translate-x-1/2 -translate-y-1/2 rounded-button bg-well px-3.5 py-1.5 text-sm font-semibold whitespace-nowrap text-block-ns shadow-[inset_0_0_0_1px_var(--block-ns)]">
+          The SnapTone plays in place of the amp and cab
         </span>
       )}
       <AmpPanel

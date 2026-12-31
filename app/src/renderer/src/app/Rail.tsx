@@ -13,7 +13,7 @@ const ITEMS: { screen: Screen; label: string; icon: LucideIcon }[] = [
 ];
 
 /**
- * Floating glass rail. The capture editor is reached from Tones, so it highlights
+ * The main menu. The capture editor is reached from Tones, so it highlights
  * Tones; Device › Settings highlights Settings.
  */
 export function Rail() {
@@ -23,7 +23,7 @@ export function Rail() {
   const settings = screen === "device" && param === "settings";
   const current = settings ? null : screen === "capture" ? "tones" : screen;
   return (
-    <nav aria-label="Main" className="glass-float mb-3 ml-3 flex flex-col gap-0.5 rounded-xl py-2.5">
+    <nav aria-label="Main" className="flex flex-col gap-1 overflow-y-auto border-r border-seam p-2">
       {ITEMS.map(({ screen: s, label, icon: Icon }) => (
         <RailItem key={s} label={label} active={current === s} onClick={() => go(s)}>
           <Icon className="size-5" aria-hidden />
@@ -44,8 +44,8 @@ function RailItem({ label, active, onClick, children }: { label: string; active:
       onClick={onClick}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "mx-2 flex flex-col items-center gap-1.5 rounded-lg pt-2.5 pb-2 text-[11px] font-medium text-silkscreen-3 transition-colors hover:bg-white/6 hover:text-silkscreen",
-        active && "bg-white/14 text-silkscreen shadow-[inset_0_1px_0_rgb(255_255_255/0.18)] hover:bg-white/14",
+        "flex flex-col items-center gap-1 rounded-md pt-2 pb-1.5 text-[12px] font-medium text-silkscreen-3 transition-colors hover:bg-faceplate hover:text-silkscreen",
+        active && "bg-secondary text-silkscreen hover:bg-secondary",
       )}
     >
       {children}

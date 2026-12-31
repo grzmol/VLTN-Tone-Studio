@@ -4,7 +4,7 @@ import { debouncedCommit } from "@/song/performance/debounced-commit";
 import { effectiveBpm } from "@/song/performance/speed";
 import { useSession, type PerformanceSession } from "@/song/performance/session";
 
-const field = "rounded border border-seam bg-transparent p-2";
+const field = "field";
 
 /**
  * A number field for pitch or fine tune. What is typed shows at once, but the speed changes (and a render starts) 250 ms after the

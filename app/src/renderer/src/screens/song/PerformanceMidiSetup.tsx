@@ -16,7 +16,7 @@ import { MidiHealth } from "./MidiHealth";
 import { TimecodeSettings } from "./TimecodeSettings";
 import { HelpNote } from "@/components/ui/help-note";
 
-const field = "rounded border border-seam bg-transparent p-2";
+const field = "field";
 
 /** MIDI preflight and timing for the current song and output. */
 export function SessionMidiHealth({ session, firstBeat = 0 }: { session: PerformanceSession; firstBeat?: number }) {

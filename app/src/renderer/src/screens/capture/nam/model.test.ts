@@ -87,7 +87,7 @@ describe("inspectNam", () => {
     const info = inspectNam(parseNam(tinyA2));
     expect(info.unsupported).toBeNull();
     expect(verdictOf(info, null, "gp50")).toMatchObject({ tone: "on", label: "Ready for GP-50" });
-    expect(verdictOf(info, 57, "gp5")).toMatchObject({ tone: "on", label: "Linked to SnapTone 57 on your GP-5" });
+    expect(verdictOf(info, 57, "gp5")).toMatchObject({ tone: "on", label: "Linked to SnapTone 58 on your GP-5" });
     const bad = inspectNam({ ...parseNam(tinyA2), sample_rate: 22050 });
     expect(verdictOf(bad, null, "gp50")).toMatchObject({ tone: "fault", reason: bad.unsupported });
   });

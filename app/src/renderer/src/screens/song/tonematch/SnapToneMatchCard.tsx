@@ -275,7 +275,7 @@ function PickButton() {
         {pick.kind === "adding" ? "Downloading the capture…" : "Pick a capture on TONE3000…"}
       </Button>
       {pick.kind === "error" && (
-        <span role="alert" className="text-[11px] text-pretty text-led-fault">
+        <span role="alert" className="text-[12px] text-pretty text-led-fault">
           {pick.message}
         </span>
       )}

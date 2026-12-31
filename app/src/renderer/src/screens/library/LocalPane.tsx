@@ -119,11 +119,11 @@ export function LocalPane() {
 
       <ul className="flex max-h-[38%] min-h-0 shrink-0 flex-col gap-0.5 overflow-auto" aria-label="Collections">
         {!loaded && <Skeleton className="mx-2.5 h-10" />}
-        {backups.length > 0 && <li className="px-2.5 pb-0.5 text-xs font-medium tracking-[0.04em] text-silkscreen-3 uppercase">Backups</li>}
+        {backups.length > 0 && <li className="px-2.5 pb-0.5 text-xs font-medium text-silkscreen-3">Backups</li>}
         {backups.map((c) => (
           <CollectionItem key={c.id} c={c} current={c.id === currentId} />
         ))}
-        {others.length > 0 && <li className="mt-2 px-2.5 pb-0.5 text-xs font-medium tracking-[0.04em] text-silkscreen-3 uppercase">Collections</li>}
+        {others.length > 0 && <li className="mt-2 px-2.5 pb-0.5 text-xs font-medium text-silkscreen-3">Collections</li>}
         {others.map((c) => (
           <CollectionItem key={c.id} c={c} current={c.id === currentId} />
         ))}

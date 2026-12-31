@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { isRenderedAhead } from "@/song/library";
 import { host } from "@/host";
 import { Button } from "@/components/ui/button";
+import { HelpNote } from "@/components/ui/help-note";
 import { useMidiConfiguration } from "@/song/performance/midi-configuration";
 import { configuredPedals, usePedalLibrary } from "@/song/performance/pedal-library";
 import { playlistPreflight, type PlaylistCheck } from "@/song/performance/playlist-preflight";
@@ -85,14 +86,16 @@ export function PlaylistPreflight({ ids, disabled, revision, songs }: { ids: str
     }
   };
   return (
-    <section aria-label="Playlist preflight" className="my-3 space-y-2 rounded border border-seam p-3">
-      <Button variant="outline" disabled={disabled || busy || !ids.length} onClick={() => void check()}>
+    <section aria-label="Playlist preflight" className="space-y-2">
+      <Button size="sm" variant="outline" disabled={disabled || busy || !ids.length} onClick={() => void check()}>
         {busy ? "Checking playlist…" : "Check playlist"}
       </Button>
-      <p className="text-xs text-silkscreen-3">
-        Checks saved audio files, charts, MIDI channels, tempo and Before song preparation for every entry. Save song changes first. No playback or MIDI is
-        sent. Output preferences do not confirm a connected pedal.
-      </p>
+      <HelpNote label="What is checked">
+        <p>
+          Checks saved audio files, charts, MIDI channels, tempo and Before song preparation for every entry. Save song changes first. No playback or MIDI is
+          sent. Output preferences do not confirm a connected pedal.
+        </p>
+      </HelpNote>
       {busy && <p role="status">Checking saved files without loading audio into memory…</p>}
       {error && <p role="alert">{error}</p>}
       {report && (

@@ -147,7 +147,7 @@ function InfoTab({ recipe, info, readOnly, version, architecture }: { recipe: Ca
 function Fact({ term, value }: { term: string; value: string }) {
   return (
     <div className="min-w-0">
-      <dt className="text-[11px] text-silkscreen-3">{term}</dt>
+      <dt className="text-[12px] text-silkscreen-3">{term}</dt>
       <dd className="m-0 mt-0.5 truncate text-[12px] text-silkscreen">{value}</dd>
     </div>
   );
@@ -158,10 +158,10 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
       <div className="flex items-baseline justify-between gap-2">
-        <Label htmlFor={id} className="text-[11px] font-medium tracking-[0.04em] text-silkscreen-3 uppercase">
+        <Label htmlFor={id} className="text-[12px] font-medium text-silkscreen-3">
           {label}
         </Label>
-        {hint && <span className="text-[11px] text-silkscreen-4">{hint}</span>}
+        {hint && <span className="text-[12px] text-silkscreen-4">{hint}</span>}
       </div>
       {children(id)}
     </div>
@@ -245,7 +245,7 @@ function LevelTab({ recipe, info, readOnly }: { recipe: CaptureRecipe; info: Nam
           onChange={(v) => edit((r) => ({ ...r, trimDb: v }), "trim")}
         />
         <div className="flex w-[240px] flex-col gap-1.5">
-          <Label htmlFor={selectId} className="text-[11px] font-medium tracking-[0.04em] text-silkscreen-3 uppercase">
+          <Label htmlFor={selectId} className="text-[12px] font-medium text-silkscreen-3">
             Match loudness
           </Label>
           <Select
@@ -267,7 +267,7 @@ function LevelTab({ recipe, info, readOnly }: { recipe: CaptureRecipe; info: Nam
               </SelectGroup>
             </SelectContent>
           </Select>
-          {info.loudness === null && <span className="text-[11px] text-silkscreen-3">This file doesn't state its loudness, so it can't be matched.</span>}
+          {info.loudness === null && <span className="text-[12px] text-silkscreen-3">This file doesn't state its loudness, so it can't be matched.</span>}
         </div>
         {info.loudness !== null && (
           <dl className="m-0 grid grid-cols-[auto_auto] gap-x-4 gap-y-1.5 text-[12px] text-silkscreen-3">
@@ -319,9 +319,9 @@ function SizeTab({ recipe, info, readOnly }: { recipe: CaptureRecipe; info: NamI
           >
             <b className="font-semibold">{c.title}</b>
             <span className="text-[18px] font-semibold text-silkscreen tabular-nums">
-              {fmtInt(c.params)} <small className="text-[11px] font-medium text-silkscreen-3">params</small>
+              {fmtInt(c.params)} <small className="text-[12px] font-medium text-silkscreen-3">params</small>
             </span>
-            <span className="text-[11px] text-pretty text-silkscreen-3">{c.text}</span>
+            <span className="text-[12px] text-pretty text-silkscreen-3">{c.text}</span>
           </RadioGroupPrimitive.Item>
         ))}
       </RadioGroupPrimitive.Root>
@@ -382,7 +382,7 @@ function ShapeTab({ recipe, info, readOnly }: { recipe: CaptureRecipe; info: Nam
         <DialGroup title="Before the capture">{PRE.map(dial)}</DialGroup>
         <div className="relative z-[1] flex flex-col items-center gap-1.5">
           <Capture name={title} image={image} caption={isA2 ? "NAM A2" : "NAM A1"} className="w-[70px]" />
-          <span className="flex items-center gap-1.5 text-[11px] text-silkscreen-2">
+          <span className="flex items-center gap-1.5 text-[12px] text-silkscreen-2">
             <span className="size-2 rounded-full bg-block-ns" aria-hidden />
             {isA2 ? "A2-Full" : "A1"}
           </span>
@@ -429,8 +429,8 @@ function ResponseCurve({ shaping }: { shaping: Shaping }) {
   return (
     <div className="flex min-h-[110px] flex-1 flex-col gap-1.5">
       <div className="flex items-baseline justify-between gap-3">
-        <span className="text-[11px] font-medium tracking-[0.04em] text-silkscreen-3 uppercase">Response of these settings</span>
-        <span className="text-[11px] text-silkscreen-3">Dashed before the capture · solid after</span>
+        <span className="text-[12px] font-medium text-silkscreen-3">Response of these settings</span>
+        <span className="text-[12px] text-silkscreen-3">Dashed before the capture · solid after</span>
       </div>
       <div className="relative min-h-20 flex-1 overflow-hidden rounded-lg bg-well">
         <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="absolute inset-0 size-full" role="img" aria-label="Computed frequency response of the shaping settings">
@@ -448,12 +448,12 @@ function ResponseCurve({ shaping }: { shaping: Shaping }) {
             ["10k", 10000],
           ] as const
         ).map(([label, f]) => (
-          <span key={label} className="pointer-events-none absolute bottom-1.5 text-[11px] leading-none text-silkscreen-4" style={{ left: `calc(${(xOf(f) / W) * 100}% + 5px)` }}>
+          <span key={label} className="pointer-events-none absolute bottom-1.5 text-[12px] leading-none text-silkscreen-4" style={{ left: `calc(${(xOf(f) / W) * 100}% + 5px)` }}>
             {label}
           </span>
         ))}
-        <span className="pointer-events-none absolute top-1.5 left-1.5 text-[11px] leading-none text-silkscreen-4">+12 dB</span>
-        <span className="pointer-events-none absolute bottom-1.5 left-1.5 text-[11px] leading-none text-silkscreen-4">−12 dB</span>
+        <span className="pointer-events-none absolute top-1.5 left-1.5 text-[12px] leading-none text-silkscreen-4">+12 dB</span>
+        <span className="pointer-events-none absolute bottom-1.5 left-1.5 text-[12px] leading-none text-silkscreen-4">−12 dB</span>
       </div>
     </div>
   );

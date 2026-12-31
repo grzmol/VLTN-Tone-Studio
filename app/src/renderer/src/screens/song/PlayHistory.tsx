@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useSongLibrary } from "@/song/library";
 
-const field = "rounded border border-seam bg-transparent p-2";
+const field = "field";
 const RECENT = 12;
 
 /** The latest plays, the history clearing, and a playlist made from the plays since a date. */
@@ -16,9 +16,9 @@ export function PlayHistory() {
   const plays = library.index.history;
   const recent = plays.slice(-RECENT).reverse();
   return (
-    <section aria-label="Play history" className="space-y-3 rounded border border-seam p-4">
+    <section aria-label="Play history" className="space-y-3 panel rounded-xl p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="font-semibold">History</h2>
+        <h2 className="text-[15px] font-semibold">History</h2>
         <p className="text-sm text-silkscreen-3">{plays.length} plays kept</p>
       </div>
       {!recent.length && <p className="text-sm">Songs are added here once they have played to their halfway point.</p>}
@@ -40,7 +40,8 @@ export function PlayHistory() {
         <input type="date" aria-label="History since" className={field} value={since} onChange={(e) => setSince(e.target.value)} />
         <input aria-label="History playlist name" placeholder="Playlist name" className={field} value={name} onChange={(e) => setName(e.target.value)} />
         <Button
-          variant="outline"
+          size="sm"
+          variant="ghost"
           disabled={!name.trim() || !since || !plays.length || library.busy}
           onClick={() => void library.playlistFromHistory(name, new Date(`${since}T00:00:00`).toISOString()).then(() => setName(""))}
         >
@@ -60,12 +61,12 @@ export function PlayHistory() {
             >
               Confirm clear
             </Button>
-            <Button variant="outline" onClick={() => setConfirm(false)}>
+            <Button size="sm" variant="ghost" onClick={() => setConfirm(false)}>
               Keep history
             </Button>
           </>
         ) : (
-          <Button variant="outline" disabled={!plays.length || library.busy} onClick={() => setConfirm(true)}>
+          <Button size="sm" variant="ghost" disabled={!plays.length || library.busy} onClick={() => setConfirm(true)}>
             Clear history…
           </Button>
         )}

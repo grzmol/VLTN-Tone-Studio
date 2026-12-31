@@ -3,7 +3,7 @@ import type { PerformanceSession } from "@/song/performance/session";
 import { parseOffset, TIMECODE_RATES, type TimecodeRate } from "@/song/performance/timecode";
 import { HelpNote } from "@/components/ui/help-note";
 
-const field = "rounded border border-seam bg-transparent p-2";
+const field = "field";
 
 /**
  * MIDI timecode: on or off, the frame rate (saved with the MIDI setup), and the song's own offset (saved with the song). Timecode and

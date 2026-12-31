@@ -94,11 +94,11 @@ export function CabIrPicker({ value, onChange, disabled }: { value: CabIrChoice 
           <SelectItem value={CHOOSE}>Choose a WAV file…</SelectItem>
         </SelectContent>
       </Select>
-      <span id={hintId} className="text-[11px] text-pretty text-silkscreen-3">
+      <span id={hintId} className="text-[12px] text-pretty text-silkscreen-3">
         {hint}
       </span>
       {error && (
-        <span className="text-[11px] text-led-fault" role="alert">
+        <span className="text-[12px] text-led-fault" role="alert">
           {error}
         </span>
       )}

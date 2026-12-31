@@ -130,7 +130,7 @@ export function PartToneChain({ part, tone, songSeconds, onChange }: PartToneCha
             return (
               <li key={index} className="flex flex-col gap-2 rounded-md border border-white/10 p-3">
                 <div className="flex flex-wrap items-center gap-3">
-                  <span className="w-16 text-xs uppercase tracking-wide text-silkscreen-3">{ROLE_LABEL[block.role]}</span>
+                  <span className="w-16 text-xs text-silkscreen-3">{ROLE_LABEL[block.role]}</span>
                   <span className="min-w-0 flex-1 truncate">
                     {block.file ? (
                       <>

@@ -1,6 +1,6 @@
 import { memo, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { CheckIcon, ExternalLinkIcon, SearchIcon, StarIcon, XIcon } from "lucide-react";
-import { profileFor, snapToneLabel, type SlotTables } from "@shared/devices";
+import { profileFor, snapToneLabel, snapToneNumber, type SlotTables } from "@shared/devices";
 import { notifyError } from "@/app/notify";
 import { Capture, GearFor, artFor, isCaptureFxid, isUserIrFxid, type GearArt } from "@/components/gear";
 import { Button } from "@/components/ui/button";
@@ -86,7 +86,7 @@ export function tilesFor(block: number, device: DeviceKey, snapTones: SlotName[]
       const empty = user && (isGp5Family(device) ? slot?.name === "Empty" : slot?.kind === "empty");
       const sub = user ? (empty ? "Empty user slot" : "User slot") : "Factory slot";
       const name = slotToneName(n, snapTones, device);
-      return { model: m, title: name ? `${n} ${name}` : snapToneLabel(device, n), sub, empty, capture: true };
+      return { model: m, title: name ? `${snapToneNumber(device, n)} ${name}` : snapToneLabel(device, n), sub, empty, capture: true };
     }
     if (isUserIrFxid(m.fxid)) {
       const n = m.fxid - userIr.fxidBase;
@@ -98,12 +98,13 @@ export function tilesFor(block: number, device: DeviceKey, snapTones: SlotName[]
   });
 }
 
-function tabsFor(code: BlockCode, tiles: Tile[], snapTone: SlotTables): { value: string; label: string }[] {
+function tabsFor(code: BlockCode, tiles: Tile[], snapTone: SlotTables, device: DeviceKey): { value: string; label: string }[] {
   const [first, last] = snapTone.userRange;
+  const nr = (slot: number) => snapToneNumber(device, slot);
   if (code === "NS")
     return [
-      { value: "user", label: `User ${first}–${last}` },
-      { value: "factory", label: `Factory 0–${first - 1}` },
+      { value: "user", label: `User ${nr(first)}–${nr(last)}` },
+      { value: "factory", label: `Factory ${nr(0)}–${nr(first - 1)}` },
       { value: "fav", label: "Favorites" },
     ];
   if (code === "CAB") return [{ value: "all", label: "All" }, { value: "factory", label: "Factory cabs" }, { value: "User IR", label: "User IRs" }, { value: "fav", label: "Favorites" }];
@@ -173,7 +174,7 @@ function PickerPanel({ blockIndex, highlight, initialTab }: { blockIndex: number
   const original = useRef<BlockSnapshot>(snapshot(block)).current;
   const originalTitle = useRef(block.model?.title ?? "the original model").current;
   const tiles = useMemo(() => tilesFor(blockIndex, preset.device, snapTones, userIRs), [blockIndex, preset.device, snapTones, userIRs]);
-  const tabs = useMemo(() => tabsFor(code, tiles, snapTone), [code, tiles, snapTone]);
+  const tabs = useMemo(() => tabsFor(code, tiles, snapTone, preset.device), [code, tiles, snapTone, preset.device]);
   const holdsCaptures = tiles.some((t) => t.capture);
   const gp5 = isGp5Family(preset.device);
   const [tab, setTab] = useState(() => initialTab ?? (code === "NS" ? (isUserSnapTone(snapToneIndex(block.fxid), snapTone) ? "user" : "factory") : "all"));
@@ -303,7 +304,7 @@ function PickerPanel({ blockIndex, highlight, initialTab }: { blockIndex: number
       role="dialog"
       aria-label={title}
       onKeyDown={onKeyDown}
-      className="glass-strong absolute inset-[14px_28px_12px] z-40 flex flex-col rounded-xl [@media(max-height:820px)]:inset-[10px_28px_10px]"
+      className="panel-float absolute inset-[14px_28px_12px] z-40 flex flex-col rounded-xl [@media(max-height:820px)]:inset-[10px_28px_10px]"
     >
       <div className="flex items-center gap-4 border-b border-seam py-3 pr-4 pl-5">
         <div className="mr-2 flex shrink-0 items-center gap-2 whitespace-nowrap">
@@ -357,7 +358,7 @@ function PickerPanel({ blockIndex, highlight, initialTab }: { blockIndex: number
                   onClick={() => b !== blockIndex && void switchBlock(b)}
                   className={cn(
                     "flex h-[34px] shrink-0 items-center gap-2.5 rounded-md px-2.5 text-left text-sm text-silkscreen-2 enabled:hover:bg-accent disabled:cursor-default disabled:opacity-35",
-                    b === blockIndex && "bg-white/14 text-silkscreen shadow-[inset_0_1px_0_rgb(255_255_255/0.2)]",
+                    b === blockIndex && "bg-white/14 text-silkscreen ",
                   )}
                 >
                   <span className="size-[9px] flex-none rounded-full" style={{ background: `var(--block-${c.toLowerCase()})` }} />
@@ -398,7 +399,7 @@ function PickerPanel({ blockIndex, highlight, initialTab }: { blockIndex: number
                   t.empty && "opacity-60",
                 )}
               >
-                {live && <em className="absolute top-2 left-2 text-xs font-bold tracking-wide text-led-on uppercase not-italic">Playing now</em>}
+                {live && <em className="absolute top-2 left-2 text-xs font-bold text-led-on not-italic">Playing now</em>}
                 {current && <CheckIcon className="absolute top-2 right-2 size-3.5" aria-label="Current model" />}
                 {!current && favs.includes(t.model.fxid) && <StarIcon className="absolute top-2 right-2 size-3 fill-current text-silkscreen-3" aria-label="Favorite" />}
                 <Thumb code={code} block={block} model={t.model} device={preset.device} name={t.capture ? t.title.replace(/^\d+ /, "") : undefined} title={t.title} />

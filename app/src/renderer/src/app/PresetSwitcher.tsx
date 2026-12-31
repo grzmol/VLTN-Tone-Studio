@@ -38,7 +38,7 @@ export function PresetSwitcher() {
           aria-label={dir < 0 ? "Previous preset" : "Next preset"}
           disabled={!canSwitch}
           onClick={() => select(slot! + dir)}
-          className="grid w-8 place-items-center rounded-pill text-silkscreen-3 transition-colors hover:text-silkscreen disabled:opacity-40"
+          className="grid w-8 place-items-center rounded-button text-silkscreen-3 transition-colors hover:bg-secondary hover:text-silkscreen disabled:opacity-40"
         >
           {dir < 0 ? <ChevronLeft className="size-4" aria-hidden /> : <ChevronRight className="size-4" aria-hidden />}
         </button>
@@ -53,7 +53,7 @@ export function PresetSwitcher() {
     <div
       role="group"
       aria-label="Preset"
-      className="no-drag glass-float flex h-8 shrink-0 items-stretch rounded-pill text-[13px] shadow-[var(--glass-shine),0_0_0_1px_var(--glass-edge),0_4px_16px_rgb(0_0_0/0.3)]"
+      className="no-drag flex h-8 shrink-0 items-stretch gap-0.5 text-[13px]"
     >
       {step(-1)}
       <Popover open={open} onOpenChange={setOpen}>
@@ -62,7 +62,7 @@ export function PresetSwitcher() {
             type="button"
             disabled={!canSwitch}
             aria-label={current ? `Preset ${slotLabel(current.slot)} ${current.name}${unsaved ? `, ${unsaved} unsaved changes` : ""}. Choose a preset` : "Choose a preset"}
-            className="flex w-[260px] items-center gap-2 border-x border-glass-edge px-3 text-left font-medium text-silkscreen transition-colors hover:bg-white/6 disabled:hover:bg-transparent"
+            className="flex w-[260px] items-center gap-2 rounded-button px-3 text-left font-medium text-silkscreen transition-colors hover:bg-secondary disabled:hover:bg-transparent"
           >
             {current ? (
               <>

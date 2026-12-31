@@ -36,7 +36,7 @@ export function MacroPanel({
       <div className="flex flex-wrap items-center gap-3">
         <label>
           Macro{" "}
-          <select aria-label="MIDI macro" className="rounded border border-seam bg-background p-2" value={chosen?.code ?? ""} onChange={(e) => setCode(e.target.value)}>
+          <select aria-label="MIDI macro" className="field" value={chosen?.code ?? ""} onChange={(e) => setCode(e.target.value)}>
             {macros.map((macro) => (
               <option key={macro.code} value={macro.code}>
                 {macro.label} ($${macro.code})

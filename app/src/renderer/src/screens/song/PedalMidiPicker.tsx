@@ -40,7 +40,7 @@ export function PedalMidiPicker({
   const profile = profiles.find((p) => p.id === pedal),
     action = profile?.actions.find((a) => a.id === actionId);
   const channel = library.channels[pedal] ?? DEFAULT_PEDAL_CHANNELS[pedal] ?? 1;
-  const field = "rounded border border-seam bg-background p-2";
+  const field = "field";
   const chooseAction = (id: string) => {
     const next = profile?.actions.find((a) => a.id === id);
     setActionId(id);

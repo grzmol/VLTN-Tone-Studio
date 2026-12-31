@@ -102,7 +102,7 @@ function SheetBody({ toneId, initial }: { toneId: number; initial: T3kTone | nul
           <SheetTitle className="mt-0.5 mb-2 text-[24px] leading-[1.15] font-[680] tracking-[-0.01em] text-balance">{title}</SheetTitle>
           <SheetDescription asChild>
             <div className="flex flex-wrap items-center gap-2 [@media(max-height:800px)]:gap-y-1">
-              <span className="mr-1 text-[11px] font-extrabold tracking-[0.02em] text-silkscreen-2">TONE3000</span>
+              <span className="mr-1 text-[12px] font-extrabold tracking-[0.02em] text-silkscreen-2">TONE3000</span>
               {creator && (
                 <span className="mr-1 flex items-center gap-1.5 text-[12px] text-silkscreen-2">
                   <CreatorAvatar username={creator.username} url={creator.avatar_url} />
@@ -163,7 +163,7 @@ function SheetBody({ toneId, initial }: { toneId: number; initial: T3kTone | nul
           </p>
         ) : (
           <section aria-label="Models" className="flex flex-col gap-2.5">
-            <div className="flex items-baseline justify-between gap-3 text-[11px]">
+            <div className="flex items-baseline justify-between gap-3 text-[12px]">
               <h3 className="text-[12px] font-semibold text-silkscreen-2">Models in this tone</h3>
               <span className="text-silkscreen-3">{isIr ? "WAV impulse responses" : "A1 and A2 become SnapTones"}</span>
             </div>
@@ -221,7 +221,7 @@ function SheetBody({ toneId, initial }: { toneId: number; initial: T3kTone | nul
 
         {signedIn && send && (
           <section aria-label={`Send to ${model}`} className="flex flex-col gap-2.5">
-            <div className="flex items-baseline justify-between gap-3 text-[11px]">
+            <div className="flex items-baseline justify-between gap-3 text-[12px]">
               <h3 className="text-[12px] font-semibold text-silkscreen-2">Send to {model}</h3>
               <span className="text-silkscreen-3">Step {stepNo} of 5</span>
             </div>
@@ -231,7 +231,7 @@ function SheetBody({ toneId, initial }: { toneId: number; initial: T3kTone | nul
         )}
       </div>
 
-      <SheetFooter className="mt-0 flex-row items-center gap-4 border-t border-border py-3 pr-5 pl-6 text-[11px] [@media(max-height:800px)]:py-2.5">
+      <SheetFooter className="mt-0 flex-row items-center gap-4 border-t border-border py-3 pr-5 pl-6 text-[12px] [@media(max-height:800px)]:py-2.5">
         <span className="flex-1 text-pretty text-silkscreen-3">
           {isIr ? "Tone Studio writes the IR to a User IR slot over USB. Valeton Suite isn't needed." : "Tone Studio writes the SnapTone over USB. Valeton Suite isn't needed."}
         </span>
@@ -248,7 +248,7 @@ function SheetBody({ toneId, initial }: { toneId: number; initial: T3kTone | nul
 function Fact({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0">
-      <dt className="text-[11px] text-silkscreen-3">{label}</dt>
+      <dt className="text-[12px] text-silkscreen-3">{label}</dt>
       <dd className="mt-0.5 truncate text-[12px] text-silkscreen">{value || "—"}</dd>
     </div>
   );

@@ -162,8 +162,11 @@ describe(".prst sniffing", () => {
 });
 
 describe("snapToneLabel / backupSeconds", () => {
-  it("shows the 0-based SnapTone slot and keeps a backup estimate per model", () => {
-    expect(snapToneLabel("gp5", 52)).toBe("SnapTone 52");
+  it("numbers GP-5 family SnapTones from 1 like Valeton Suite and keeps a backup estimate per model", () => {
+    expect(snapToneLabel("gp5", 52)).toBe("SnapTone 53");
+    expect(snapToneLabel("gp50", 0)).toBe("SnapTone 1");
+    expect(snapToneLabel("gp200", 5)).toBe("SnapTone 5");
+    expect(snapToneLabel(null, 52)).toBe("SnapTone 52");
     expect(PROFILES.gp5.backupSeconds).toBe(75);
     expect(PROFILES.gp200.backupSeconds).toBeGreaterThan(PROFILES.gp5.backupSeconds);
   });

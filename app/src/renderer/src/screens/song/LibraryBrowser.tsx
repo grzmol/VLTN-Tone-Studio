@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
+import { ArrowUpDownIcon, EllipsisIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { cn } from "@/lib/utils";
 import { useSongLibrary } from "@/song/library";
 import { isRunning, useAnalysisJob } from "@/song/analysis/analysis-job";
 import { NO_BROWSE, browseSongs, folderRows, type BrowseState } from "@/song/library-browse";
@@ -13,7 +16,7 @@ import { SongDetails, parseKeywords } from "./SongDetails";
 import { AnalyseSongsDialog } from "./AnalyseSongsDialog";
 import type { BatchSong } from "@/song/analysis/batch";
 
-const field = "rounded border border-seam bg-transparent p-2";
+const field = "field";
 const EMPTY_FILTER: SmartRules = { match: "all", rules: [], sort: "title" };
 
 /**
@@ -90,7 +93,15 @@ export function LibraryBrowser() {
   };
   return (
     <section aria-label="Saved songs" className="space-y-3">
-      <h2 className="font-semibold">Songs · {songs.length}</h2>
+      <div className="flex items-center gap-2">
+        <h2 className="text-[15px] font-semibold">Songs</h2>
+        <span className="mr-auto text-sm text-silkscreen-3">
+          {result.songs.length} shown{view.folderId ? ` in ${chosen?.name ?? "this folder"}` : ""}
+        </span>
+        <Button variant="ghost" size="sm" disabled={library.busy || !songs.length} onClick={() => setAnalysing("all")}>
+          {analysisRunning ? "Analysis running…" : "Analyse all songs…"}
+        </Button>
+      </div>
       <div className="flex flex-wrap items-center gap-2">
         <input
           aria-label="Search saved songs"
@@ -106,21 +117,22 @@ export function LibraryBrowser() {
             </option>
           ))}
         </select>
-        <Button variant="outline" aria-pressed={view.reverse} onClick={() => setView({ ...view, reverse: !view.reverse })}>
-          Reverse order
+        <Button variant="outline" size="icon" aria-label="Reverse order" title="Reverse order" aria-pressed={view.reverse} onClick={() => setView({ ...view, reverse: !view.reverse })}>
+          <ArrowUpDownIcon aria-hidden />
         </Button>
         <Button variant="outline" aria-pressed={filtering} onClick={() => setFiltering(!filtering)}>
           {filtering ? "Hide filter" : "Filter the list"}
         </Button>
       </div>
       <div className="flex flex-wrap items-center gap-2 text-sm" aria-label="Folders">
-        <Button variant={view.folderId ? "outline" : "default"} onClick={() => setView({ ...view, folderId: null })}>
+        <Button size="sm" variant={view.folderId ? "ghost" : "secondary"} onClick={() => setView({ ...view, folderId: null })}>
           All songs
         </Button>
         {tree.map(({ folder, depth }) => (
           <Button
             key={folder.id}
-            variant={view.folderId === folder.id ? "default" : "outline"}
+            size="sm"
+            variant={view.folderId === folder.id ? "secondary" : "ghost"}
             style={{ marginLeft: depth * 12 }}
             onClick={() => setView({ ...view, folderId: folder.id })}
           >
@@ -130,15 +142,15 @@ export function LibraryBrowser() {
         <input
           aria-label="New folder name"
           placeholder={chosen ? `New folder in ${chosen.name}` : "New folder"}
-          className={field}
+          className={cn(field, "ml-auto w-40")}
           value={folderName}
           onChange={(e) => setFolderName(e.target.value)}
         />
-        <Button variant="outline" disabled={!folderName.trim() || library.busy} onClick={addFolder}>
+        <Button size="sm" variant="ghost" disabled={!folderName.trim() || library.busy} onClick={addFolder}>
           Add folder
         </Button>
         {chosen && (
-          <Button variant="outline" disabled={library.busy} onClick={() => deleteFolder(chosen)}>
+          <Button size="sm" variant="ghost" disabled={library.busy} onClick={() => deleteFolder(chosen)}>
             Delete folder
           </Button>
         )}
@@ -156,12 +168,6 @@ export function LibraryBrowser() {
           {problem}
         </p>
       ))}
-      <p className="text-sm text-silkscreen-3">
-        {result.songs.length} shown{view.folderId ? ` in ${chosen?.name ?? "this folder"}` : ""}
-      </p>
-      <Button variant="outline" disabled={library.busy || !songs.length} onClick={() => setAnalysing("all")}>
-        {analysisRunning ? "Analysis running…" : "Analyse all songs…"}
-      </Button>
       {result.letters.length > 0 && (
         <nav aria-label="Jump to letter" className="flex flex-wrap gap-1 text-sm">
           {result.letters.map(({ letter, index }) => (
@@ -172,7 +178,18 @@ export function LibraryBrowser() {
         </nav>
       )}
       {!songs.length && <p>No saved songs. Open audio, prepare it, then save it.</p>}
-      <ul className="max-h-[60vh] space-y-2 overflow-auto pr-1">
+      {result.songs.length > 0 && (
+        <div aria-hidden className={cn(COLUMNS, "border-b border-seam px-2 pb-2 text-xs text-silkscreen-3")}>
+          <span />
+          <span />
+          <span>Title</span>
+          <span>Key</span>
+          <span className="text-right">BPM</span>
+          <span className="text-right">Length</span>
+          <span className="w-[176px]" />
+        </div>
+      )}
+      <ul className="space-y-0.5">
         {result.songs.map((song, index) => (
           <SongRow
             key={song.id}
@@ -200,7 +217,7 @@ export function LibraryBrowser() {
       )}
       {single && <SongDetails key={single.id} song={single} />}
       {picked.length > 0 && (
-        <section aria-label="Batch edit" className="space-y-2 rounded border border-seam p-3">
+        <section aria-label="Batch edit" className="panel-float sticky bottom-3 space-y-2 rounded-xl p-3">
           <p className="text-sm">
             {picked.length} selected · {formatTime(picked.reduce((sum, id) => sum + selectedSeconds(id), 0))}
           </p>
@@ -334,6 +351,23 @@ function batchSongs(list: readonly LibrarySong[]): BatchSong[] {
   return list.map((song) => ({ id: song.id, title: song.title, settings: song.settings }));
 }
 
+const TILE_BARS = [55, 95, 70, 100, 40];
+const COLUMNS = "grid grid-cols-[16px_40px_minmax(0,1fr)_72px_64px_56px_auto] items-center gap-3";
+
+function SongTile({ song }: { song: LibrarySong }) {
+  return (
+    <span
+      aria-hidden
+      className="flex size-10 items-center justify-center gap-[3px] rounded-md"
+      style={{ background: `color-mix(in oklab, ${song.color ?? "#5b6472"} 60%, var(--well))` }}
+    >
+      {TILE_BARS.map((height, i) => (
+        <span key={i} className="w-[3px] rounded-full bg-white/80" style={{ height: `${height * 0.5}%` }} />
+      ))}
+    </span>
+  );
+}
+
 function SongRow(props: {
   song: LibrarySong;
   index: number;
@@ -348,44 +382,55 @@ function SongRow(props: {
   onQueue(): void;
 }) {
   const { song, index, checked, disabled, confirming } = props;
+  const plays = song.playCount ?? 0;
+  const details = [song.artist, song.year ? String(song.year) : "", `${plays} ${plays === 1 ? "play" : "plays"}`, ...(song.keywords ?? [])].filter(Boolean).join(" · ");
   return (
-    <li id={`library-row-${index}`} className="rounded border border-seam p-3">
-      <div className="flex flex-wrap items-center gap-2">
+    <li id={`library-row-${index}`} className={cn("group/song rounded-lg px-2 py-1.5 hover:bg-faceplate focus-within:bg-faceplate", checked && "bg-faceplate")}>
+      <div className={COLUMNS}>
         <input type="checkbox" aria-label={`Select ${song.title}`} checked={checked} onChange={props.onToggle} />
-        {song.color && <span aria-hidden className="inline-block h-3 w-3 rounded-full" style={{ background: song.color }} />}
-        <strong className="flex-1">{song.title}</strong>
-        <span className="text-sm text-silkscreen-3">
-          {[song.artist, song.key, song.bpm ? `${Math.round(song.bpm)} BPM` : "", song.year ? String(song.year) : ""].filter(Boolean).join(" · ")}
-        </span>
+        <SongTile song={song} />
+        <div className="min-w-0">
+          <strong className="block truncate text-[14px] font-medium">{song.title}</strong>
+          <span className="block truncate text-xs text-silkscreen-3">{details}</span>
+        </div>
+        <span className="truncate text-sm text-silkscreen-2">{song.key}</span>
+        <span className="text-right text-sm text-silkscreen-2 tabular-nums">{song.bpm ? Math.round(song.bpm) : ""}</span>
+        <span className="text-right text-sm text-silkscreen-2 tabular-nums">{formatTime(song.duration)}</span>
+        <div className="flex items-center gap-1 opacity-60 transition-opacity group-focus-within/song:opacity-100 group-hover/song:opacity-100">
+          <Button size="sm" variant="secondary" disabled={disabled} onClick={props.onLoad}>
+            Load
+          </Button>
+          <Button size="sm" variant="ghost" disabled={disabled} onClick={props.onNext}>
+            Play next
+          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button size="icon-sm" variant="ghost" aria-label={`More actions for ${song.title}`}>
+                <EllipsisIcon aria-hidden />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem disabled={disabled} onSelect={props.onQueue}>
+                Add to queue
+              </DropdownMenuItem>
+              <DropdownMenuItem disabled={disabled} variant="destructive" onSelect={() => props.onConfirm(true)}>
+                Delete song…
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
       </div>
-      <p className="text-sm">
-        {formatTime(song.duration)} · {song.playCount ?? 0} plays{song.keywords?.length ? ` · ${song.keywords.join(", ")}` : ""}
-      </p>
-      <div className="mt-2 flex flex-wrap gap-2">
-        <Button disabled={disabled} onClick={props.onLoad}>
-          Load song
-        </Button>
-        <Button variant="outline" disabled={disabled} onClick={props.onNext}>
-          Play next
-        </Button>
-        <Button variant="outline" disabled={disabled} onClick={props.onQueue}>
-          Add to queue
-        </Button>
-        <Button variant="outline" disabled={disabled} onClick={() => props.onConfirm(true)}>
-          Delete song…
-        </Button>
-        {confirming && (
-          <>
-            <span>Delete saved audio and remove from all playlists?</span>
-            <Button disabled={disabled} onClick={props.onDelete}>
-              Confirm delete
-            </Button>
-            <Button variant="outline" onClick={() => props.onConfirm(false)}>
-              Keep song
-            </Button>
-          </>
-        )}
-      </div>
+      {confirming && (
+        <div className="flex flex-wrap items-center gap-2 py-2 pl-[84px] text-sm">
+          <span>Delete saved audio and remove from all playlists?</span>
+          <Button size="sm" variant="destructive" disabled={disabled} onClick={props.onDelete}>
+            Confirm delete
+          </Button>
+          <Button size="sm" variant="ghost" onClick={() => props.onConfirm(false)}>
+            Keep song
+          </Button>
+        </div>
+      )}
     </li>
   );
 }

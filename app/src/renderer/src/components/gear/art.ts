@@ -3,19 +3,19 @@
 // (art.test.ts keeps the two in step).
 import type { BlockCode } from "@/state/device-types";
 
-export const FONT = "'Open Sans Variable', 'Open Sans', system-ui, sans-serif";
+export const FONT = "'Geist Variable', system-ui, sans-serif";
 
 export const BLOCK_HEX: Record<BlockCode, string> = {
-  NR: "#8e8e93",
-  PRE: "#facc15",
-  DST: "#ff7a1a",
-  NS: "#ec4899",
-  AMP: "#ef3b36",
-  CAB: "#c2865a",
-  EQ: "#a3e635",
-  MOD: "#4f7cff",
-  DLY: "#2dd4bf",
-  RVB: "#a855f7",
+  NR: "#9a9da3",
+  PRE: "#e3b92e",
+  DST: "#ef7d2d",
+  NS: "#e2578f",
+  AMP: "#e5544b",
+  CAB: "#c08a61",
+  EQ: "#9fc540",
+  MOD: "#5b86f0",
+  DLY: "#35bfae",
+  RVB: "#a06be0",
   // GP-200 family blocks
   WAH: "#22c55e",
   VOL: "#e2e8f0",

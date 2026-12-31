@@ -80,12 +80,17 @@ describe("PerformanceMix: what plays", () => {
     expect((screen.getByLabelText("Drums enabled") as HTMLInputElement).checked).toBe(true);
   });
 
-  it("puts every row in one grid, so the columns line up, and offers mute groups only on user tracks", () => {
+  it("shows a row per track with the rare controls folded, and offers mute groups only on user tracks", () => {
     renderMix(ORIGINAL_PARTS);
     const rows = screen.getByLabelText("Mixer rows");
-    expect(rows.className).toContain("grid-cols-[");
     expect(rows.children).toHaveLength(4);
-    for (const row of Array.from(rows.children)) expect(row.className).toContain("grid-cols-subgrid");
+    for (const row of Array.from(rows.children)) {
+      const more = row.querySelector("details")!;
+      expect(more.open).toBe(false);
+      expect(more.querySelector('[aria-label$=" pan"]')).toBeTruthy();
+      expect(more.querySelector('[aria-label$=" bus"]')).toBeTruthy();
+      expect(more.querySelector('[aria-label$=" volume"]')).toBeNull();
+    }
     expect(screen.queryByRole("group", { name: "Drums mute groups" })).toBeNull();
     expect(screen.getByRole("group", { name: "Drums (generated) mute groups" })).toBeTruthy();
   });

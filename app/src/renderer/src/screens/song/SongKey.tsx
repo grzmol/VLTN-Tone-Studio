@@ -138,7 +138,7 @@ export function SongKey({
         Key override{" "}
         <select
           aria-label="Song key override"
-          className="rounded border border-seam bg-background p-2"
+          className="field"
           value={override}
           onChange={(e) => setOverride(e.target.value)}
         >

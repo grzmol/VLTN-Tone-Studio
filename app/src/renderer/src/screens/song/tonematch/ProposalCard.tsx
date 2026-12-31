@@ -1,12 +1,15 @@
+import { useMemo } from "react";
 import { ArrowRight, Play, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+import { PresetCover } from "@/components/write/PresetCover";
 import { cn } from "@/lib/utils";
 import type { Proposal, ProposedBlock } from "@/song/tonematch/proposal";
 import { isSessionLive, useIrMatch } from "@/song/tonematch/ir-store";
 import { useToneMatch } from "@/song/tonematch/store";
 import { useDevice, usePedalName } from "@/state/device";
 import { pedalName } from "@/state/device-model";
+import { modelFor } from "@/state/preset-codec";
 import { useNav } from "@/state/nav";
 import { Confidence, Section } from "./parts";
 
@@ -16,7 +19,7 @@ function BlockRow({ block }: { block: ProposedBlock }) {
   const modelChange = block.fxid !== null;
   return (
     <li className={cn("grid grid-cols-[52px_minmax(0,1fr)_auto] gap-x-3 gap-y-0.5 border-t border-seam py-2 first:border-t-0", !block.enabled && "opacity-80")}>
-      <span className="flex items-center gap-1.5 pt-px text-[11px] font-semibold tracking-[0.04em] text-silkscreen-2">
+      <span className="flex items-center gap-1.5 pt-px text-[12px] font-semibold tracking-[0.04em] text-silkscreen-2">
         <span className="size-2 flex-none rounded-full" style={{ background: block.enabled ? `var(--block-${block.code.toLowerCase()})` : "var(--led-off)" }} aria-hidden />
         {block.code}
       </span>
@@ -81,9 +84,18 @@ function AuditionControls() {
   );
 }
 
+function proposedRig({ device, blocks }: Proposal) {
+  return {
+    device,
+    blocks: blocks.flatMap(({ index, code, enabled, fxid, params }) => (fxid === null ? [] : [{ index, code, enabled, fxid, params: params ?? [], model: modelFor(device, index, fxid, params ?? undefined) }])),
+  };
+}
+
 export function ProposalCard({ proposal }: { proposal: Proposal }) {
+  const rig = useMemo(() => proposedRig(proposal), [proposal]);
   return (
     <Section title={`Proposed ${pedalName(proposal.device)} preset`} aside={<Confidence value={proposal.confidence} />}>
+      <PresetCover summary={rig} className="h-[300px] rounded-xl" />
       <p className="text-[13px] text-silkscreen-2">{proposal.summary}</p>
       <ul className="flex flex-col">
         {proposal.blocks.map((b) => (

@@ -100,6 +100,14 @@ describe("unsaved edits and other slots (mock gp5)", () => {
     expect(store().slotHashes.get(slotB)).toBe(await sha256Hex(prst));
   });
 
+  it("a failed write becomes the last request error, so the session log keeps it", async () => {
+    const failure = Object.assign(new Error("read-back of slot 3 differs from the written preset"), { code: "verify" });
+    const spy = vi.spyOn(getDriver()!, "writePreset").mockRejectedValue(failure);
+    await expect(store().writePreset(slotB, store().preset!.prst, { discardUnsaved: true })).rejects.toBe(failure);
+    spy.mockRestore();
+    expect(store().lastError).toMatchObject({ code: "verify", message: failure.message });
+  });
+
   it("writePreset with discardUnsaved writes to another slot with edits pending", async () => {
     await store().selectSlot(slotA);
     editVolume();

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Archive, ChevronRight, FilePlus, RefreshCw } from "lucide-react";
-import { snapToneLabel } from "@shared/devices";
+import { snapToneLabel, snapToneNumber } from "@shared/devices";
 import type { ToneRecord } from "@shared/host/tones";
 import { isEmptySlot, slotLinkOn } from "@shared/tone3000";
 import { Button } from "@/components/ui/button";
@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/context-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { host } from "@/host";
+import { Cab, Capture } from "@/components/gear";
 import { cn } from "@/lib/utils";
 import { useDevice, usePedalName, useProfile } from "@/state/device";
 import { vendorApps } from "@/state/device-model";
@@ -136,11 +137,11 @@ export function SlotPanel({ onAddNam }: { onAddNam: (file: OpenFile) => void }) 
   const driverProblem = !connected && error?.code === "not-found" && host.platform === "win32";
 
   return (
-    <aside aria-label={`On your ${pedal}`} className="glass mt-5 flex min-h-0 flex-col gap-3.5 overflow-auto rounded-xl px-4 pt-3.5 pb-4">
+    <aside aria-label={`On your ${pedal}`} className="panel mt-3 flex min-h-0 flex-col gap-3.5 overflow-auto rounded-xl px-4 pt-3.5 pb-4">
       <div className="-mb-1 flex items-center gap-2">
-        <h2 className="text-[12px] font-semibold text-silkscreen-2">On your {pedal}</h2>
+        <h2 className="text-[15px] font-semibold text-silkscreen">On your {pedal}</h2>
         <span className="grow" />
-        {readAt && <span className="text-[11px] text-silkscreen-3">{ago(readAt, now)}</span>}
+        {readAt && <span className="text-[12px] text-silkscreen-3">{ago(readAt, now)}</span>}
         <Tooltip>
           <TooltipTrigger asChild>
             <Button variant="ghost" size="icon-sm" aria-label="Read slots from the pedal again" disabled={!connected || reading || Boolean(busy)} onClick={read}>
@@ -182,7 +183,7 @@ export function SlotPanel({ onAddNam }: { onAddNam: (file: OpenFile) => void }) 
           {byBlock.length > 1 ? (
             byBlock.map(({ block, slots }) => (
               <div key={block} role="group" aria-label={`SnapTones in the ${block} block`} className="flex flex-col gap-1">
-                <h4 className="text-[11px] font-semibold text-silkscreen-3">{`${block} ${slots[0].slot}–${slots[slots.length - 1].slot}`}</h4>
+                <h4 className="text-[12px] font-semibold text-silkscreen-3">{`${block} ${slots[0].slot}–${slots[slots.length - 1].slot}`}</h4>
                 <SlotGrid kind="snaptone" slots={slots} index={index.snaptone} copies={copies.snaptone} links={links.snaptone} targets={targets.snaptone} note={sourceNote} />
               </div>
             ))
@@ -193,9 +194,9 @@ export function SlotPanel({ onAddNam }: { onAddNam: (file: OpenFile) => void }) 
             <Collapsible>
               <CollapsibleTrigger className="group flex h-8 w-full items-center gap-1.5 rounded-sm px-2 text-[12px] font-[550] text-silkscreen-2 shadow-[inset_0_0_0_1px_var(--seam)] hover:bg-accent">
                 <ChevronRight className="size-3.5 transition-transform group-data-[state=open]:rotate-90 motion-reduce:transition-none" aria-hidden />
-                <span>{`Factory captures 0–${userFirst - 1}`}</span>
+                <span>{`Factory captures ${snapToneNumber(profile.key, 0)}–${snapToneNumber(profile.key, userFirst - 1)}`}</span>
                 <span className="grow" />
-                <span className="text-[11px] font-normal text-silkscreen-3">{snapFactory.length}, read-only</span>
+                <span className="text-[12px] font-normal text-silkscreen-3">{snapFactory.length}, read-only</span>
               </CollapsibleTrigger>
               <CollapsibleContent className="pt-2">
                 <SlotGrid kind="snaptone" slots={snapFactory} index={index.snaptone} links={links.snaptone} targets={targets.snaptone} note={sourceNote} readOnly />
@@ -217,8 +218,8 @@ export function SlotPanel({ onAddNam }: { onAddNam: (file: OpenFile) => void }) 
 
 function SlotsHead({ title, count }: { title: string; count: string }) {
   return (
-    <div className="flex items-baseline justify-between gap-3 text-[11px]">
-      <h3 className="text-[12px] font-[650] text-silkscreen">{title}</h3>
+    <div className="flex items-baseline justify-between gap-3 text-[12px]">
+      <h3 className="text-sm font-semibold text-silkscreen">{title}</h3>
       <span className="text-silkscreen-3">{count}</span>
     </div>
   );
@@ -243,11 +244,20 @@ function SlotGrid({
   note: string;
   readOnly?: boolean;
 }) {
+  const cell = (s: SlotName) => (
+    <SlotCell key={s.slot} kind={kind} slot={s} usedIn={index.get(s.slot) ?? []} link={links.get(s.slot)} copy={copies?.get(s.slot) ?? null} target={targets.has(s.slot)} note={note} readOnly={readOnly} />
+  );
+  const filled = slots.filter((s) => !isEmptySlot(s));
+  const empty = slots.filter(isEmptySlot);
   return (
-    <div className="grid grid-cols-3 gap-x-1 gap-y-1.5">
-      {slots.map((s) => (
-        <SlotCell key={s.slot} kind={kind} slot={s} usedIn={index.get(s.slot) ?? []} link={links.get(s.slot)} copy={copies?.get(s.slot) ?? null} target={targets.has(s.slot)} note={note} readOnly={readOnly} />
-      ))}
+    <div className="flex flex-col gap-1.5">
+      {filled.length > 0 && <div className="grid grid-cols-4 gap-1.5">{filled.map(cell)}</div>}
+      {empty.length > 0 && (
+        <div role="group" aria-label="Empty slots" className="flex flex-wrap items-center gap-1">
+          <span className="mr-1 text-[12px] text-silkscreen-3">Empty</span>
+          {empty.map(cell)}
+        </div>
+      )}
     </div>
   );
 }
@@ -318,18 +328,21 @@ function SlotCell({
               onClick={onClick}
               aria-label={`${label}, ${empty ? (target ? "proposed" : "empty") : slot.name}${copy?.state === "kept" ? ", copy kept" : ""}`}
               className={cn(
-                "relative flex h-[26px] min-w-0 items-center gap-1 rounded-sm px-[5px] text-left text-[11.5px] tracking-[-0.01em] shadow-[inset_0_0_0_1px_var(--seam)] before:absolute before:inset-x-0 before:-inset-y-[3px] hover:bg-accent",
-                empty ? "bg-transparent shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--seam)_40%,transparent)]" : "bg-faceplate-raised",
-                target && "shadow-[inset_0_0_0_1px_var(--lamp)]",
+                "relative flex min-w-0 flex-col items-center gap-1 text-[12px] shadow-[inset_0_0_0_1px_var(--seam)] hover:bg-accent",
+                empty ? "h-7 min-w-8 justify-center rounded-sm px-1.5" : "h-[92px] justify-end rounded-lg bg-faceplate-raised px-1.5 pb-1.5",
+                target && "shadow-[inset_0_0_0_1.5px_var(--lamp)]",
               )}
             >
-              <span className="min-w-4 flex-none text-[11px] font-semibold text-silkscreen-3">{kind === "ir" ? slot.slot + 1 : slot.slot}</span>
-              <span className={cn("truncate", target ? "font-semibold text-lamp" : empty ? "font-medium text-silkscreen-4" : "font-semibold text-silkscreen")}>
-                {target && empty ? "Proposed" : empty ? "Empty" : slot.name}
+              {!empty && (kind === "ir" ? <Cab name="IR" ir className="w-[54px] flex-none" /> : <Capture name="" className="w-[38px] flex-none" />)}
+              <span className="flex max-w-full items-baseline gap-1">
+                <span className="flex-none font-semibold text-silkscreen-3 tabular-nums">{kind === "ir" ? slot.slot + 1 : snapToneNumber(profile.key, slot.slot)}</span>
+                {(target || !empty) && (
+                  <span className={cn("truncate font-semibold", target ? "text-lamp" : "text-silkscreen")}>{empty ? "Proposed" : slot.name}</span>
+                )}
               </span>
-              {copy?.state === "kept" && <Archive className="ml-auto size-3 flex-none text-silkscreen-3" aria-hidden />}
+              {copy?.state === "kept" && <Archive className="absolute top-1.5 left-1.5 size-3.5 text-silkscreen-3" aria-hidden />}
               {link && (
-                <ToneImage url={link.image_url} gear={link.gear} format={link.format} alt="" caption={false} className={cn(copy?.state !== "kept" && "ml-auto", "size-4 rounded-xs [&_svg]:size-2.5")} />
+                <ToneImage url={link.image_url} gear={link.gear} format={link.format} alt="" caption={false} className="!absolute top-1.5 right-1.5 size-5 rounded-xs [&_svg]:size-3" />
               )}
             </button>
           </TooltipTrigger>

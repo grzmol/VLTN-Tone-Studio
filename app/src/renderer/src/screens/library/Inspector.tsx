@@ -6,6 +6,7 @@ import { Field, FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { GearFor, paramTitle } from "@/components/gear";
 import { MiniChain } from "@/components/write/MiniChain";
+import { PresetCover } from "@/components/write/PresetCover";
 import { conversionFor, conversionNote } from "@/components/write/conversion";
 import { summarize, type PresetSummary, type SummaryBlock } from "@/components/write/preset-summary";
 import { cn } from "@/lib/utils";
@@ -53,7 +54,7 @@ function NothingSelected() {
 function Head({ title, meta, children }: { title: ReactNode; meta: ReactNode; children?: ReactNode }) {
   return (
     <div className="flex flex-col gap-1 pr-10">
-      {children ?? <h2 className="truncate text-[32px] leading-[1.1] font-bold tracking-[-0.02em] text-balance text-silkscreen">{title}</h2>}
+      {children ?? <h2 className="truncate text-[20px] leading-tight font-semibold tracking-[-0.01em] text-balance text-silkscreen">{title}</h2>}
       <p className="text-sm text-silkscreen-3">{meta}</p>
     </div>
   );
@@ -106,7 +107,7 @@ function SlotInspector({ slot }: { slot: number }) {
           <RenameField slot={slot} name={name} />
         ) : (
           <div className="flex min-w-0 items-center gap-2">
-            <h2 className="truncate text-[32px] leading-[1.1] font-bold tracking-[-0.02em] text-silkscreen">{empty ? "Empty slot" : name}</h2>
+            <h2 className="truncate text-[20px] leading-tight font-semibold tracking-[-0.01em] text-silkscreen">{empty ? "Empty slot" : name}</h2>
             {!empty && (
               <Button variant="ghost" size="icon-sm" aria-label="Rename" title={connected ? "Rename (F2)" : `Rename needs the ${pedal}`} disabled={!connected} onClick={() => useLibrary.setState({ renaming: slot })}>
                 <PencilIcon />
@@ -473,6 +474,7 @@ function ChainPreview({ s }: { s: PresetSummary }) {
   const row = (i: number) => <ChainRow key={i} b={s.blocks[i]} replaced={nsOn && replacedByNs.includes(i)} />;
   return (
     <section aria-label="Chain" className="flex flex-col gap-1.5">
+      <PresetCover summary={s} className="mb-1 h-[190px] shrink-0 rounded-xl" />
       <h3 className="text-[13px] font-semibold text-silkscreen">Chain</h3>
       <div className="flex shrink-0 flex-col rounded-lg bg-well px-1.5 py-1">
         {seq.slice(0, start).map(row)}
@@ -514,7 +516,7 @@ function expText(s: PresetSummary): string {
 }
 
 function Patch({ s }: { s: PresetSummary }) {
-  const key = "text-xs font-medium tracking-[0.04em] text-silkscreen-3 uppercase";
+  const key = "text-xs font-medium text-silkscreen-3";
   const codes = profileFor(s.device).blocks;
   return (
     <dl className="grid grid-cols-[auto_1fr_auto_1fr] items-center gap-x-3 gap-y-2 text-sm">

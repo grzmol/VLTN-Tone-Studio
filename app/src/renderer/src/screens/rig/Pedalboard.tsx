@@ -1,13 +1,11 @@
 import { PatchCables } from "./PatchCables";
-import { ZoomBar } from "./ZoomBar";
-import { useBoardZoom, ZOOM_STEP } from "./zoom";
+import { ChangeButton, Enlargeable } from "./GearZoom";
+import { Scene, ScenePicker } from "./Scene";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type DragEvent, type PointerEvent, type RefObject } from "react";
 import { profileFor, snapToneLabel, type DeviceKey } from "@shared/devices";
 import { ChevronDownIcon, SlidersHorizontalIcon, XIcon } from "lucide-react";
-import pedalboardUrl from "@/assets/backdrops/pedalboard.webp";
 import { Capture, Dial, GearFor, artFor, knobsForBlock, modelTitle, moreControls, paramTitle } from "@/components/gear";
 import { Button } from "@/components/ui/button";
-import { Kbd } from "@/components/ui/kbd";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import { useDevice, usePedalName } from "@/state/device";
@@ -24,8 +22,8 @@ import { useMediaQuery } from "./use-media-query";
 export const DRAG_MIME = "application/x-gp5-block";
 
 /** Pedal art width: --fit (set by useBoardFit from what is measured: the free box of the board and the real proportions
- *  of every pedal in the open group, so all of them show at once when that is possible) times the user's zoom --z. */
-const GEAR_W = "[--gw:calc(var(--fit,132px)*var(--z,1))] w-(--gw)";
+ *  of every pedal in the open group, so all of them show at once when that is possible). */
+const GEAR_W = "[--gw:var(--fit,132px)] w-(--gw)";
 
 const GAP = 36; // between pedals, closer on a tight board (the cables still need ~20px)
 const GAP_TIGHT = 22;
@@ -124,16 +122,11 @@ export function Pedalboard({ preset, view, readOnly, showValues }: BoardProps) {
     ro.observe(row);
     return () => ro.disconnect();
   }, [blocks.length, view]);
-  const zoom = useBoardZoom((s) => s.zoom);
   useEffect(() => {
     const row = rowRef.current;
     if (!row) return;
     const onWheel = (e: globalThis.WheelEvent) => {
-      if (e.ctrlKey) {
-        e.preventDefault();
-        const { zoom: z, setZoom } = useBoardZoom.getState();
-        setZoom(z + (e.deltaY < 0 ? ZOOM_STEP : -ZOOM_STEP));
-      } else if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && row.scrollWidth > row.clientWidth && row.scrollHeight <= row.clientHeight) row.scrollLeft += e.deltaY;
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && row.scrollWidth > row.clientWidth && row.scrollHeight <= row.clientHeight) row.scrollLeft += e.deltaY;
     };
     row.addEventListener("wheel", onWheel, { passive: false });
     return () => row.removeEventListener("wheel", onWheel);
@@ -185,16 +178,11 @@ export function Pedalboard({ preset, view, readOnly, showValues }: BoardProps) {
   };
 
   return (
-    <section
-      aria-label={view === "before" ? "Before the amp" : "After the amp"}
-      className="relative mx-7 my-3.5 flex min-h-0 flex-1 flex-col gap-3.5 overflow-hidden rounded-xl bg-[#070708] bg-cover bg-center bg-no-repeat pr-14 pl-6 pt-[18px] pb-5 shadow-[inset_0_0_0_1px_var(--glass-edge),inset_0_1px_0_rgb(255_255_255/0.07)] [@media(max-height:820px)]:my-2.5 [@media(max-height:820px)]:gap-2.5 [@media(max-height:820px)]:py-3"
-      style={{ backgroundImage: `url(${pedalboardUrl})` }}
-    >
-      <BoardHead title={view === "before" ? "Before the amp" : "After the amp"} hint={hint} keys />
-      <ZoomBar className="absolute top-16 right-2 z-10" />
+    <Scene label={view === "before" ? "Before the amp" : "After the amp"}>
+      <BoardHead title={view === "before" ? "Before the amp" : "After the amp"} hint={hint} />
       <div
         ref={rowRef}
-        style={{ "--n": blocks.length, "--z": zoom } as CSSProperties}
+        style={{ "--n": blocks.length } as CSSProperties}
         role="list"
         aria-label="Pedals in signal order"
         className={cn("relative flex min-h-0 flex-1 items-center-safe justify-center-safe gap-(--gap,36px) overflow-auto [container-type:inline-size] board-scroll", scrolls && "[mask-image:linear-gradient(to_right,transparent,#000_32px,#000_calc(100%-32px),transparent)]", readOnly && "opacity-70")}
@@ -230,24 +218,19 @@ export function Pedalboard({ preset, view, readOnly, showValues }: BoardProps) {
       {moreFor !== null && blocks.includes(moreFor) && (
         <MoreControls block={preset.blocks[moreFor]} name={nameOf(preset.blocks[moreFor])} readOnly={readOnly} onClose={() => setMoreFor(null)} />
       )}
-    </section>
+    </Scene>
   );
 }
 
-export function BoardHead({ title, hint, keys }: { title: string; hint: string; keys?: boolean }) {
+export function BoardHead({ title, hint }: { title: string; hint: string }) {
   return (
-    <div className="relative -mx-2.5 -mt-1.5 flex items-center gap-4 self-stretch rounded-lg bg-[rgb(10_10_12/0.66)] px-3.5 py-2">
-      <h2 className="m-0 shrink-0 text-[15px] font-semibold">{title}</h2>
-      <span className="min-w-0 truncate text-sm text-silkscreen-3" title={hint}>
+    <div className="relative -mx-2.5 -mt-1.5 flex items-center gap-3 self-stretch">
+      <h2 className="sr-only">{title}</h2>
+      <span className="min-w-0 truncate rounded-button bg-[rgb(18_19_21/0.78)] px-3 py-1.5 text-sm text-silkscreen-2" title={hint}>
         {hint}
       </span>
       <span className="grow" />
-      {keys && (
-        <span className="flex shrink-0 items-center gap-1 text-sm whitespace-nowrap text-silkscreen-3 max-[1320px]:hidden">
-          <Kbd>←</Kbd>
-          <Kbd>→</Kbd> pedal <Kbd>Space</Kbd> on/off <Kbd>M</Kbd> change model
-        </span>
-      )}
+      <ScenePicker className="shrink-0" />
     </div>
   );
 }
@@ -263,27 +246,28 @@ export function ModelButton({ block, label, selected, disabled, className }: { b
         useRig.getState().select(block.index);
         useRig.getState().openPicker({ block: block.index });
       }}
+      style={{ "--c": `var(--block-${block.code.toLowerCase()})` } as CSSProperties}
       className={cn(
-        "flex h-8 w-full min-w-0 items-center justify-between gap-1.5 rounded-pill px-3 text-sm font-medium text-silkscreen transition-shadow disabled:cursor-default",
+        "flex h-8 w-full min-w-0 items-center justify-between gap-1.5 rounded-button px-3 text-sm font-medium text-silkscreen transition-shadow disabled:cursor-default",
         selected
-          ? "bg-white/15 shadow-[inset_0_1px_0_rgb(255_255_255/0.3),0_0_0_1.5px_rgb(255_255_255/0.9)]"
-          : "bg-[rgb(10_10_12/0.62)] shadow-[inset_0_0_0_1px_var(--glass-edge)] enabled:hover:shadow-[inset_0_0_0_1px_var(--silkscreen-2)]",
+          ? "bg-[rgb(18_19_21/0.78)] shadow-[inset_0_0_0_1.5px_var(--c)]"
+          : "bg-[rgb(18_19_21/0.78)] shadow-[inset_0_0_0_1px_var(--edge)] enabled:hover:shadow-[inset_0_0_0_1px_var(--silkscreen-2)]",
         !block.enabled && !selected && "text-silkscreen-3",
         className,
       )}
     >
-      <span className="size-2 flex-none rounded-full" style={{ background: `var(--block-${block.code.toLowerCase()})` }} />
+      <span className="size-2 flex-none rounded-full" style={{ background: "var(--c)" }} />
       <span className="min-w-0 flex-1 truncate text-left">{label ?? modelTitle(block)}</span>
       <ChevronDownIcon className="size-3.5 text-silkscreen-3" aria-hidden />
     </button>
   );
 }
 
-function SlotFoot({ block, readOnly, text, more }: { block: BlockState; readOnly: boolean; text: string; more?: { count: number; open: boolean; toggle(): void } }) {
+function SlotFoot({ block, readOnly, text, more }: { block: BlockState; readOnly: boolean; text?: string; more?: { count: number; open: boolean; toggle(): void } }) {
   return (
-    <div className="flex items-center gap-2 rounded-pill bg-[rgb(10_10_12/0.66)] py-[3px] pr-2.5 pl-1 text-xs text-silkscreen-2">
+    <div className="flex items-center gap-2 rounded-button bg-[rgb(18_19_21/0.78)] py-[3px] pr-2.5 pl-1 text-xs text-silkscreen-2 has-[>:only-child]:pr-1">
       <Switch size="sm" checked={block.enabled} disabled={readOnly} onCheckedChange={(on) => editEnabled(block.index, on)} aria-label={`${block.code} on`} />
-      <span className="whitespace-nowrap">{text}</span>
+      {text && <span className="whitespace-nowrap">{text}</span>}
       {more && (
         <button
           type="button"
@@ -291,7 +275,7 @@ function SlotFoot({ block, readOnly, text, more }: { block: BlockState; readOnly
           aria-label={`${more.count} more ${block.code} control${more.count === 1 ? "" : "s"}`}
           title="More controls"
           onClick={more.toggle}
-          className="-my-0.5 -mr-1.5 flex items-center gap-1 rounded-pill px-1.5 py-0.5 text-silkscreen-2 hover:bg-white/10 aria-expanded:bg-white/15 aria-expanded:text-silkscreen"
+          className="-my-0.5 -mr-1.5 flex items-center gap-1 rounded-button px-1.5 py-0.5 text-silkscreen-2 hover:bg-white/10 aria-expanded:bg-white/15 aria-expanded:text-silkscreen"
         >
           <SlidersHorizontalIcon className="size-3" aria-hidden />
           {more.count}
@@ -311,7 +295,7 @@ function MoreControls({ block, name, readOnly, onClose }: { block: BlockState; n
       role="group"
       aria-label={`More ${block.code} controls`}
       onKeyDown={(e) => e.key === "Escape" && onClose()}
-      className="absolute inset-x-6 bottom-[52px] z-10 flex items-center gap-5 rounded-xl bg-surface-solid/95 py-2.5 pr-2.5 pl-4 shadow-[0_0_0_1px_var(--glass-edge),0_12px_32px_rgb(0_0_0/0.5)] [@media(max-height:820px)]:bottom-11"
+      className="absolute inset-x-6 bottom-[52px] z-10 flex items-center gap-5 rounded-xl bg-surface-solid/95 py-2.5 pr-2.5 pl-4 shadow-[0_0_0_1px_var(--edge),0_12px_32px_rgb(0_0_0/0.5)] [@media(max-height:820px)]:bottom-11"
     >
       <div className="flex w-36 shrink-0 flex-col gap-0.5">
         <span className="flex min-w-0 items-center gap-2 text-sm font-semibold text-silkscreen">
@@ -323,7 +307,7 @@ function MoreControls({ block, name, readOnly, onClose }: { block: BlockState; n
       <div className="flex min-w-0 flex-1 flex-wrap items-start gap-x-4 gap-y-2">
         {knobs.map((k) =>
           k.toggle ? (
-            <span key={k.id} className="flex w-[58px] flex-col items-center gap-1.5 text-xs font-medium tracking-wide text-silkscreen-3 uppercase">
+            <span key={k.id} className="flex w-[58px] flex-col items-center gap-1.5 text-xs font-medium text-silkscreen-3">
               {paramTitle(k.label)}
               <Switch size="sm" checked={k.value >= 0.5} disabled={readOnly} onCheckedChange={(on) => editParam(block.index, Number(k.id), on ? 1 : 0)} aria-label={`${name} ${paramTitle(k.label)}`} />
             </span>
@@ -373,6 +357,7 @@ function SlotColumn({ block, device, readOnly, showValues, dropSide, dragging, o
   const selected = useRig((s) => s.selected === block.index);
   const fromControl = useRef(false);
   const more = moreControls(block).length;
+  const moreStrip = more ? { count: more, open: moreOpen, toggle: onMore } : undefined;
   const movable = isMovable(device, block.index) && !readOnly;
   const onPointerDownCapture = (e: PointerEvent) => {
     fromControl.current = !!(e.target as HTMLElement).closest("button,[role=slider],[role=switch],input");
@@ -401,8 +386,9 @@ function SlotColumn({ block, device, readOnly, showValues, dropSide, dragging, o
         onDrop={onDrop}
         className={cn("relative flex flex-none flex-col items-center gap-2.5 [@media(max-height:820px)]:gap-2", movable && "cursor-grab", dragging && "opacity-50")}
       >
-        {dropSide && <span aria-hidden className={cn("absolute top-10 bottom-10 w-[3px] rounded-pill bg-silkscreen", dropSide === "before" ? "-left-[19px]" : "-right-[19px]")} />}
+        {dropSide && <span aria-hidden className={cn("absolute top-10 bottom-10 w-[3px] rounded-button bg-silkscreen", dropSide === "before" ? "-left-[19px]" : "-right-[19px]")} />}
         <ModelButton block={block} label={label} selected={selected} disabled={readOnly} />
+        <Enlargeable block={block.index} name={label}>
         {block.code === "NS" && snapToneReplacesAmpCab(device) ? (
           <Capture
             name={label}
@@ -425,7 +411,15 @@ function SlotColumn({ block, device, readOnly, showValues, dropSide, dragging, o
             className={cn(GEAR_W, "drop-shadow-[0_18px_24px_rgb(0_0_0/0.6)]", !block.enabled && "saturate-[.2] brightness-50")}
           />
         )}
-        <SlotFoot block={block} readOnly={readOnly} text={stateLine(block, device)} more={more ? { count: more, open: moreOpen, toggle: onMore } : undefined} />
+        </Enlargeable>
+        {artFor(block) === "capture" ? (
+          <div className="flex items-center gap-2">
+            <SlotFoot block={block} readOnly={readOnly} more={moreStrip} />
+            <ChangeButton block={block} disabled={readOnly} />
+          </div>
+        ) : (
+          <SlotFoot block={block} readOnly={readOnly} text={stateLine(block, device)} more={moreStrip} />
+        )}
       </div>
     </BlockMenu>
   );
@@ -450,6 +444,7 @@ function NsColumn({ block, readOnly, name, device }: { block: BlockState; readOn
       >
         <ModelButton block={block} label={name} selected={selected} disabled={readOnly} />
         <div className="flex w-full items-start gap-[22px]">
+          <Enlargeable block={block.index} name={name} className="flex-none">
           <Capture
             name={name}
             on
@@ -458,7 +453,8 @@ function NsColumn({ block, readOnly, name, device }: { block: BlockState; readOn
             onToggleOn={(on) => editEnabled(block.index, on)}
             className="w-[clamp(104px,calc((100vh-490px-var(--rig-banner,0px))*0.38),140px)] flex-none drop-shadow-[0_18px_24px_rgb(0_0_0/0.6)]"
           />
-          <div className="flex min-w-0 flex-1 flex-col gap-3.5 rounded-lg bg-[rgb(10_10_12/0.66)] px-4 py-3.5 [@media(max-height:820px)]:gap-2.5 [@media(max-height:820px)]:px-3.5 [@media(max-height:820px)]:py-2.5">
+          </Enlargeable>
+          <div className="flex min-w-0 flex-1 flex-col gap-3.5 rounded-lg bg-[rgb(18_19_21/0.78)] px-4 py-3.5 [@media(max-height:820px)]:gap-2.5 [@media(max-height:820px)]:px-3.5 [@media(max-height:820px)]:py-2.5">
             <div className="flex flex-col gap-1">
               <b className="text-[15px] leading-tight font-semibold text-silkscreen">{name}</b>
               <span className="text-xs text-silkscreen-3">
@@ -483,7 +479,10 @@ function NsColumn({ block, readOnly, name, device }: { block: BlockState; readOn
             </div>
           </div>
         </div>
-        <SlotFoot block={block} readOnly={readOnly} text={stateLine(block, device)} />
+        <div className="flex items-center gap-2">
+          <SlotFoot block={block} readOnly={readOnly} text={stateLine(block, device)} />
+          <ChangeButton block={block} disabled={readOnly} />
+        </div>
       </div>
     </BlockMenu>
   );

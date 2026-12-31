@@ -13,7 +13,7 @@ import {
   type WhilePlaying,
 } from "@/song/performance/song-triggers";
 
-const field = "rounded border border-seam bg-transparent p-2 text-[13px]";
+const field = "field text-[13px]";
 
 /**
  * Whether songs load from MIDI, and how. Each song's own trigger is set in its song options. Below the options, every song whose trigger

@@ -100,12 +100,12 @@ function Name({ text, ranges, className }: { text: string; ranges: readonly Rang
 }
 
 const Hint = ({ children }: { children: ReactNode }) => <span className="shrink-0 text-xs whitespace-nowrap text-silkscreen-3">{children}</span>;
-const Keys = ({ keys }: { keys: string[] }) => <Kbd className="h-5 rounded-xs bg-white/8 px-1.5 text-[11px] font-semibold text-silkscreen-2 shadow-[inset_0_0_0_1px_var(--glass-edge)]">{keyLabel(keys)}</Kbd>;
+const Keys = ({ keys }: { keys: string[] }) => <Kbd className="h-5 rounded-xs bg-white/8 px-1.5 text-[12px] font-semibold text-silkscreen-2 shadow-[inset_0_0_0_1px_var(--edge)]">{keyLabel(keys)}</Kbd>;
 
 function BlockChip({ code }: { code: string }) {
   return (
     <span className="inline-flex w-10 shrink-0 items-center gap-1.5 text-xs font-bold text-silkscreen-2" style={{ "--c": `var(--block-${code.toLowerCase()})` } as React.CSSProperties}>
-      <span className="size-2 rounded-pill bg-(--c)" aria-hidden />
+      <span className="size-2 rounded-full bg-(--c)" aria-hidden />
       {code}
     </span>
   );
@@ -512,7 +512,7 @@ function PaletteBody({ close }: { close: () => void }) {
           </CommandPrimitive.Group>
         ))}
       </CommandPrimitive.List>
-      <div className="flex min-h-9 items-center gap-4 border-t border-seam px-4 py-1.5 text-[11px] text-silkscreen-3">
+      <div className="flex min-h-9 items-center gap-4 border-t border-seam px-4 py-1.5 text-[12px] text-silkscreen-3">
         <span className="flex items-center gap-1.5">
           <Keys keys={["↑"]} />
           <Keys keys={["↓"]} />

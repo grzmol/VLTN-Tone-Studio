@@ -6,6 +6,29 @@ All notable changes to VLTN Tone Studio. Versions match `app/package.json` and t
 
 ### Added
 - **Tone Studio keeps a copy of every User IR and SnapTone it writes** (idea by [@donpark2000](https://github.com/donpark2000)). A pedal can't send these back, so until now a factory reset lost them unless you still had the files. Each copy is saved with its slot, name, pedal model and source. This covers tones from TONE3000, your own WAV and NAM files and the capture editor. In *Tones › On your pedal* a small box icon marks the slots that have a copy, and the tooltip says where it came from. Backups don't include the copies yet. See [Devices](docs/DEVICES.md#copies-of-user-irs-and-snaptones).
+- **New app icon and README banner.**
+- **Faster start.** The app loads each screen on its own instead of all of them at launch, so the script it reads first is less than half the size.
+- **Realistic gear.** Amps, cabs, pedals and SnapTones are rendered 3D models with leather, metal, glass and shadows. Each one is rendered on your computer the first time you see it and saved, so the next time it shows at once. Without WebGL the drawings stay.
+- **A new Rig.** The gear stands in a studio, a room or on a stage. A click on a pedal, the amp or the cab enlarges it with all its controls; **Zoom out**, Esc or a click beside it goes back. **Change SnapTone** and **Change cab or IR** have their own buttons. The zoom bar beside the board is gone.
+- **Presets with covers.** Library and Setlist show each preset with its own amp, cab and pedals. A slot the app has not read says **Not read yet**; opening a screen never reads the pedal. In the Library, the arrow keys move through the grid. Setlist's stage mode shows the preset's gear across the window, and the next preset at the top right.
+- **Device, Tones and Settings match the new look.** Device shows the connected pedal, Tones shows each used SnapTone and User IR slot as gear, and Settings has pictures to pick the Rig background.
+- **Song matches the new look.** Stems has a coloured lane and a mixer channel with a fader for each stem, Tone match shows the proposed amp, cab and pedals, Performance shows the preset the pedal plays, and saved songs have a tile in their own colour. The song list now comes before the library backup.
+- **A calmer, sharper interface.** Flat graphite surfaces replace the glass panels and coloured glow, so the gear stands out. Text uses one typeface (Geist, shipped with the app), and buttons, lists, checkboxes and fields look the same on every screen.
+- **The Rig names every block.** The chain bar shows **Before the amp**, **Amp & cab** and **After the amp** as three framed groups on every pedal, with the type, model and picture of each block; a click selects a block, one on a group's name opens it. The header takes one row, the pedals are larger, and the metronome volume moved into the tempo menu.
+- **Song keeps its transport in view.** Play, rewind, tempo and metronome stay at the bottom of Songs & playlists and Performance, with the song's sections laid out on a timeline. Songs are a table with key, BPM and length beside the playlist, and Performance shows the gear, the lyrics and the mix side by side. Actions used less often moved into the **⋯** menus.
+- **More of your pedal on one screen.** Every screen has the same compact header. Library shows unread and empty slots as short tiles and offers slot actions once something is selected, Tones lists empty SnapTone and IR slots as small numbers under the pictures, and Device and Settings take less scrolling.
+
+### Fixed
+- **The message on an empty Setlist screen is centred.** It stood to the right, next to an empty list column.
+- **The pedal pictures match the real units.** Each GP model has its own shape, colour, screen, knobs, buttons, footswitches and expression pedal. Before, all of them shared one drawing, and the GP-5 and GP-50 had too many footswitches.
+- **Stage mode follows the song again.** The lyrics in Performance stayed at the first line after stage mode opened, until the text size changed.
+- **The app no longer freezes while the lyrics model downloads.** The download reported every piece it received and redrew the screen each time; it now reports each whole percent once.
+- **GP-5 and GP-50 SnapTones are numbered from 1**, as in Valeton Suite: factory captures 1–50, your own 51–80.
+- **A failed preset write goes into the session log.** Before, only the write dialog showed it. On a GP-5 or GP-50, a write that reads back different now names the `.prst` offsets that differ, with the byte sent and the byte read back.
+
+## [1.1.0] - 2026-12-11
+
+### Added
 - **GP-200 preset writes that work on Linux** (experimental, off by default). On Linux 6.12 and newer the desktop app's built-in browser engine can send a long message in pieces that reach the pedal in several USB packets, and the GP-200 ignores such a message, so preset writes end with "not verified". *Settings › GP-200: send each message in one piece* hands each message to Linux's MIDI service whole instead, as Firefox does; replies still come the usual way. Desktop app on Linux only ([GP-200 presets that don't save on Linux](docs/DEVICES.md#gp-200-presets-that-dont-save-on-linux)).
 
 ### Fixed
@@ -14,6 +37,10 @@ All notable changes to VLTN Tone Studio. Versions match `app/package.json` and t
 - **The session log shows every frame of a multi-frame reply** (#136), as "Pedal: frame 1 of 5", not only the last one.
 - **GP-150 preset numbers after overwriting presets** (#140). The Library and the preset bar showed the right names under the wrong slot numbers, so the arrows in the Rig jumped to other presets. Slots now follow the order of the pedal's list.
 - **GP-200 read-backs after a preset write are no longer sent twice.** The wait for the pedal's reply started before the one-second pause that follows a write, so it ran out just as the read-back went out. Each write then asked again, and the session log showed "No reply to read slot … (try 2)" every time, even when the pedal was fine.
+
+### Security
+- **Library backup restore uses node-tar 8.1.7.** Every published node-tar advisory up to 8.0.1 is fixed, among them the decompression limits and the unbounded memory use on a crafted archive. Restoring and inspecting a backup read the archive entry by entry and still check each file against the manifest before it is written.
+- **cross-spawn 7.1.2** replaces 7.0.6 in the build toolchain (a critical advisory in 7.0.0 to 7.1.0). It is not part of the app that ships.
 
 ## [1.0.0] - 2026-11-20
 
@@ -339,6 +366,7 @@ All notable changes to VLTN Tone Studio. Versions match `app/package.json` and t
 - TONE3000 sign-in, tone lists and downloads.
 - Release builds for macOS (`.dmg`), Windows (NSIS) and Linux (AppImage, `.deb`).
 
+[1.1.0]: https://github.com/grzmol/VLTN-Tone-Studio/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/grzmol/VLTN-Tone-Studio/compare/v0.9.0...v1.0.0
 [0.9.0]: https://github.com/grzmol/VLTN-Tone-Studio/compare/v0.8.1...v0.9.0
 [0.8.1]: https://github.com/grzmol/VLTN-Tone-Studio/compare/v0.8.0...v0.8.1

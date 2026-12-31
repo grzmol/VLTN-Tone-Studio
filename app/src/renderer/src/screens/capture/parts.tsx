@@ -48,4 +48,4 @@ export function archLabel(info: NamInfo): { arch: string; detail: string } {
   return { arch: "NAM", detail: info.arch.architecture };
 }
 
-export const PANEL = "glass rounded-xl min-w-0 min-h-0";
+export const PANEL = "panel rounded-xl min-w-0 min-h-0";

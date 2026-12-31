@@ -20,9 +20,11 @@ Play a song or a whole set from one screen: stems, a metronome, lyrics and chord
 
 ## Overview
 
-Open **Song → Performance**. It needs audio loaded in **Stems**; splitting into stems is optional. After a split, Performance plays the stems together with a mute switch and volume slider for each one.
+The transport stays at the bottom of the Song screen on **Songs & playlists** and **Performance**: play, rewind, the song's sections on a timeline above the seek bar, the tempo, the metronome and the count-in. The slider button opens **Metronome settings**, with the click sounds, the first beat, the lead-in and MIDI Clock. The **⋯** button on a mixer row holds the track's pan, bus, pitch and mute group controls.
 
-The play controls, tempo and metronome stay at the top. Under them, choose a view:
+Open **Song → Performance**. It needs audio loaded in **Stems**; splitting into stems is optional. After a split, Performance plays the stems together with a mute switch and volume slider for each one. On the **Play** view, the picture beside the lyrics shows the gear of the preset the pedal plays now.
+
+Choose a view at the top:
 
 - **Play**: the sections, the mixer and the lyrics and chords reader. This is what you need on stage.
 - **This song**: speed and pitch, trim and fades, key, loudness, imported tracks, generated drums and bass, sections, and the song's MIDI trigger. These are saved with the song.
@@ -37,7 +39,7 @@ Everything here works in the desktop app. The browser build can play a song and 
 ## Prepare a song
 
 1. Load the audio in **Stems** and split it if you want the stems.
-2. Set **Song BPM** to the recording's tempo while stopped. The metronome, count-in and tempo commands start from it, and [speed](#speed-and-pitch) scales that tempo during playback. The app detects a tempo when a song is first analysed. **Detect** beside the BPM finds it again, and offers the half or the double when the beat was counted wrong. When the tempo was set by hand, tapped or taken from the chart, **Find the beat at N BPM** finds the beat again from the number you set, so the click lines up with the recording: the tracker refines it within 4% of your number. Tick **Keep exactly N** to keep the tempo as typed and find only where the beats fall. **Undo** puts back the tempo, the beat grid and the sections. The Band panel's **Find the beat** starts from your tempo too, with **Use my tempo** on by default.
+2. Set **Song BPM** to the recording's tempo while stopped. The metronome, count-in and tempo commands start from it, and [speed](#speed-and-pitch) scales that tempo during playback. The app detects a tempo when a song is first analysed. **Detect**, in **Metronome settings**, finds it again, and offers the half or the double when the beat was counted wrong. When the tempo was set by hand, tapped or taken from the chart, **Find the beat at N BPM** finds the beat again from the number you set, so the click lines up with the recording: the tracker refines it within 4% of your number. Tick **Keep exactly N** to keep the tempo as typed and find only where the beats fall. **Undo** puts back the tempo, the beat grid and the sections. The Band panel's **Find the beat** starts from your tempo too, with **Use my tempo** on by default.
 3. Add lyrics, chords and MIDI cues (below).
 4. Enter a title and artist and choose **Save song to library**. Use **Save song changes** after later edits.
 
@@ -110,7 +112,7 @@ Use **Speed & pitch** in Performance.
 
 ## Solo scales
 
-**Solo scale** shows where to solo on the neck, for the song's key. Open it on the **This song** tab, under the key readout, or from the **Solo scale** button above the lyrics in Lyrics & chords (not in stage mode).
+**Solo scale** shows where to solo on the neck, for the song's key. Open it on the **This song** tab, under the key readout, or with **Solo scale** in the **Lyrics options** menu (**⋯**) above the lyrics (not in stage mode).
 
 - **The default is the minor pentatonic.** In a minor key it starts on the key's note. In a major key it starts on the relative minor: A major shows F# minor pentatonic. Those are the same notes as A major pentatonic, so nothing clashes with the song. The caption says so.
 - **Other scales.** Pick major pentatonic, blues, natural minor, major, Dorian, Mixolydian or harmonic minor. **Root** starts on **From the song key**, or pick any note.

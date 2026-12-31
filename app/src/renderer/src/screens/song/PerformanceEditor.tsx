@@ -33,7 +33,7 @@ export function PerformanceEditor({
   const [rows, setRows] = useState(initial.rows);
   const [error, setError] = useState(initial.error);
   const update = (id: number, values: Partial<EditableEvent>) => setRows((current) => current.map((row) => (row.id === id ? { ...row, ...values } : row)));
-  const field = "mt-1 w-full rounded border border-seam bg-background p-2 text-sm";
+  const field = "mt-1 w-full field text-sm";
   return (
     <div aria-label="Performance page editor" className="min-h-0 space-y-3 overflow-y-auto text-sm">
       <ChartImport

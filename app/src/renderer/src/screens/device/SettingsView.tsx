@@ -12,6 +12,7 @@ import { useNav } from "@/state/nav";
 import { loadAccount, setAppKey, signOut, useTones } from "@/screens/tones/store";
 import { listNames } from "@shared/devices";
 import { BACKUP_RETENTIONS, RETENTION_LABELS } from "@shared/backup-retention";
+import { ScenePicker } from "@/screens/rig/Scene";
 import { useAppSettings } from "./settings-store";
 import { OldLibraryCopy } from "./OldLibraryCopy";
 import { useDevice, usePedalName, useProfile } from "@/state/device";
@@ -39,10 +40,10 @@ export function SettingsView() {
 
   return (
     <div className="h-full overflow-auto">
-      <div className="flex max-w-[920px] flex-col gap-6 px-7 pt-[22px] pb-8">
+      <div className="flex max-w-[960px] flex-col gap-6 px-7 pt-3.5 pb-8">
         <div>
-          <h1 className="text-[32px] leading-[1.1] font-bold tracking-[-0.02em] text-balance">Settings</h1>
-          <p className="mt-2 text-pretty text-silkscreen-3">
+          <h1 className="text-[22px] font-semibold tracking-[-0.015em]">Settings</h1>
+          <p className="mt-1 text-sm text-pretty text-silkscreen-3">
             How Tone Studio behaves on this computer. Settings stored on the pedal itself are on the{" "}
             <button type="button" className="text-silkscreen-2 underline underline-offset-2 hover:text-silkscreen" onClick={() => go("device")}>
               Device
@@ -54,6 +55,9 @@ export function SettingsView() {
         <Section title="Editing">
           <Row label="Show knob values" description="Print each knob's value under its label on the gear, not only while you turn it.">
             <Switch checked={settings.showValues} disabled={!loaded} onCheckedChange={(v) => save({ showValues: v })} aria-label="Show knob values" />
+          </Row>
+          <Row label="Rig background" description="The place your gear stands in on Rig and Device.">
+            <ScenePicker hasPictures />
           </Row>
           <Row label="Back up before every write" description="Before the app saves, renames or writes a slot, it copies what is in that slot now into Replaced presets.">
             <Switch checked={settings.backupBeforeWrite} disabled={!loaded} onCheckedChange={(v) => save({ backupBeforeWrite: v })} aria-label="Back up before every write" />
@@ -172,7 +176,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 function Row({ label, description, children }: { label: ReactNode; description: ReactNode; children?: ReactNode }) {
   return (
-    <div className="grid grid-cols-[280px_minmax(0,1fr)] items-center gap-6 border-b px-5 py-3.5 last:border-b-0">
+    <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,380px)] items-center gap-10 border-b px-5 py-3.5 last:border-b-0">
       <div>
         <b className="block font-semibold">{label}</b>
         <span className="block text-sm text-pretty text-silkscreen-3">{description}</span>
@@ -288,7 +292,7 @@ function SuitePathRow({ value, disabled }: { value: string | null; disabled: boo
       label="Valeton Suite"
       description="Tone Studio takes Valeton's SnapTone test signal from this install. Firmware updates for the pedal also run in Suite."
     >
-      <div className="flex h-[34px] min-w-0 flex-1 items-center gap-2 rounded-pill bg-well px-3.5 shadow-[inset_0_0_0_1px_var(--seam-strong)]">
+      <div className="flex h-[34px] min-w-0 flex-1 items-center gap-2 rounded-button bg-well px-3.5 shadow-[inset_0_0_0_1px_var(--seam-strong)]">
         <Package className="size-3.5 shrink-0 text-silkscreen-3" aria-hidden />
         <span className={value ? "truncate text-silkscreen" : "truncate text-silkscreen-3"} title={value ?? undefined}>
           {value ?? "Not chosen"}

@@ -1,4 +1,4 @@
-import { Fragment } from "react";
+import { Fragment, lazy, Suspense } from "react";
 import { Kbd } from "@/components/ui/kbd";
 import { cn } from "@/lib/utils";
 import { useDevice, usePedalName } from "@/state/device";
@@ -9,9 +9,8 @@ import { connectionView } from "@/screens/device/guidance";
 import { attachedDevice, pedalName } from "@/state/device-model";
 import { liveStatusText } from "@/screens/rig/live-edits";
 import { keyLabel } from "./keys";
-import { AnalysisChip } from "./AnalysisChip";
-import { ConversionChip } from "./ConversionChip";
-import { SongRunChip } from "./SongRunChip";
+
+const SongChips = lazy(() => import("./SongChips"));
 
 const LED: Record<StatusMessage["led"], string> = { on: "bg-led-on", off: "bg-led-off", warn: "bg-led-warn", fault: "bg-led-fault" };
 
@@ -59,7 +58,7 @@ export function StatusBar() {
             : { led: "off", text: `Not connected: presets on the pedal can't be changed until the ${pedal} is back` });
 
   return (
-    <footer className="flex h-[30px] shrink-0 items-center gap-4 overflow-hidden pr-5 pl-6 text-[11px] whitespace-nowrap text-silkscreen-3">
+    <footer className="flex h-[30px] shrink-0 items-center gap-4 overflow-hidden pr-5 pl-6 text-[12px] whitespace-nowrap text-silkscreen-3">
       <span className="flex min-w-0 items-center gap-2" role="status">
         <span className={cn("size-[7px] shrink-0 rounded-full", LED[message.led])} aria-hidden />
         <span className="truncate">{message.text}</span>
@@ -71,13 +70,13 @@ export function StatusBar() {
         </>
       )}
       <span className="flex-1" />
-      <SongRunChip />
-      <AnalysisChip />
-      <ConversionChip />
+      <Suspense fallback={null}>
+        <SongChips />
+      </Suspense>
       {hints.map((h, i) => (
         <Fragment key={i}>
           <span className="flex shrink-0 items-center gap-1.5">
-            <Kbd className="h-[18px] rounded-xs bg-white/8 px-1.5 text-[11px] font-semibold text-silkscreen-2 shadow-[inset_0_0_0_1px_var(--glass-edge)]">{keyLabel(h.keys)}</Kbd>
+            <Kbd className="h-[18px] rounded-xs bg-white/8 px-1.5 text-[12px] font-semibold text-silkscreen-2 shadow-[inset_0_0_0_1px_var(--edge)]">{keyLabel(h.keys)}</Kbd>
             {h.label}
           </span>
         </Fragment>

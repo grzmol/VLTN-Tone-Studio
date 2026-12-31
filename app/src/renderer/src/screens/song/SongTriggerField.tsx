@@ -7,7 +7,7 @@ import { useMidiConfiguration } from "@/song/performance/midi-configuration";
 import { bindingClaiming, describeTrigger, sanitizeTrigger, songEntries, triggerClashes, type SongTrigger } from "@/song/performance/song-triggers";
 import { LearnStatus } from "./RemoteControlSettings";
 
-const field = "rounded border border-seam bg-transparent p-2";
+const field = "field";
 
 /** A whole number from a text box, or undefined when it is empty or out of range. */
 const whole = (text: string): number | undefined => {
@@ -30,7 +30,7 @@ export function SongTriggerField({ songId, songs: library, inputReady }: { songI
   const current = songs.find((song) => song.id === songId);
   if (!songId || !current) {
     return (
-      <section aria-label="Song trigger" className="glass rounded-xl p-4 text-[13px] text-silkscreen-3">
+      <section aria-label="Song trigger" className="panel rounded-xl p-4 text-[13px] text-silkscreen-3">
         Save the song to the library to load it from MIDI.
       </section>
     );
@@ -66,7 +66,7 @@ export function SongTriggerField({ songId, songs: library, inputReady }: { songI
     save(parsed);
   };
   return (
-    <section aria-label="Song trigger" className="glass flex flex-col gap-3 rounded-xl p-4">
+    <section aria-label="Song trigger" className="panel flex flex-col gap-3 rounded-xl p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-col gap-1">
           <h3 className="text-sm font-medium">Song trigger</h3>

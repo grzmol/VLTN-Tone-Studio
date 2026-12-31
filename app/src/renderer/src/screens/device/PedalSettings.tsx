@@ -30,7 +30,7 @@ export function PedalSettings({ offline }: { offline: boolean }) {
       className="relative grid grid-cols-1 min-[1100px]:grid-cols-[220px_minmax(0,1fr)] items-start gap-y-4 overflow-hidden rounded-xl bg-faceplate px-7 py-6 shadow-[inset_0_0_0_1px_var(--seam)] min-[1360px]:grid-cols-[280px_minmax(0,1fr)_236px]"
     >
       <div className="min-w-0">
-        <h2 className="mb-1.5 text-xl leading-[1.1] font-bold tracking-[-0.01em] text-balance">Pedal settings</h2>
+        <h2 className="mb-1.5 text-[15px] font-semibold">Pedal settings</h2>
         <p className="max-w-[240px] text-sm text-pretty text-silkscreen-3">Global: stored on the {pedal} and shared by every preset. Saving a preset doesn't change them.</p>
       </div>
 
@@ -107,7 +107,7 @@ function SettingControl({ spec, globals, disabled }: { spec: SettingSpec; global
     case "select":
       return (
         <div className="flex w-[168px] flex-col gap-1.5">
-          <span className="text-xs font-medium tracking-wide whitespace-nowrap text-silkscreen-3 uppercase">{spec.label}</span>
+          <span className="text-xs font-medium whitespace-nowrap text-silkscreen-3">{spec.label}</span>
           <Select value={value === undefined ? "" : String(value)} onValueChange={(v) => set(Number(v))} disabled={disabled}>
             <SelectTrigger className="h-8 w-full" aria-label={spec.label}>
               <SelectValue placeholder="Not reported" />
@@ -152,7 +152,7 @@ function ToggleDial({ label, on, disabled, onChange }: { label: string; on: bool
       onClick={() => onChange(!on)}
       className="group flex flex-col items-center gap-1.5 rounded-lg bg-transparent p-0 disabled:cursor-not-allowed"
     >
-      <span className="text-xs font-medium tracking-wide whitespace-nowrap text-silkscreen-3 uppercase group-focus-visible:text-silkscreen">{label}</span>
+      <span className="text-xs font-medium whitespace-nowrap text-silkscreen-3 group-focus-visible:text-silkscreen">{label}</span>
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden className="block">
         <path d={arc(a0, a0 + sweep)} fill="none" stroke="#2a2a2d" strokeWidth={3} strokeLinecap="round" />
         {on && <path d={arc(a0, end)} fill="none" stroke="var(--silkscreen-2)" strokeWidth={3} strokeLinecap="round" />}
@@ -192,7 +192,7 @@ export function RawRecords() {
           <TableHeader>
             <TableRow>
               {["Record", "Size", "Value", "Raw bytes", "Notes"].map((h) => (
-                <TableHead key={h} className="text-xs font-medium tracking-[0.04em] text-silkscreen-3 uppercase">
+                <TableHead key={h} className="text-xs font-medium text-silkscreen-3">
                   {h}
                 </TableHead>
               ))}

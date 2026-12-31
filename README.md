@@ -23,17 +23,19 @@ Then play your set: stems, lyrics and chords, a generated band, and MIDI cues th
 
 <img src="assets/rig.png" alt="VLTN Tone Studio: the Rig screen" width="100%">
 
+<sub>The screenshots use the built-in pedal simulator and made-up songs. The TONE3000 lists are real, with account names replaced; the other tones are made up.</sub>
+
 <br>
 <br>
 
-### Download v1.0.0
+### Download v1.1.0
 
-<a href="https://github.com/grzmol/VLTN-Tone-Studio/releases/download/v1.0.0/vltn-tone-studio-1.0.0-x64.exe"><img src="https://img.shields.io/badge/Windows-x64_installer-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Download for Windows (x64 installer)"></a>
-<a href="https://github.com/grzmol/VLTN-Tone-Studio/releases/download/v1.0.0/vltn-tone-studio-1.0.0-arm64.dmg"><img src="https://img.shields.io/badge/macOS-Apple_silicon-000000?style=for-the-badge&logo=apple&logoColor=white" alt="Download for macOS (Apple silicon)"></a>
-<a href="https://github.com/grzmol/VLTN-Tone-Studio/releases/download/v1.0.0/vltn-tone-studio-1.0.0-x64.dmg"><img src="https://img.shields.io/badge/macOS-Intel-555555?style=for-the-badge&logo=apple&logoColor=white" alt="Download for macOS (Intel)"></a>
+<a href="https://github.com/grzmol/VLTN-Tone-Studio/releases/download/v1.1.0/vltn-tone-studio-1.1.0-x64.exe"><img src="https://img.shields.io/badge/Windows-x64_installer-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Download for Windows (x64 installer)"></a>
+<a href="https://github.com/grzmol/VLTN-Tone-Studio/releases/download/v1.1.0/vltn-tone-studio-1.1.0-arm64.dmg"><img src="https://img.shields.io/badge/macOS-Apple_silicon-000000?style=for-the-badge&logo=apple&logoColor=white" alt="Download for macOS (Apple silicon)"></a>
+<a href="https://github.com/grzmol/VLTN-Tone-Studio/releases/download/v1.1.0/vltn-tone-studio-1.1.0-x64.dmg"><img src="https://img.shields.io/badge/macOS-Intel-555555?style=for-the-badge&logo=apple&logoColor=white" alt="Download for macOS (Intel)"></a>
 <br>
-<a href="https://github.com/grzmol/VLTN-Tone-Studio/releases/download/v1.0.0/vltn-tone-studio-1.0.0-x86_64.AppImage"><img src="https://img.shields.io/badge/Linux-AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black" alt="Download for Linux (AppImage)"></a>
-<a href="https://github.com/grzmol/VLTN-Tone-Studio/releases/download/v1.0.0/vltn-tone-studio-1.0.0-amd64.deb"><img src="https://img.shields.io/badge/Linux-.deb-A81D33?style=for-the-badge&logo=debian&logoColor=white" alt="Download for Debian and Ubuntu (.deb)"></a>
+<a href="https://github.com/grzmol/VLTN-Tone-Studio/releases/download/v1.1.0/vltn-tone-studio-1.1.0-x86_64.AppImage"><img src="https://img.shields.io/badge/Linux-AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black" alt="Download for Linux (AppImage)"></a>
+<a href="https://github.com/grzmol/VLTN-Tone-Studio/releases/download/v1.1.0/vltn-tone-studio-1.1.0-amd64.deb"><img src="https://img.shields.io/badge/Linux-.deb-A81D33?style=for-the-badge&logo=debian&logoColor=white" alt="Download for Debian and Ubuntu (.deb)"></a>
 
 <sub>Also runs in Chrome & Edge &nbsp;·&nbsp; <a href="#install">Install notes</a> &nbsp;·&nbsp; <a href="https://github.com/grzmol/VLTN-Tone-Studio/releases">All versions and release notes</a></sub>
 
@@ -47,7 +49,7 @@ Bugs and ideas are welcome in [Issues](https://github.com/grzmol/VLTN-Tone-Studi
 <br>
 <br>
 
-[Download](#download-v100) &nbsp;·&nbsp; [Rig](#every-knob-live) &nbsp;·&nbsp; [Library](#every-preset-one-view) &nbsp;·&nbsp; [Tones](#tones-from-tone3000) &nbsp;·&nbsp; [Song](#from-a-song-to-a-tone) &nbsp;·&nbsp; [Perform](#perform-a-set) &nbsp;·&nbsp; [GP-200 family](#the-gp-200-family) &nbsp;·&nbsp; [Devices](#devices) &nbsp;·&nbsp; [Install](#install) &nbsp;·&nbsp; [Troubleshooting](#when-the-pedal-doesnt-connect) &nbsp;·&nbsp; [Build](#build-it-yourself) &nbsp;·&nbsp; [License](#license)
+[Download](#download-v110) &nbsp;·&nbsp; [Rig](#every-knob-live) &nbsp;·&nbsp; [Library](#every-preset-one-view) &nbsp;·&nbsp; [Tones](#tones-from-tone3000) &nbsp;·&nbsp; [Song](#from-a-song-to-a-tone) &nbsp;·&nbsp; [Perform](#perform-a-set) &nbsp;·&nbsp; [GP-200 family](#the-gp-200-family) &nbsp;·&nbsp; [Devices](#devices) &nbsp;·&nbsp; [Install](#install) &nbsp;·&nbsp; [Troubleshooting](#when-the-pedal-doesnt-connect) &nbsp;·&nbsp; [Build](#build-it-yourself) &nbsp;·&nbsp; [License](#license)
 
 <br>
 
@@ -62,12 +64,22 @@ Bugs and ideas are welcome in [Issues](https://github.com/grzmol/VLTN-Tone-Studi
 ## Every knob. Live.
 
 Turn a knob on screen and you hear it on the pedal right away, with a loupe that shows the knob you are turning.<br>
+The chain at the top names every block and groups them: before the amp, amp and cab, after the amp. Click one to go to it.<br>
 Nothing is saved until you say so. Compare with the saved preset, undo, and drag pedals into a new order.<br>
-Every effect is drawn after the real pedal it models, with its own colour, size and lettering, and patch cables join them. The board fits itself to the window, and a zoom bar beside it takes you closer.
+Every effect is a 3D model of the real pedal, with its own colour, size and lettering, and patch cables join them. The gear stands in a studio, a room or on a stage: pick one at the top right.
 
 <br>
 
 <img src="assets/rig-after-amp.png" alt="The effects after the amp: EQ, modulation, delay and reverb" width="100%">
+
+<br>
+<br>
+
+Click a pedal, the amp or the cab to enlarge it and turn its knobs up close. Use **Zoom out** or <kbd>Esc</kbd> to go back.
+
+<br>
+
+<img src="assets/rig-zoom.png" alt="Green Drive enlarged in the room, with Change model, the on switch and Zoom out" width="100%">
 
 <br>
 <br>
@@ -102,7 +114,7 @@ Use the arrow keys to move through them and hear each one on the pedal. Press <k
 
 ## The amp, then the cab.
 
-Pick an amp and a cabinet, or load one of your 20 User IR slots.<br>
+Pick an amp and a cabinet, or press **Change cab or IR** to load one of your 20 User IR slots. **Change SnapTone**, before the amp, picks a capture instead.<br>
 Each amp head is dressed like the real one (Marshall, Orange, Mesa, Peavey, Diezel, Vox, Fender and more) and stands on a 4x12 stack. The amp's controls stay in the strip at the bottom of the screen.
 
 <br>
@@ -122,12 +134,32 @@ Each amp head is dressed like the real one (Marshall, Orange, Mesa, Peavey, Diez
 
 ## Every preset. One view.
 
-See the whole signal chain of every slot as a row of colours: 100 on the GP-5 and GP-50, 256 on the GP-200.<br>
-Select several slots, then copy, move, swap or export them at once. Import `.prst` files, open backups, and get back any preset that was overwritten.
+Each slot the app has read shows a picture of its own amp, cab and pedals: 100 on the GP-5 and GP-50, 256 on the GP-200.<br>
+Pick a slot to see its whole signal chain. Select several slots, then copy, move, swap or export them at once. Import `.prst` files, open backups, and get back any preset that was overwritten.
 
 <br>
 
-<img src="assets/library.png" alt="Library with the 100 slots and the Neo Soul preset inspector" width="100%">
+<img src="assets/library.png" alt="Library with a picture of the gear in each slot and the Neo Soul preset inspector" width="100%">
+
+<br>
+<br>
+
+</div>
+
+---
+
+<div align="center">
+
+<br>
+
+## Built for the gig.
+
+Put your presets in a setlist, in the order you play them.<br>
+Stage mode fills the window with the preset's name and gear, and shows what comes next.
+
+<br>
+
+<img src="assets/setlist-stage.png" alt="Setlist stage mode with the GreatPedal preset, its gear and the next preset" width="100%">
 
 <br>
 <br>
@@ -168,7 +200,7 @@ A session log keeps every connection step, error and MIDI message, ready to atta
 
 <br>
 
-<img src="assets/device.png" alt="Device screen with pedal settings, backups and diagnostics" width="100%">
+<img src="assets/device.png" alt="Device screen with a picture of the GP-5, its settings, backups and diagnostics" width="100%">
 
 <br>
 <br>
@@ -193,7 +225,7 @@ The Search tab finds an amp, pedal or artist and narrows it down by gear, NAM ar
 <br>
 <br>
 
-<img src="assets/tones-search.png" alt="Searching TONE3000 for a dual rectifier, with gear, NAM architecture and sort filters" width="100%">
+<img src="assets/tones-search.png" alt="Searching TONE3000 for 4x12, with gear, NAM architecture and sort filters" width="100%">
 
 <br>
 <br>
@@ -204,7 +236,7 @@ IRs go straight to one of the 20 User IR slots. No Valeton Suite needed.
 
 <br>
 
-<img src="assets/tone-send.png" alt="A TONE3000 capture being made into a SnapTone and sent to slot 58" width="100%">
+<img src="assets/tone-send.png" alt="A TONE3000 capture being made into a SnapTone for slot 59" width="100%">
 
 <br>
 <br>
@@ -230,7 +262,7 @@ Compare its sizes, match levels, and shape it before it goes to the pedal.
 ## From a song to a tone.
 
 Drop a song and split it into drums, bass, guitar, piano, vocals and the rest, on your own computer.<br>
-Choose the separation model (Standard, Best or Fine-tuned) and the quality (Fast, Balanced or Max) before you split. Mute or solo any stem and export them as WAV.
+Choose the separation model (Standard, Best or Fine-tuned) and the quality (Fast, Balanced or Max) before you split. Mix the stems on faders, mute or solo any of them, and export them as WAV.
 
 <br>
 
@@ -241,16 +273,16 @@ Choose the separation model (Standard, Best or Fine-tuned) and the quality (Fast
 
 <br>
 
-<img src="assets/song-stems.png" alt="A song split into six stems with the guitar soloed" width="100%">
+<img src="assets/song-stems.png" alt="A song split into six stems, each with its own fader, and the guitar soloed" width="100%">
 
 <br>
 <br>
 
-Tone Match listens to the guitar alone and proposes a preset for your GP-5, GP-50 or GP-200 (LT and JR too) that you can play on the pedal right away.
+Tone Match listens to the guitar alone and proposes a preset for your GP-5, GP-50 or GP-200 (LT and JR too) that you can play on the pedal right away. A picture shows the amp, cab and pedals it picked.
 
 <br>
 
-<img src="assets/song-tone-match.png" alt="Tone Match proposing a GP-5 preset, block by block" width="100%">
+<img src="assets/song-tone-match.png" alt="Tone Match proposing a GP-5 preset, with a picture of its gear" width="100%">
 
 <br>
 <br>
@@ -260,7 +292,7 @@ Record yourself through the pedal and it designs a cabinet IR that brings your t
 
 <br>
 
-<img src="assets/song-snaptone.png" alt="NAM captures ranked against the song's guitar, ready to be built into a SnapTone" width="100%">
+<img src="assets/song-analysis.png" alt="Tone Match analysis: gain, delay, reverb, tone and the guitar stem's spectrum" width="100%">
 
 <br>
 <br>
@@ -269,7 +301,7 @@ The NAM captures you downloaded from TONE3000 are ranked against the song's guit
 
 <br>
 
-<img src="assets/song-analysis.png" alt="Tone Match analysis with the guitar stem's spectrum and the IR match" width="100%">
+<img src="assets/song-snaptone.png" alt="NAM captures ranked against the song's guitar, ready to be built into a SnapTone" width="100%">
 
 <br>
 <br>
@@ -289,17 +321,18 @@ The next song loads while the current one plays, so songs join without a gap, or
 
 <br>
 
-<img src="assets/perform-library.png" alt="Saved songs and a playlist, checked before the set" width="100%">
+<img src="assets/perform-library.png" alt="Saved songs with key, BPM and length, beside the Friday set playlist" width="100%">
 
 <br>
 <br>
 
+The Play view shows the gear of the preset your pedal plays, the lyrics with chords, and the mix. Play, tempo and the song's sections stay in a bar at the bottom.<br>
 Play at 50 to 150% speed, shift the pitch, set a capo, and send the click to its own output for in-ear monitors.<br>
 The metronome and the one-bar count-in can be a click, sticks, a hi-hat, a rock beat or your own drum samples, or go out as MIDI notes to a drum plugin.
 
 <br>
 
-<img src="assets/perform-play.png" alt="The Play view: transport, count-in sounds, sections and the mixer" width="100%">
+<img src="assets/perform-play.png" alt="The Play view: the gear of the preset on the pedal, the lyrics with chords, the mix, and the sections on a timeline" width="100%">
 
 <br>
 <br>
@@ -330,7 +363,7 @@ Named commands for the GP-150 and GP-180 and other popular pedals save you looki
 
 <br>
 
-<img src="assets/perform-cues.png" alt="Song MIDI cues, with a GP-180 patch change on every chorus" width="100%">
+<img src="assets/perform-cues.png" alt="Song MIDI cues, with a program change on every verse, chorus and bridge" width="100%">
 
 <br>
 <br>
@@ -382,7 +415,7 @@ Each song keeps its own mix, and turning the practice mute off brings it all bac
 
 <br>
 
-<img src="assets/perform-practice.png" alt="Guitar muted in every song, with the Practice badge in the mixer" width="100%">
+<img src="assets/perform-practice.png" alt="Guitar muted in every song, with the Practice mute menu open" width="100%">
 
 <br>
 <br>
@@ -412,7 +445,7 @@ Fix a wrong bass note by hand, and play the bass and the drums through NAM captu
 
 <br>
 
-<img src="assets/band-panel.png" alt="Drum and bass tone chains, and the bar with Close and Play from" width="100%">
+<img src="assets/band-panel.png" alt="Generated drums and bass playing in place of the original parts" width="100%">
 
 <br>
 <br>

@@ -34,7 +34,7 @@ export function Gp180Inspection() {
 
   return (
     <section aria-label="GP-180 preset inspection" className="rounded-xl bg-faceplate p-6">
-      <h2 className="text-xl font-bold">GP-180 preset inspection</h2>
+      <h2 className="text-[15px] font-semibold">GP-180 preset inspection</h2>
 
       {parsedPatch && (
         <>

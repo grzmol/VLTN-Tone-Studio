@@ -17,6 +17,11 @@ describe("sanitizeSettingsPatch", () => {
     expect(sanitizeSettingsPatch({ backupRetention: 10 })).toEqual({});
   });
 
+  it("accepts only the Rig backgrounds the app has", () => {
+    expect(sanitizeSettingsPatch({ rigBackground: "stage" })).toEqual({ rigBackground: "stage" });
+    expect(sanitizeSettingsPatch({ rigBackground: "../secret" })).toEqual({});
+  });
+
   it("defaults backup retention to keeping every backup", () => {
     expect(DEFAULT_SETTINGS.backupRetention).toBe("all");
   });

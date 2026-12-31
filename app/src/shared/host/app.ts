@@ -1,6 +1,9 @@
 import type { AppEvent } from "../ipc";
 import { BACKUP_RETENTIONS, type BackupRetention } from "../backup-retention";
 
+export const RIG_BACKGROUNDS = ["studio", "room", "stage"] as const;
+export type RigBackground = (typeof RIG_BACKGROUNDS)[number];
+
 export interface AppSettings {
   /** Show knob values printed under the labels on gear art. */
   showValues: boolean;
@@ -27,6 +30,8 @@ export interface AppSettings {
    * every other system.
    */
   gp200AlsaSeq: boolean;
+  /** The place the gear stands in on the Rig */
+  rigBackground: RigBackground;
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -39,6 +44,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   checkForUpdates: true,
   gp50Extras: false,
   gp200AlsaSeq: false,
+  rigBackground: "studio",
 };
 
 const KNOWN_KEYS: ReadonlySet<string> = new Set(Object.keys(DEFAULT_SETTINGS));
@@ -49,6 +55,7 @@ const MAIN_ONLY_KEYS: ReadonlySet<string> = new Set(["valetonSuitePath", "suiteP
 /** A value of the type its default has; the nullable settings also take null. */
 function hasSettingType(key: keyof AppSettings, value: unknown): boolean {
   if (key === "backupRetention") return (BACKUP_RETENTIONS as readonly unknown[]).includes(value);
+  if (key === "rigBackground") return (RIG_BACKGROUNDS as readonly unknown[]).includes(value);
   const fallback = DEFAULT_SETTINGS[key];
   return fallback === null ? value === null || typeof value === "string" : typeof value === typeof fallback;
 }

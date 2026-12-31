@@ -12,11 +12,11 @@ export function SearchButton() {
       aria-label="Search everything"
       aria-keyshortcuts="Control+K Meta+K"
       onClick={() => open(true)}
-      className="no-drag glass-float flex h-8 shrink-0 items-center gap-2 whitespace-nowrap rounded-pill px-3 text-[13px] text-silkscreen-3 shadow-[var(--glass-shine),0_0_0_1px_var(--glass-edge),0_4px_16px_rgb(0_0_0/0.3)] transition-colors hover:text-silkscreen"
+      className="no-drag flex h-8 w-full max-w-[380px] min-w-0 items-center gap-2 whitespace-nowrap rounded-button bg-well px-3 text-[13px] text-silkscreen-3 shadow-[inset_0_0_0_1px_var(--seam-strong)] transition-colors hover:text-silkscreen"
     >
       <Search className="size-4" aria-hidden />
       Search
-      <Kbd className="h-5 max-[900px]:hidden rounded-xs bg-white/8 px-1.5 text-[11px] font-semibold text-silkscreen-2 shadow-[inset_0_0_0_1px_var(--glass-edge)]">{keyLabel(["Mod", "K"])}</Kbd>
+      <Kbd className="h-5 max-[900px]:hidden rounded-xs bg-white/8 px-1.5 text-[12px] font-semibold text-silkscreen-2 shadow-[inset_0_0_0_1px_var(--edge)]">{keyLabel(["Mod", "K"])}</Kbd>
     </button>
   );
 }

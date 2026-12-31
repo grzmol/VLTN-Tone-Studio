@@ -57,7 +57,7 @@ export function GlobalEqPanel({ offline }: { offline: boolean }) {
     >
       <div className="flex min-w-0 flex-col gap-3">
         <div>
-          <h2 className="mb-1.5 text-xl leading-[1.1] font-bold tracking-[-0.01em] text-balance">Global EQ</h2>
+          <h2 className="mb-1.5 text-[15px] font-semibold">Global EQ</h2>
           <p className="max-w-[240px] text-sm text-pretty text-silkscreen-3">Shapes everything the {pedal} plays, after every preset. The USB recording doesn't get it.</p>
         </div>
         <div className="flex items-center gap-2.5 text-sm font-[550] text-silkscreen-2">

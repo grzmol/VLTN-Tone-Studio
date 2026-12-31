@@ -81,7 +81,7 @@ export function ChartImport({ chart, onImport }: { chart: string; onImport: (cha
       </div>
       <textarea
         aria-label="Text to import"
-        className="min-h-40 w-full rounded border border-seam bg-background p-2 font-mono text-sm"
+        className="min-h-40 w-full field font-mono text-sm"
         placeholder={"{title: Song}\n[C]Words [G]here"}
         value={text}
         onChange={(event) => readText(event.target.value)}

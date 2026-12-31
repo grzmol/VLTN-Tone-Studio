@@ -1,57 +1,48 @@
-/* VLTN Tone Studio design tokens — source of truth: design/tokens/theme.css (keep in sync). Dark only. */
+/* VLTN Tone Studio design tokens. Dark only. */
 :root {
   color-scheme: dark;
 
-  /* --- stage + Liquid Glass materials (Apple-style translucent layers over an ambient-lit stage) ---------- */
-  --enclosure: #08080a;                    /* app canvas under the ambient light */
-  --faceplate: rgb(255 255 255 / 0.055);   /* glass panels, tiles (translucent) */
-  --faceplate-raised: rgb(255 255 255 / 0.1); /* hover, selected, popover glass */
-  --well: rgb(0 0 0 / 0.38);               /* inset: inputs, stage channels, knob wells */
-  --surface-solid: #141416;                /* opaque fallback where something must mask what's behind it */
-  --surface-solid-raised: #1d1d20;
-  --glass-fill: linear-gradient(180deg, rgb(255 255 255 / 0.11) 0%, rgb(255 255 255 / 0.04) 45%, rgb(255 255 255 / 0.025) 100%);
-  --glass-fill-strong: linear-gradient(180deg, rgb(48 48 54 / 0.78) 0%, rgb(26 26 30 / 0.72) 100%);
-  --glass-blur: blur(28px) saturate(180%);  /* floating chrome + overlays only (title-bar capsules, rail, dialogs, sheets, picker) */
-  --glass-edge: rgb(255 255 255 / 0.13);
-  --glass-shine: inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -1px 0 rgb(255 255 255 / 0.03), inset 1px 0 0 rgb(255 255 255 / 0.04);
-  --glass-shadow: 0 12px 40px rgb(0 0 0 / 0.42), 0 2px 6px rgb(0 0 0 / 0.25);
-  /* ambient stage light behind the glass (block colours, very low) */
-  --ambient: radial-gradient(60% 50% at 12% 0%, rgb(239 59 54 / 0.16), transparent 70%),
-             radial-gradient(50% 45% at 92% 18%, rgb(79 124 255 / 0.13), transparent 70%),
-             radial-gradient(55% 50% at 70% 100%, rgb(168 85 247 / 0.12), transparent 70%),
-             radial-gradient(40% 40% at 30% 85%, rgb(45 212 191 / 0.08), transparent 70%);
-  --silkscreen: #ffffff;                   /* primary text */
-  --silkscreen-2: rgb(255 255 255 / 0.76); /* secondary (≥10:1) */
-  --silkscreen-3: rgb(255 255 255 / 0.6);  /* labels, metadata (≥6:1 on raised glass) */
-  --silkscreen-4: rgb(255 255 255 / 0.5);  /* placeholders, hints (≥4.5:1 on raised glass); disabled controls use opacity */
-  --seam: rgb(255 255 255 / 0.08);         /* hairlines */
-  --seam-strong: rgb(255 255 255 / 0.16);  /* outlines: pills, bypassed blocks, groups */
-  --lamp: #ffffff;                         /* selection / primary action: white, as in Neural DSP UIs */
-  --lamp-ink: #000000;                     /* text on white */
-  --lamp-glow: rgb(255 255 255 / 0.08);    /* fill for selected rows/cards */
-  --led-on: #3ddc84;                       /* engaged / connected */
-  --led-off: #3a3a3d;                      /* bypassed */
-  --led-fault: #ff453a;                    /* errors, destructive */
-  --led-warn: #ffd60a;                     /* warnings */
+  /* --- graphite surfaces: flat and neutral, so the gear is the only thing with light and colour on it ----- */
+  --enclosure: #17181a;                    /* app canvas */
+  --faceplate: #1f2023;                    /* panels, tiles */
+  --faceplate-raised: #2a2b2f;             /* hover, selected, buttons */
+  --well: #121315;                         /* inset: inputs, trays, knob wells */
+  --surface-solid: #1f2023;
+  --surface-solid-raised: #26272b;         /* menus, dialogs */
+  --edge: #34363a;                         /* outline of a panel */
+  --float-shadow: 0 16px 40px rgb(0 0 0 / 0.5), 0 2px 6px rgb(0 0 0 / 0.3); /* menus and dialogs only */
+  --silkscreen: #f3f3f1;                   /* primary text */
+  --silkscreen-2: #c3c5c9;                 /* secondary */
+  --silkscreen-3: #9da0a7;                 /* labels, metadata (4.5:1 or more on every surface) */
+  --silkscreen-4: #9296a0;                 /* placeholders, hints; disabled controls use opacity */
+  --seam: #2c2e32;                         /* hairlines */
+  --seam-strong: #3f4247;                  /* outlines: inputs, bypassed blocks, groups */
+  --lamp: #f3f3f1;                         /* primary action */
+  --lamp-ink: #131416;                     /* text on it */
+  --lamp-glow: rgb(255 255 255 / 0.07);    /* fill for selected rows/cards */
+  --led-on: #4cc38a;                       /* engaged / connected */
+  --led-off: #4a4c52;                      /* bypassed */
+  --led-fault: #ff6259;                    /* errors, destructive */
+  --led-warn: #e8b04a;                     /* warnings */
   --destructive-fill: #c9302c;             /* destructive buttons: white text 5.3:1 (--led-fault stays for icons/LEDs) */
-  --switch-on: #34c759;                    /* iOS-style switch, engaged */
-  --switch-off: rgb(120 120 128 / 0.36);   /* iOS-style switch, off */
+  --switch-on: #3fa877;
+  --switch-off: #4a4c52;
   --avatar-fill: var(--surface-solid-raised);
-  --cable: #3a3a3d;                        /* grid / signal lines between blocks */
-  --brand: #8b7cf6;                        /* rare brand moments only (splash, about): Neural-style violet */
+  --cable: #3f4247;                        /* grid / signal lines between blocks */
+  --brand: #8b7cf6;                        /* rare brand moments only (splash, about) */
 
-  /* device colors (Quad Cortex-like saturated category colors). Fill block icons, color knob rings of the
+  /* device colors (category colors). Fill block icons, color knob rings of the
      selected device, legends. Never used for buttons or body text. */
-  --block-nr: #8e8e93;
-  --block-pre: #facc15;
-  --block-dst: #ff7a1a;
-  --block-ns: #ec4899;
-  --block-amp: #ef3b36;
-  --block-cab: #c2865a;
-  --block-eq: #a3e635;
-  --block-mod: #4f7cff;
-  --block-dly: #2dd4bf;
-  --block-rvb: #a855f7;
+  --block-nr: #9a9da3;
+  --block-pre: #e3b92e;
+  --block-dst: #ef7d2d;
+  --block-ns: #e2578f;
+  --block-amp: #e5544b;
+  --block-cab: #c08a61;
+  --block-eq: #9fc540;
+  --block-mod: #5b86f0;
+  --block-dly: #35bfae;
+  --block-rvb: #a06be0;
   --block-wah: #22c55e;                    /* GP-200 family blocks */
   --block-vol: #e2e8f0;
 
@@ -60,15 +51,15 @@
   --foreground: var(--silkscreen);
   --card: var(--faceplate);
   --card-foreground: var(--silkscreen);
-  --popover: var(--faceplate-raised);
+  --popover: var(--surface-solid-raised);
   --popover-foreground: var(--silkscreen);
   --primary: var(--lamp);
   --primary-foreground: var(--lamp-ink);
-  --secondary: #232326;
+  --secondary: var(--faceplate-raised);
   --secondary-foreground: var(--silkscreen);
-  --muted: #1b1b1d;
+  --muted: var(--faceplate-raised);
   --muted-foreground: var(--silkscreen-3);
-  --accent: #232326;                       /* shadcn "accent" = neutral hover fill */
+  --accent: var(--faceplate-raised);       /* shadcn "accent" = neutral hover fill */
   --accent-foreground: var(--silkscreen);
   --destructive: var(--led-fault);
   --border: var(--seam);
@@ -78,39 +69,36 @@
   --sidebar-foreground: var(--silkscreen-3);
   --sidebar-primary: var(--lamp);
   --sidebar-primary-foreground: var(--lamp-ink);
-  --sidebar-accent: #1b1b1d;
+  --sidebar-accent: var(--faceplate-raised);
   --sidebar-accent-foreground: var(--silkscreen);
   --sidebar-border: var(--seam);
   --sidebar-ring: var(--ring);
 
   /* --- shape, type, space, motion ---------------------------------------------------------------------------- */
-  --radius: 1rem;
-  --radius-xs: 6px;                        /* kbd, micro chips */
-  --radius-control: 10px;                   /* inputs, small toggles */
-  --radius-pill: 999px;                     /* buttons, chips, segmented controls (capsules) */
-  --radius-tile: 16px;                      /* gear tiles, cards */
-  --radius-dialog: 22px;                    /* glass panels, dialogs, sheets (concentric with 16px content) */
+  --radius: 0.5rem;
+  --radius-xs: 5px;                        /* kbd, micro chips */
+  --radius-control: 6px;                    /* small toggles, menu rows */
+  --radius-button: 8px;                     /* buttons, inputs, chips, segmented controls */
+  --radius-tile: 10px;                      /* gear tiles, cards */
+  --radius-dialog: 12px;                    /* panels, dialogs, sheets */
 
-  --font-sans: "Open Sans Variable", "Open Sans", system-ui, sans-serif;
-  --font-display: "Roboto Variable", "Roboto", system-ui, sans-serif;
-  --tracking-display: -0.022em;              /* SF Display-like tight tracking on large titles */
+  --font-sans: "Geist Variable", system-ui, sans-serif;
+  --font-display: var(--font-sans);
+  --tracking-display: -0.022em;              /* tight tracking on large titles */
   --tracking-title: -0.012em;
-  --stretch-silkscreen: 100%;               /* (Open Sans/Roboto: width axis unused) */
-  --stretch-body: 100%;
-  --stretch-display: 100%;
   --label-tracking: 0.04em;                 /* small uppercase labels (nav, eyebrows, section titles) */
-  --text-xs: 11px;
-  --text-sm: 12px;
+  --text-xs: 12px;
+  --text-sm: 13px;
   --text-base: 13px;
   --text-md: 15px;
   --text-lg: 18px;
   --text-xl: 24px;
-  --text-2xl: 32px;
+  --text-2xl: 28px;
   --text-3xl: 44px;
 
   --space: 4px;
-  --titlebar-h: 52px;
-  --rail-w: 84px;                           /* floating glass sidebar incl. its 10px inset */
+  --titlebar-h: 48px;
+  --rail-w: 76px;
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-move: cubic-bezier(0.77, 0, 0.175, 1);

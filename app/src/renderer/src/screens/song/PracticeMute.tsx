@@ -34,7 +34,7 @@ export function PracticeMuteMenu() {
           Practice mute{kinds.length ? ` (${kinds.length})` : ""}
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="flex w-56 flex-col gap-2">
+      <PopoverContent align="end" className="flex w-56 flex-col gap-2">
         <p className="text-xs text-silkscreen-3">Muted in every song. Each song keeps its own mix.</p>
         {PRACTICE_KINDS.map((kind) => (
           <label key={kind} className="flex items-center gap-2 text-sm">

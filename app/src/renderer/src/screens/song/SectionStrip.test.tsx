@@ -57,3 +57,25 @@ it("offers Exit loop for a section that loops, and Loop for one that does not", 
   expect(session.toggleSectionLoop).toHaveBeenCalledWith("intro");
   expect(screen.queryByText("Save as default")).toBeNull();
 });
+
+it("lays the sections out along the song when it is given the duration, around the seek bar", () => {
+  render(
+    <SectionStrip session={fakeSession()} duration={32}>
+      <input aria-label="Song position" type="range" />
+    </SectionStrip>,
+  );
+  const verse = screen.getByRole("button", { name: /Verse/ });
+  expect(verse.style.left).toBe("25%");
+  expect(verse.style.width).toContain("25%");
+  expect(screen.getByLabelText("Song position")).toBeTruthy();
+});
+
+it("keeps the seek bar for a song without sections", () => {
+  render(
+    <SectionStrip session={fakeSession({ sections: [] })} duration={32}>
+      <input aria-label="Song position" type="range" />
+    </SectionStrip>,
+  );
+  expect(screen.getByLabelText("Song position")).toBeTruthy();
+  expect(screen.queryByRole("button")).toBeNull();
+});

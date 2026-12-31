@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Dialog as StageDialog } from "radix-ui";
+import { Maximize2Icon, Minimize2Icon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { MoreActions } from "@/components/ui/more-actions";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { headingLabel, lrcTime, parseChart, stageText, transpose, type Cue } from "@/song/performance/chart";
@@ -127,8 +129,9 @@ export function PerformanceReader({
   const duration = librarySong?.duration ?? 0;
   const autoscrollMode = useAutoscroll((s) => s.mode),
     linesPerMinute = useAutoscroll((s) => s.linesPerMinute);
-  const viewport = useRef<HTMLDivElement>(null),
-    lyricsBody = useRef<HTMLDivElement>(null),
+  // State, not a ref: stage mode's portal mounts the scroll box after this component's effects ran, so they must run again for it.
+  const [viewport, setViewport] = useState<HTMLDivElement | null>(null);
+  const lyricsBody = useRef<HTMLDivElement>(null),
     rowRefs = useRef<(HTMLDivElement | null)[]>([]),
     expandButton = useRef<HTMLButtonElement>(null);
   const chordButton = useRef<HTMLButtonElement | null>(null);
@@ -154,21 +157,20 @@ export function PerformanceReader({
     measure();
     if (typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(measure);
-    for (const element of [viewport.current, lyricsBody.current]) if (element) observer.observe(element);
+    for (const element of [viewport, lyricsBody.current]) if (element) observer.observe(element);
     return () => observer.disconnect();
-  }, [lines, size, expanded, stage, editing, pdfShown, autoscrollMode, linesPerMinute]);
+  }, [viewport, lines, size, expanded, stage, editing, pdfShown, autoscrollMode, linesPerMinute]);
   // Autoscroll follows the song position from the playback clock. The clock's listener moves the scroll box directly, so a frame of
   // playback does not re-render the reader. A manual or remote scroll holds it off for a while, and it then returns to the position.
   useEffect(() => {
     const apply = (position: number) => {
-      const panel = viewport.current,
-        model = scrollModel.current;
-      if (!follow || !panel || isAutoscrollHeld()) return;
+      const model = scrollModel.current;
+      if (!follow || !viewport || isAutoscrollHeld()) return;
       const target = autoscrollTarget(model.mode, position, model.rows, model.linesPerMinute);
       if (target === null) return;
-      const top = scrollTopFor(target, panel.clientHeight);
-      if (Math.abs(panel.scrollTop - top) < 0.5) return;
-      panel.scrollTo({ top, behavior: "instant" });
+      const top = scrollTopFor(target, viewport.clientHeight);
+      if (Math.abs(viewport.scrollTop - top) < 0.5) return;
+      viewport.scrollTo({ top, behavior: "instant" });
     };
     apply(usePlaybackClock.getState().position);
     const unsubscribe = usePlaybackClock.subscribe((state) => apply(state.position));
@@ -177,7 +179,7 @@ export function PerformanceReader({
       unsubscribe();
       stopListening();
     };
-  }, [follow, editing, expanded, stage, size, lines, autoscrollMode, linesPerMinute, pdfShown]);
+  }, [viewport, follow, editing, expanded, stage, size, lines, autoscrollMode, linesPerMinute, pdfShown]);
   useEffect(() => {
     if (stage || !expanded || selectedChord) return;
     const close = (event: KeyboardEvent) => {
@@ -189,16 +191,63 @@ export function PerformanceReader({
     window.addEventListener("keydown", close);
     return () => window.removeEventListener("keydown", close);
   }, [expanded, selectedChord, stage]);
+  const options = (
+    <>
+      <label className="flex items-center gap-2 text-sm">
+        <input type="checkbox" checked={follow} onChange={(e) => setFollow(e.target.checked)} /> Follow playback
+      </label>
+      {pdf && <PdfControls songId={pdf.songId} chart={pdf.chart} view={pdf.view} stage={stage} onView={pdf.onView} />}
+      {follow && !pdfShown && (
+        <Select value={autoscrollMode} onValueChange={(value) => isAutoscrollMode(value) && useAutoscroll.getState().update({ mode: value })}>
+          <SelectTrigger aria-label="Autoscroll style" className="w-48">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {AUTOSCROLL_MODES.map((mode) => (
+              <SelectItem key={mode} value={mode}>
+                {AUTOSCROLL_LABELS[mode]}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      )}
+      {follow && !pdfShown && autoscrollMode === "constant" && (
+        <>
+          <label className="flex items-center gap-2 text-sm">
+            Lines per minute
+            <Input
+              aria-label="Lines per minute"
+              type="number"
+              min={LINES_PER_MINUTE.min}
+              max={LINES_PER_MINUTE.max}
+              className="w-24"
+              value={linesPerMinute}
+              onChange={(e) => useAutoscroll.getState().update({ linesPerMinute: Number(e.target.value) })}
+            />
+          </label>
+          {fitLinesPerMinute(lines.length, duration) !== null && (
+            <Button variant="outline" onClick={() => useAutoscroll.getState().update({ linesPerMinute: fitLinesPerMinute(lines.length, duration) ?? linesPerMinute })}>
+              Fit to song length
+            </Button>
+          )}
+        </>
+      )}
+      <label className="flex items-center gap-2 text-sm">
+        <input type="checkbox" checked={showCommands} onChange={(e) => useMidiConfiguration.getState().update({ showCommands: e.target.checked })} /> Show
+        MIDI commands
+      </label>
+    </>
+  );
   const content = (
     <section
       aria-label="Combined performance view"
       className={
-        expanded || stage ? "fixed inset-0 z-50 flex flex-col bg-background p-6 text-foreground" : "flex flex-col rounded-xl border border-seam bg-black/10 p-4"
+        expanded || stage ? "fixed inset-0 z-50 flex flex-col bg-background p-6 text-foreground" : "panel flex flex-col rounded-xl p-4"
       }
     >
-      <div className="mb-3 flex flex-wrap items-center gap-3">
+      <div className="mb-3 flex flex-wrap items-center gap-2">
         <div className="mr-auto">
-          <h2 className="font-semibold">Lyrics & chords · Perform</h2>
+          <h2 className="text-[15px] font-semibold">Lyrics & chords</h2>
           <p className="text-sm text-silkscreen-3">
             {title} · <ClockText />
           </p>
@@ -215,54 +264,7 @@ export function PerformanceReader({
             Edit chords, lyrics & MIDI
           </Button>
         )}
-        {!stage && soloScale && (
-          <Button ref={soloButton} variant="outline" onClick={() => setSoloOpen(true)}>
-            Solo scale
-          </Button>
-        )}
-        <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" checked={follow} onChange={(e) => setFollow(e.target.checked)} /> Follow playback
-        </label>
-        {pdf && <PdfControls songId={pdf.songId} chart={pdf.chart} view={pdf.view} stage={stage} onView={pdf.onView} />}
-        {follow && !pdfShown && (
-          <Select value={autoscrollMode} onValueChange={(value) => isAutoscrollMode(value) && useAutoscroll.getState().update({ mode: value })}>
-            <SelectTrigger aria-label="Autoscroll style" className="w-48">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {AUTOSCROLL_MODES.map((mode) => (
-                <SelectItem key={mode} value={mode}>
-                  {AUTOSCROLL_LABELS[mode]}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        )}
-        {follow && !pdfShown && autoscrollMode === "constant" && (
-          <>
-            <label className="flex items-center gap-2 text-sm">
-              Lines per minute
-              <Input
-                aria-label="Lines per minute"
-                type="number"
-                min={LINES_PER_MINUTE.min}
-                max={LINES_PER_MINUTE.max}
-                className="w-24"
-                value={linesPerMinute}
-                onChange={(e) => useAutoscroll.getState().update({ linesPerMinute: Number(e.target.value) })}
-              />
-            </label>
-            {fitLinesPerMinute(lines.length, duration) !== null && (
-              <Button variant="outline" onClick={() => useAutoscroll.getState().update({ linesPerMinute: fitLinesPerMinute(lines.length, duration) ?? linesPerMinute })}>
-                Fit to song length
-              </Button>
-            )}
-          </>
-        )}
-        <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" checked={showCommands} onChange={(e) => useMidiConfiguration.getState().update({ showCommands: e.target.checked })} /> Show
-          MIDI commands
-        </label>
+        {stage && options}
         <Button variant="outline" aria-label="Smaller performance text" disabled={size <= READER_TEXT.min} onClick={() => useReaderText.getState().step(-1)}>
           A−
         </Button>
@@ -274,9 +276,27 @@ export function PerformanceReader({
             Exit stage mode
           </Button>
         ) : (
-          <Button ref={expandButton} variant="outline" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
-            {expanded ? "Close expanded view" : "Expand performance view"}
+          <Button
+            ref={expandButton}
+            size="icon"
+            variant="outline"
+            title={expanded ? "Close expanded view" : "Expand performance view"}
+            aria-expanded={expanded}
+            onClick={() => setExpanded(!expanded)}
+          >
+            {expanded ? <Minimize2Icon aria-hidden /> : <Maximize2Icon aria-hidden />}
+            <span className="sr-only">{expanded ? "Close expanded view" : "Expand performance view"}</span>
           </Button>
+        )}
+        {!stage && (
+          <MoreActions label="Lyrics options">
+            {soloScale && (
+              <Button ref={soloButton} size="sm" variant="outline" onClick={() => setSoloOpen(true)}>
+                Solo scale
+              </Button>
+            )}
+            {options}
+          </MoreActions>
         )}
       </div>
       {(expanded || stage) && (
@@ -314,11 +334,11 @@ export function PerformanceReader({
           follow={follow}
           stage={stage}
           onShowText={() => pdf.onView("text")}
-          className={expanded || stage ? "min-h-0 flex-1" : "h-[28rem]"}
+          className="min-h-0 flex-1"
         />
       ) : (
         <div
-          ref={viewport}
+          ref={setViewport}
           data-reader-scroll
           tabIndex={0}
           aria-label="Combined lyrics and chords"
@@ -330,7 +350,7 @@ export function PerformanceReader({
           className={
             expanded || stage
               ? "relative min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-lg p-6"
-              : "relative h-[28rem] overflow-y-auto overscroll-contain rounded-lg p-4"
+              : "relative min-h-0 flex-1 overflow-y-auto overscroll-contain"
           }
           style={{ fontSize: stage ? Math.max(36, size) : size, lineHeight: 1.6 }}
         >
@@ -347,8 +367,8 @@ export function PerformanceReader({
                     }}
                     aria-current={index === active ? "true" : undefined}
                     className={
-                      "mb-5 rounded-lg border-l-4 px-5 py-3 transition-colors " +
-                      (index === active ? "border-sky-400 bg-sky-400/10 text-foreground" : "border-transparent text-silkscreen-3")
+                      "mb-3 rounded-lg px-4 py-2.5 transition-colors " +
+                      (index === active ? "bg-faceplate-raised text-foreground" : "text-silkscreen-3")
                     }
                   >
                     {!!line.chords.length && (
@@ -379,7 +399,7 @@ export function PerformanceReader({
                       </div>
                     )}
                     {label !== null ? (
-                      <h3 className="text-sm font-semibold tracking-wide text-silkscreen-3 uppercase">{label}</h3>
+                      <h3 className="text-sm font-semibold text-silkscreen-3">{label}</h3>
                     ) : shown ? (
                       <p className={index === active ? "whitespace-pre-wrap font-semibold" : "whitespace-pre-wrap"}>
                         {formatted(transpose(shown, shift, spelling))}
@@ -425,7 +445,7 @@ export function PerformanceReader({
           onChange={soloScale.onChange}
         />
       )}
-      <p className="mt-2 text-xs text-silkscreen-3">
+      <p className="sr-only">
         Chords follow their timestamps above the corresponding lyric line. Chart chords take priority over estimates. Untimed text stays available for manual
         reading.
       </p>

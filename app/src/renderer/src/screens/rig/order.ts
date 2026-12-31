@@ -114,6 +114,19 @@ export function chainItems(order: readonly number[], loop: LoopPos): ChainItem[]
   return items;
 }
 
+/**
+ * The chain cut into the three groups the overview draws, in signal order. A GP-200 can have blocks between AMP and CAB: they are drawn
+ * in the amp group, where the signal meets them, although their board is the one after the amp.
+ */
+export function chainGroups(device: DeviceKey, order: readonly number[], loop: LoopPos | null): Record<GroupId, ChainItem[]> {
+  const { amp, cab } = ampCab(device);
+  const items: ChainItem[] = loop ? chainItems(order, loop) : order.map((block) => ({ block }));
+  const isAmpOrCab = (item: ChainItem) => "block" in item && (item.block === amp || item.block === cab);
+  const first = items.findIndex(isAmpOrCab);
+  const last = items.findLastIndex(isAmpOrCab);
+  return { before: items.slice(0, first), amp: items.slice(first, last + 1), after: items.slice(last + 1) };
+}
+
 /** Where gap `pos` of the chain is: "after AMP", or "before PRE" for the input end. */
 export const gapLabel = (order: readonly number[], pos: number, codes: readonly string[]) =>
   pos <= 0 ? `before ${codes[order[0]]}` : `after ${codes[order[Math.min(pos, order.length) - 1]]}`;

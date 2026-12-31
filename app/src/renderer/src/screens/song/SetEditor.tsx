@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { MoreActions } from "@/components/ui/more-actions";
 import { useSongLibrary } from "@/song/library";
 import { insertSongs, type PlaylistDraft } from "@/song/playlist-draft";
 import { runningSeconds } from "@/song/performance/running-time";
@@ -11,8 +12,8 @@ import { PlaylistPreflight } from "./PlaylistPreflight";
 import { EntryOverrideControls } from "./EntryOverrideControls";
 import { overridesFor, withOverride, type EntryOverride } from "@shared/entry-overrides";
 
-const field = "rounded border border-seam bg-transparent p-2";
-const row = "flex flex-wrap items-center gap-2 rounded border border-seam p-2";
+const field = "field";
+const row = "flex flex-wrap items-center gap-1 rounded-md py-0.5 pl-2 hover:bg-faceplate-raised";
 
 /**
  * A static playlist as headed sets. A set heading is a block of entries with its own count and running time; "Play set" stops at the end
@@ -72,20 +73,21 @@ export function SetEditor({
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
-        <Button disabled={!playlist.songs.length || off} onClick={() => void library.playPlaylist([...playlist.songs], 0, undefined, overrides)}>
+        <Button size="sm" disabled={!playlist.songs.length || off} onClick={() => void library.playPlaylist([...playlist.songs], 0, undefined, overrides)}>
           Play playlist
         </Button>
         <Button
-          variant="outline"
+          size="sm"
+          variant="ghost"
           disabled={!playlist.songs.length || off}
           onClick={() => void library.load(playlist.songs[0], [...playlist.songs], 0, overrides)}
         >
           Load set paused
         </Button>
-        <Button variant="outline" disabled={!playlist.songs.length || off} onClick={() => queueIds(playlist.songs, overrides)}>
+        <Button size="sm" variant="ghost" disabled={!playlist.songs.length || off} onClick={() => queueIds(playlist.songs, overrides)}>
           Queue all
         </Button>
-        <Button variant="outline" disabled={busy} onClick={() => setAddAt(draft.songs.length)}>
+        <Button size="sm" variant="ghost" disabled={busy} onClick={() => setAddAt(draft.songs.length)}>
           Add songs…
         </Button>
       </div>
@@ -111,18 +113,21 @@ export function SetEditor({
                   {block.count} songs · {formatTime(block.seconds)}
                 </span>
                 <Button
-                  variant="outline"
+                  size="sm"
+                  variant="ghost"
                   disabled={!block.count || off}
                   onClick={() => void library.playPlaylist(entries(block.start, block.end), 0, block.set!.id, overrides.slice(block.start, block.end))}
                 >
                   Play set
                 </Button>
-                <Button variant="outline" disabled={busy} onClick={() => setAddAt(block.end)}>
-                  Add songs to this set…
-                </Button>
-                <Button variant="outline" disabled={busy} onClick={() => edit({ sets: deleteSet(draft.sets, block.set!.id) })}>
-                  Remove set heading
-                </Button>
+                <MoreActions label={`More actions for ${block.name}`} className="pb-2">
+                  <Button size="sm" variant="ghost" disabled={busy} onClick={() => setAddAt(block.end)}>
+                    Add songs to this set…
+                  </Button>
+                  <Button size="sm" variant="ghost" disabled={busy} onClick={() => edit({ sets: deleteSet(draft.sets, block.set!.id) })}>
+                    Remove set heading
+                  </Button>
+                </MoreActions>
               </div>
             ) : (
               b === 0 && blocks.length > 1 && <p className="text-sm text-silkscreen-3">Before the first set</p>
@@ -131,43 +136,46 @@ export function SetEditor({
               const i = block.start + offset;
               return (
                 <div key={i} className={row}>
-                  <span className="flex-1">
+                  <span className="min-w-0 flex-1 truncate">
                     {i + 1}. {title(id)}
                   </span>
-                  <Button variant="outline" disabled={off} onClick={() => void library.playPlaylist([...playlist.songs], i, undefined, overrides)}>
+                  <Button size="sm" variant="ghost" disabled={off} onClick={() => void library.playPlaylist([...playlist.songs], i, undefined, overrides)}>
                     Play from here
                   </Button>
-                  <Button variant="outline" disabled={off} onClick={() => void library.load(id, [...playlist.songs], i, overrides)}>
-                    Load paused
-                  </Button>
-                  <Button variant="outline" disabled={off} onClick={() => queueIds(playlist.songs.slice(i), overrides.slice(i))}>
-                    Queue from here
-                  </Button>
-                  {!draft.sets.some((set) => set.start === i) && i > 0 && (
-                    <Button variant="outline" aria-label={`Start a set at entry ${i + 1}`} disabled={busy} onClick={() => startSet(i)}>
-                      Start a set here
+                  <MoreActions label={`More actions for entry ${i + 1}`} className="pb-2">
+                    <Button size="sm" variant="ghost" disabled={off} onClick={() => void library.load(id, [...playlist.songs], i, overrides)}>
+                      Load paused
                     </Button>
-                  )}
-                  <EntryOverrideControls
-                    label={`Entry ${i + 1}`}
-                    value={draft.overrides[i]}
-                    disabled={busy}
-                    onChange={(next) => edit({ overrides: withOverride(draft.overrides, i, next) })}
-                  />
-                  <Button aria-label={`Move entry ${i + 1} up`} variant="outline" disabled={i === 0 || busy} onClick={() => moveTo(i, i - 1)}>
-                    ↑
-                  </Button>
-                  <Button
-                    aria-label={`Move entry ${i + 1} down`}
-                    variant="outline"
-                    disabled={i === draft.songs.length - 1 || busy}
-                    onClick={() => moveTo(i, i + 1)}
-                  >
-                    ↓
-                  </Button>
-                  <Button aria-label={`Remove entry ${i + 1}`} variant="outline" disabled={busy} onClick={() => removeAt(i)}>
-                    Remove
-                  </Button>
+                    <Button size="sm" variant="ghost" disabled={off} onClick={() => queueIds(playlist.songs.slice(i), overrides.slice(i))}>
+                      Queue from here
+                    </Button>
+                    {!draft.sets.some((set) => set.start === i) && i > 0 && (
+                      <Button size="sm" variant="ghost" aria-label={`Start a set at entry ${i + 1}`} disabled={busy} onClick={() => startSet(i)}>
+                        Start a set here
+                      </Button>
+                    )}
+                    <EntryOverrideControls
+                      label={`Entry ${i + 1}`}
+                      value={draft.overrides[i]}
+                      disabled={busy}
+                      onChange={(next) => edit({ overrides: withOverride(draft.overrides, i, next) })}
+                    />
+                    <Button aria-label={`Move entry ${i + 1} up`} size="sm" variant="ghost" disabled={i === 0 || busy} onClick={() => moveTo(i, i - 1)}>
+                      ↑
+                    </Button>
+                    <Button
+                      aria-label={`Move entry ${i + 1} down`}
+                      size="sm"
+                      variant="ghost"
+                      disabled={i === draft.songs.length - 1 || busy}
+                      onClick={() => moveTo(i, i + 1)}
+                    >
+                      ↓
+                    </Button>
+                    <Button aria-label={`Remove entry ${i + 1}`} size="sm" variant="ghost" disabled={busy} onClick={() => removeAt(i)}>
+                      Remove
+                    </Button>
+                  </MoreActions>
                 </div>
               );
             })}

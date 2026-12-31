@@ -90,14 +90,14 @@ export function SnapToneSteps({ send, model, noCabIr }: { send: SendState; model
                 aria-describedby={`name-hint-${send.toneId}`}
               />
             </label>
-            <span id={`name-hint-${send.toneId}`} className="text-[11px] text-silkscreen-3">
+            <span id={`name-hint-${send.toneId}`} className="text-[12px] text-silkscreen-3">
               {send.name.length}/10
             </span>
             <SnapToneSlotPicker value={send.proposedSlot} onChange={(slot) => updateDraft(send.toneId, { proposedSlot: slot })} />
             {noCabIr === null ? (
               <CabIrPicker value={send.cabIr} onChange={(cabIr) => updateDraft(send.toneId, { cabIr })} disabled={!canPickIr} />
             ) : (
-              <span className="w-full text-[11px] text-pretty text-silkscreen-3">{noCabIr}</span>
+              <span className="w-full text-[12px] text-pretty text-silkscreen-3">{noCabIr}</span>
             )}
           </span>
         )}
@@ -107,7 +107,7 @@ export function SnapToneSteps({ send, model, noCabIr }: { send: SendState; model
               {phase === "error" && <RotateCcw data-icon="inline-start" />}
               {phase === "error" ? "Retry" : replacing && connected ? `Send, replacing ${replacing}` : `Send to the ${pedal}`}
             </Button>
-            {!connected && <span className="text-[11px] text-silkscreen-3">Connect the {pedal} to write it; the conversion runs without it.</span>}
+            {!connected && <span className="text-[12px] text-silkscreen-3">Connect the {pedal} to write it; the conversion runs without it.</span>}
             <TestSignalNotice />
           </span>
         )}
@@ -143,8 +143,8 @@ export function SnapToneSteps({ send, model, noCabIr }: { send: SendState; model
               {phase === "error" && <RotateCcw data-icon="inline-start" />}
               {writeLabel}
             </Button>
-            {!connected && <span className="text-[11px] text-silkscreen-3">Connect the {pedal} to write it.</span>}
-            {connected && slot === null && <span className="text-[11px] text-silkscreen-3">Choose a slot above.</span>}
+            {!connected && <span className="text-[12px] text-silkscreen-3">Connect the {pedal} to write it.</span>}
+            {connected && slot === null && <span className="text-[12px] text-silkscreen-3">Choose a slot above.</span>}
           </span>
         )}
       </Step>
@@ -207,7 +207,7 @@ export function TestSignalNotice() {
         Making a SnapTone needs Valeton's test signal, nam_input_wav.wav. It is Valeton's file, so Tone Studio doesn't include it.{" "}
         {isElectron ? "Choose it once and Tone Studio keeps a copy." : "Choose it once per visit."}
       </span>
-      <span className="text-[11px] break-all text-silkscreen-3">{signalWhere()}</span>
+      <span className="text-[12px] break-all text-silkscreen-3">{signalWhere()}</span>
       <Button size="sm" variant="outline" disabled={choosing} onClick={() => void chooseTestSignal()}>
         {choosing ? <Spinner data-icon="inline-start" /> : <FileAudio data-icon="inline-start" />}
         Choose nam_input_wav.wav…

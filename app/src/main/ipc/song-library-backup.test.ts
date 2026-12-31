@@ -180,7 +180,7 @@ it.each(["traversal", "symlink"])("rejects %s archive entries before writing out
   const dir = await unpack();
   const manifest = await readFile(join(dir, "backup-manifest.json")),
     index = await readFile(join(dir, "library.json"));
-  const parts: Buffer[] = [];
+  const parts: Uint8Array[] = [];
   const entry = (path: string, body: Buffer, type: "File" | "SymbolicLink" = "File") => {
     const header = new Header({ path, size: body.length, mode: 0o600, type, linkpath: type === "SymbolicLink" ? "../../escape" : "" });
     header.encode();

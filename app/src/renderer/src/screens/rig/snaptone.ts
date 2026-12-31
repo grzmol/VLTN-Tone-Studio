@@ -1,4 +1,4 @@
-import { snapToneLabel, type DeviceKey, type SlotTables } from "@shared/devices";
+import { snapToneLabel, snapToneNumber, type DeviceKey, type SlotTables } from "@shared/devices";
 import { isGp5Family } from "@/state/device-model";
 import type { BlockState, SlotName } from "@/state/device-types";
 import { isCaptureFxid, modelTitle } from "@/components/gear";
@@ -23,5 +23,5 @@ export function snapToneName(block: BlockState, snapTones: SlotName[] | null, de
   if (!isCaptureFxid(block.fxid)) return modelTitle(block);
   const n = snapToneIndex(block.fxid);
   const name = slotToneName(n, snapTones, device);
-  return name ? `${n} ${name}` : snapToneLabel(device, n);
+  return name ? `${snapToneNumber(device, n)} ${name}` : snapToneLabel(device, n);
 }

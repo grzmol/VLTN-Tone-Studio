@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Cable } from "lucide-react";
+import appIcon from "@/assets/app-icon.webp";
 import { listNames, profileFor } from "@shared/devices";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog";
@@ -29,9 +29,7 @@ export function AboutDialog() {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent showCloseButton={false} className="w-[420px] max-w-[calc(100vw-48px)] gap-5 sm:max-w-[420px]">
         <div className="flex items-center gap-3">
-          <span className="grid size-11 place-items-center rounded-sm bg-brand text-white" aria-hidden>
-            <Cable className="size-6" strokeWidth={2.25} />
-          </span>
+          <img src={appIcon} alt="" className="size-11" />
           <div className="flex flex-col gap-0.5">
             <DialogTitle className="text-lg font-semibold tracking-[-0.012em]">VLTN Tone Studio</DialogTitle>
             <span className="text-xs text-silkscreen-3 tabular-nums">

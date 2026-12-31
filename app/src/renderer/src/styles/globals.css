@@ -1,7 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
-@import "@fontsource-variable/open-sans/standard.css";
-@import "@fontsource-variable/roboto/standard.css";
+@import "@fontsource-variable/geist";
 @import "./tokens.css";
 
 @custom-variant dark (&:is(.dark *));
@@ -22,7 +21,7 @@
   --color-switch-off: var(--switch-off);
   --color-surface-solid: var(--surface-solid);
   --color-surface-solid-raised: var(--surface-solid-raised);
-  --color-glass-edge: var(--glass-edge);
+  --color-edge: var(--edge);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -31,8 +30,8 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
-  --radius-xs: 6px;
-  --radius-pill: 999px;
+  --radius-xs: 5px;
+  --radius-button: 8px;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -86,15 +85,13 @@
     font-size: var(--text-base);
     line-height: 1.45;
     color: var(--foreground);
-    background: var(--ambient), var(--enclosure);
-    background-attachment: fixed;
+    background: var(--enclosure);
     -webkit-font-smoothing: antialiased;
     font-variant-numeric: tabular-nums;
     letter-spacing: -0.003em;
     overflow: hidden;
     user-select: none;
   }
-  /* Roboto for headings, Open Sans (body) for everything else */
   h1, h2, h3, h4, h5, h6 { font-family: var(--font-display); }
   input, textarea, [contenteditable="true"] { user-select: text; }
   :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
@@ -103,26 +100,54 @@
   :root { caret-color: var(--silkscreen); scrollbar-color: rgb(255 255 255 / 0.22) transparent; scrollbar-width: thin; accent-color: var(--silkscreen); }
   /* Native <select> lists: Chromium on Linux draws the open list on a light background whatever color-scheme says,
      while the options inherit the theme's white text, so they can't be read. Give the options an opaque dark surface. */
+  select:not([size]), select:not([size])::picker(select) { appearance: base-select; }
+  select:not([size]) {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 10px 0 12px; border: 0; border-radius: var(--radius-button);
+    background: var(--faceplate-raised); color: var(--silkscreen); font-size: var(--text-sm); font-weight: 500; cursor: pointer;
+  }
+  select:not([size]):hover { background: color-mix(in srgb, var(--faceplate-raised), white 6%); }
+  select:disabled { opacity: 0.4; pointer-events: none; }
+  select::picker-icon { content: ""; flex: none; width: 6px; height: 6px; margin: 0 2px 3px auto; border: solid var(--silkscreen-3); border-width: 0 1.5px 1.5px 0; rotate: 45deg; }
+  select::picker(select) {
+    margin-block: 4px; padding: 4px; border: 0; border-radius: var(--radius-tile); background: var(--surface-solid-raised);
+    box-shadow: 0 0 0 1px var(--edge), var(--float-shadow); scrollbar-width: thin;
+  }
+  option { min-height: 30px; align-items: center; padding: 4px 10px; border-radius: var(--radius-control); font-weight: 400; }
+  option:is(:hover, :focus-visible) { background-color: var(--seam-strong); outline: none; }
+  option::checkmark { order: 1; margin-left: auto; }
+  input:is([type="checkbox"], [type="radio"]) {
+    appearance: none; flex: none; width: 16px; height: 16px; margin: 0; vertical-align: -3px; border-radius: 4px; cursor: pointer;
+    background: var(--well) center / 12px no-repeat; box-shadow: inset 0 0 0 1px var(--seam-strong);
+  }
+  input[type="radio"] { border-radius: 50%; }
+  input[type="checkbox"]:checked {
+    background-color: var(--lamp); box-shadow: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23131416' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2.5 6.5 2.5 2.500 4.500-5.500'/%3E%3C/svg%3E");
+  }
+  input[type="radio"]:checked { background: var(--lamp-ink); box-shadow: inset 0 0 0 5px var(--lamp); }
+  input:is([type="checkbox"], [type="radio"]):disabled { opacity: 0.4; cursor: default; }
+  input[type="range"] { accent-color: var(--lamp); }
   option, optgroup { background-color: var(--surface-solid-raised); color: var(--silkscreen); }
   option:disabled { color: var(--silkscreen-4); }
 }
 
-/* Liquid Glass by role (design/DESIGN.md › Elevation & Depth). */
-@utility glass {
-  background: var(--glass-fill);
-  box-shadow: var(--glass-shine), 0 0 0 1px var(--glass-edge);
+/* Panels by role: on the canvas, or floating over it (menus, dialogs). */
+@utility panel {
+  background: var(--faceplate);
+  box-shadow: inset 0 0 0 1px var(--seam);
 }
-@utility glass-float {
-  background: var(--glass-fill);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
-  box-shadow: var(--glass-shine), 0 0 0 1px var(--glass-edge), var(--glass-shadow);
+@utility panel-float {
+  background: var(--surface-solid-raised);
+  box-shadow: 0 0 0 1px var(--edge), var(--float-shadow);
 }
-@utility glass-strong {
-  background: var(--glass-fill-strong);
-  -webkit-backdrop-filter: blur(40px) saturate(180%);
-  backdrop-filter: blur(40px) saturate(180%);
-  box-shadow: var(--glass-shine), 0 0 0 1px var(--glass-edge), 0 30px 80px rgb(0 0 0 / 0.6);
+@utility field {
+  min-height: 32px;
+  padding: 5px 10px;
+  border-radius: var(--radius-button);
+  background: var(--well);
+  box-shadow: inset 0 0 0 1px var(--seam-strong);
+  font-size: var(--text-sm);
+  &:is(select) { background: var(--faceplate-raised); box-shadow: none; }
 }
 @utility drag-region { -webkit-app-region: drag; }
 @utility no-drag { -webkit-app-region: no-drag; }

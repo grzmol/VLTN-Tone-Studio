@@ -1,5 +1,6 @@
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { formatTime } from "@/song/stems/mix";
 import { usePlaybackClock } from "@/song/performance/playback-clock";
 import { useSession, type PerformanceSession, type SessionState } from "@/song/performance/session";
@@ -39,20 +40,32 @@ function SectionStatus({ session }: { session: PerformanceSession }) {
 }
 
 /**
- * The section buttons: above the transport in Performance, in place of the seek bar in Stage. A tap arms a jump to the section for
- * the next boundary; a double tap jumps now. While stopped a tap moves the playhead to the section's start.
+ * The section buttons: along the timeline of the Song transport when `duration` is given (with the seek bar as `children`), and as large
+ * buttons in place of the seek bar in Stage. A tap arms a jump to the section for the next boundary; a double tap jumps now. While stopped
+ * a tap moves the playhead to the section's start.
  */
-export function SectionStrip({ session, onSaveDefaults }: { session: PerformanceSession; onSaveDefaults?: () => void }) {
+export function SectionStrip({
+  session,
+  onSaveDefaults,
+  duration,
+  children,
+}: {
+  session: PerformanceSession;
+  onSaveDefaults?: () => void;
+  duration?: number;
+  children?: ReactNode;
+}) {
   const sections = useSession(session, (s) => s.sections);
   const live = useSession(session, (s) => s.sectionLive);
   const ordered = useMemo(() => sortedSections(sections), [sections]);
   const current = usePlaybackClock((s) => sectionIndexAt(ordered, s.position));
-  if (!ordered.length) return null;
+  if (!ordered.length) return <>{children}</>;
   const playing = ordered[current];
   const looping = !!playing && (live.loop === playing.id || (playing.mode === "loop" && !live.released.includes(playing.id)));
+  const isTimeline = !!duration;
   return (
-    <div aria-label="Song sections" className="flex flex-col gap-2">
-      <div className="flex flex-wrap gap-2">
+    <div aria-label="Song sections" className={cn("flex min-w-0 flex-col", isTimeline ? "gap-1" : "gap-2")}>
+      <div className={isTimeline ? "relative h-7" : "flex flex-wrap gap-2"}>
         {ordered.map((section, i) => {
           const armed = live.jump === section.id;
           return (
@@ -62,39 +75,56 @@ export function SectionStrip({ session, onSaveDefaults }: { session: Performance
               variant={i === current ? "default" : "outline"}
               aria-pressed={i === current}
               aria-label={`${section.name}, ${formatTime(section.start)} to ${formatTime(section.end)}${armed ? ", jump armed" : ""}`}
-              style={section.color ? { borderColor: section.color } : undefined}
+              title={isTimeline ? section.name : undefined}
+              className={cn(
+                "border-seam-strong",
+                isTimeline ? "absolute inset-y-0 h-7 min-w-0 justify-start overflow-hidden rounded-xs border-t-2 px-1.5 text-xs" : "min-w-24 border-b-4",
+                armed && "outline-2 outline-led-warn",
+              )}
+              style={{
+                [isTimeline ? "borderTopColor" : "borderBottomColor"]: section.color ?? "var(--seam-strong)",
+                ...(isTimeline && { left: `${(section.start / duration) * 100}%`, width: `calc(${((Math.min(section.end, duration) - section.start) / duration) * 100}% - 2px)` }),
+              }}
               onClick={() => session.tapSection(section.id)}
               onDoubleClick={() => session.jumpSectionNow(section.id)}
             >
-              {section.name}
-              {armed ? " (armed)" : ""}
+              <span className="truncate">
+                {section.name}
+                {armed ? " (armed)" : ""}
+              </span>
             </Button>
           );
         })}
       </div>
-      <div className="flex flex-wrap items-center gap-2">
+      {children}
+      <div className={cn("flex flex-wrap items-center gap-2", isTimeline && "min-h-6 text-xs text-silkscreen-3")}>
         {playing &&
           (looping ? (
-            <Button variant="outline" size="sm" onClick={session.releaseSectionLoop}>
+            <Button variant={isTimeline ? "ghost" : "outline"} size={isTimeline ? "xs" : "sm"} onClick={session.releaseSectionLoop}>
               Exit loop
             </Button>
           ) : (
-            <Button variant="outline" size="sm" onClick={() => session.toggleSectionLoop(playing.id)}>
+            <Button variant={isTimeline ? "ghost" : "outline"} size={isTimeline ? "xs" : "sm"} onClick={() => session.toggleSectionLoop(playing.id)}>
               Loop {playing.name}
             </Button>
           ))}
         {live.jump && (
-          <Button variant="outline" size="sm" onClick={session.cancelSectionJump}>
+          <Button variant="outline" size={isTimeline ? "xs" : "sm"} onClick={session.cancelSectionJump}>
             Cancel jump
           </Button>
         )}
         {onSaveDefaults && (
-          <Button variant="outline" size="sm" onClick={onSaveDefaults}>
+          <Button
+            variant={isTimeline ? "ghost" : "outline"}
+            size={isTimeline ? "xs" : "sm"}
+            title="Save the loops chosen now as the sections' own"
+            onClick={onSaveDefaults}
+          >
             Save as default
           </Button>
         )}
+        <SectionStatus session={session} />
       </div>
-      <SectionStatus session={session} />
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { FileUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -17,6 +17,7 @@ import { SongLibraryPanel } from "./SongLibraryPanel";
 import { PerformancePanel } from "./PerformancePanel";
 import { SaveBeforeLeaving, SaveIndicator } from "./SaveIndicator";
 import { useSongTab, type SongTab } from "./tab";
+import { cn } from "@/lib/utils";
 
 /** Decode `file`; the Stems tab then offers the model and quality choice before the split. */
 export async function openSong(file: File): Promise<void> {
@@ -52,6 +53,8 @@ export function SongScreen() {
   const libraryId = source?.libraryId;
   const saved = useSongLibrary((s) => (libraryId ? s.index.songs.find((song) => song.id === libraryId) : undefined));
   const fileInput = useRef<HTMLInputElement>(null);
+  const [transportSlot, setTransportSlot] = useState<HTMLElement | null>(null);
+  const hasTransport = tab === "performance" || (tab === "songs" && !!source);
   // Before any pedal was connected the tone can be for any supported model.
   const pedal = usePedalNameOrBoth();
   useFileHandler("audio", openSongFiles);
@@ -59,7 +62,7 @@ export function SongScreen() {
   const pick = () => fileInput.current?.click();
 
   return (
-    <div className="flex h-full min-h-0 flex-col px-6 pb-4">
+    <div className="flex h-full min-h-0 flex-col px-7">
       <input
         ref={fileInput}
         type="file"
@@ -72,16 +75,16 @@ export function SongScreen() {
         }}
       />
       <SaveBeforeLeaving />
-      <Tabs value={tab} onValueChange={(v) => setTab(v as SongTab)} className="flex min-h-0 flex-1 flex-col gap-3.5">
-        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-x-6 pt-5 pb-1">
-          <h1 className="col-start-1 row-start-1 text-[32px] leading-[1.1] font-bold tracking-[-0.02em] text-balance">Song</h1>
-          <div className="col-start-1 row-start-2 mt-1.5 flex min-w-0 items-center gap-3">
-            <p className="truncate text-[12px] text-silkscreen-3">
+      <Tabs value={tab} onValueChange={(v) => setTab(v as SongTab)} className="flex min-h-0 flex-1 flex-col gap-3">
+        <div className="flex h-14 shrink-0 items-center gap-6">
+          <h1 className="text-[22px] font-semibold tracking-[-0.015em]">Song</h1>
+          <div className="flex min-w-0 flex-1 items-center gap-3">
+            <p className="truncate text-sm text-silkscreen-3">
               {songHeadline(source, saved, `Split a song into stems on this computer, then find a ${pedal} tone for its guitar.`)}
             </p>
             <SaveIndicator />
           </div>
-          <div className="col-start-2 row-span-2 row-start-1 flex items-center gap-3">
+          <div className="flex shrink-0 items-center gap-3">
             <TabsList aria-label="Song">
               <TabsTrigger value="songs">Songs & playlists</TabsTrigger>
               <TabsTrigger value="stems">Stems</TabsTrigger>
@@ -105,8 +108,9 @@ export function SongScreen() {
         </TabsContent>
         {/* Kept mounted on the other tabs: a set or song playing on Performance keeps playing (and can be edited) while hidden. */}
         <TabsContent value="performance" forceMount hidden={tab !== "performance"} className="flex min-h-0 flex-col">
-          <PerformancePanel shown={tab === "performance"} />
+          <PerformancePanel shown={tab === "performance"} transportSlot={transportSlot} />
         </TabsContent>
+        <div ref={setTransportSlot} className={cn("-mx-7 shrink-0 border-t border-seam bg-faceplate px-7", !hasTransport && "hidden")} />
       </Tabs>
     </div>
   );

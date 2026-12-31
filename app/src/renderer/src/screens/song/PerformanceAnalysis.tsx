@@ -17,7 +17,7 @@ import { HelpNote } from "@/components/ui/help-note";
 
 const ChartCodeEditor = lazy(() => import("./ChartCodeEditor"));
 
-const field = "rounded border border-seam bg-transparent p-2";
+const field = "field";
 
 /** Small safe formatting subset; imported charts never become HTML. */
 function chartLine(text: string, onChord: (name: string) => void) {

@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { useSongLibrary } from "@/song/library";
 import type { LibrarySong } from "@shared/song-library";
 
-const field = "rounded border border-seam bg-transparent p-2";
+const field = "field";
 
 /** Splits a comma-separated keyword box into clean, unique keywords. */
 export const parseKeywords = (text: string): string[] => [

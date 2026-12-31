@@ -137,7 +137,7 @@ export function LyricsTrack({
           Lyrics language{" "}
           <select
             aria-label="Lyrics language"
-            className="ml-2 rounded border border-seam bg-background p-2"
+            className="ml-2 field"
             disabled={busy}
             value={language}
             onChange={(e) => {

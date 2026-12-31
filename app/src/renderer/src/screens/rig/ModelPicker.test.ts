@@ -38,8 +38,8 @@ describe("model picker tiles", () => {
 
   it("GP-5: NS slots keep the name rule and the catalog's User IR titles", () => {
     const ns = tilesFor(9, "gp5", [{ slot: 50, name: "Empty", kind: "user" }], null);
-    expect(ns.find((t) => t.title === "50 Empty")).toMatchObject({ sub: "Empty user slot", empty: true, capture: true });
-    expect(ns[0]).toMatchObject({ title: "SnapTone 0", sub: "Factory slot" });
+    expect(ns.find((t) => t.title === "51 Empty")).toMatchObject({ sub: "Empty user slot", empty: true, capture: true });
+    expect(ns[0]).toMatchObject({ title: "SnapTone 1", sub: "Factory slot" });
     const irs = tilesFor(4, "gp5", null, [{ slot: 2, name: "Bright" }]).filter((t) => t.ir);
     expect(irs).toHaveLength(20);
     expect(irs[2].title).toBe("IR 3 Bright");
